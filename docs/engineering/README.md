@@ -21,6 +21,7 @@
 | `npm run desktop:competition -- --map` | 验证 18 种窗口布局中地图标记、标签和缩放控件的点击位置 |
 | `npm run desktop:tenders` | 验证区域机房、地图控件、单次开价、归还、读档与失标后的行动 |
 | `npm run sample` | 按游戏规则生成可导入的 output/Scale-Wars-Campus.json |
+| `npm run desktop:bench` | 实测投入试算、应用、立项、降级与读档。追加 `-- --gallery` 检查十个展品，`-- --mentor` 验证已签专家回到专项 |
 | `npm run desktop:interview` | 验证面谈、竞聘、切换分工与静态画质。追加 `-- --cast` 在五场开局中逐个检查所有角色 |
 | `npm run desktop:calendar` | 验证按月暂停、途中决策、经营跳转与会话重置 |
 | `npm run desktop:hall` | 在桌面实测设备点选、置换和跨房建设，对照投运预览与实际负载 |
@@ -37,6 +38,7 @@
 | `npm run art:calendar` | 从 Blender 重建日历台钟插图 |
 | `npm run art:hall` | 用 Blender、glTF Transform 和 Sharp 生成机房模型与五种装机状态的透明渲染 |
 | `npm run art:portraits` | 渲染并转换[专家肖像](../../assets/registry/team.md) |
+| `npm run art:prototypes` | 从同一批科研展品重建十个独立 GLB，保留活动部件的原点 |
 | `npm run art:disciplines` | 渲染[十个分支展品](../../assets/registry/disciplines.md) |
 | `npm run art:medals` | 渲染[十六枚战役徽章](../../assets/registry/bay.md#战役徽章) |
 | `npm run art:regions` | 渲染[三处区域机房](../../assets/registry/bay.md) |

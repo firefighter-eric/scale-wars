@@ -34,6 +34,7 @@ import './style.css'
 import './hud.css'
 import './navigation.css'
 import '../ui/research.css'
+import '../ui/workbench.css'
 import '../ui/decisions.css'
 import '../ui/intelligence.css'
 
@@ -274,7 +275,7 @@ export function App({ session }: { session: Session }) {
           <Tenders game={game} initial={region} go={show} inspect={inspect} study={study} send={send} />
         )
       case 14:
-        return <Research game={game} act={action} initial={targetTech} />
+        return <Research game={game} act={action} send={send} prefs={prefs} initial={targetTech} />
       case 0:
         return <Training suggested={suggested} game={game} act={action} study={study} />
       case 1:

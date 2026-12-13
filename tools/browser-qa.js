@@ -168,6 +168,17 @@ try {
     await click('科技树')
     await click('混合专家 MoE')
     await wait(() => has('张量并行') && has('规划路线'), '未显示跨分支前置')
+    await click('科研实验台')
+    await wait(() => document.querySelector('.specimen img')?.naturalWidth, '展品未就绪')
+    await click('增加扩招')
+    await wait(() => has('30 人') && has('节省 1 个月'), '增员工期试算错误')
+    await click('逐项工期')
+    await wait(() => document.querySelectorAll('.benchRoute li').length === 8, '实验台路线不完整')
+    await click('返回科技树')
+    await wait(
+      () => !!document.querySelector('.scienceText .main') && has('$75.0M'),
+      '未确认的实验配置发生扣款',
+    )
     document.querySelector('.scienceText .main').click()
     await click('商业授权')
     await click('$20M')
@@ -291,7 +302,7 @@ try {
       '日历与定月暂停',
       backgroundTab ? '静态园区 (页面隐藏)' : 'WebGL 园区',
       '地图',
-      '科研路线与保留资金',
+      '科研实验台、路线与保留资金',
       '机房特写、预演与退款',
       '专家面谈与竞聘',
       '指南与训练预演',

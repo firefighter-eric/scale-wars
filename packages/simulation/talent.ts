@@ -7,6 +7,7 @@ import {
   type Expert,
   type Specialty,
 } from '../../content/talent.ts'
+import { bonus } from './effects.ts'
 import { labs } from '../../content/labs.ts'
 import type { Lab, Game } from './game.ts'
 
@@ -20,6 +21,8 @@ export type TalentAction =
 type Report = (text: string, id?: number) => void
 
 export const expert = (id: string) => expertById.get(id)!
+export const talentCost = (l: Lab) =>
+  Math.round((l.id === 6 ? 60 : 120) * (1 - bonus(l, 'recruit') / 100)) / 10
 export const availableSeats = (l: Lab) => rules.slots - l.leads.length
 export const staff = (l: Lab) => l.team + l.leads.length
 export const wages = (l: Lab) =>
@@ -244,6 +247,15 @@ function closeMarket(g: Game, report: Report) {
   g.hiring = hiring(g.seed, g.month, employed, pool)
 }
 
+// Training can finish on the last month of a contract. Renewal and bidding are separate decisions.
+export function contractMonth(c: Contract) {
+  c.months++
+  c.left--
+  if (!c.mentor || ++c.coached < rules.training) return 0
+  c.coached = 0
+  return levels[expert(c.id).level].mentored
+}
+
 export function peopleMonth(g: Game, report: Report) {
   for (const l of g.labs) {
     if (l.cash < 0) {
@@ -253,11 +265,8 @@ export function peopleMonth(g: Game, report: Report) {
     }
     for (const c of l.leads) {
       const p = expert(c.id)
-      c.months++
-      c.left--
-      if (c.mentor && ++c.coached === rules.training) {
-        c.coached = 0
-        const count = levels[p.level].mentored
+      const count = contractMonth(c)
+      if (count) {
         l.team += count
         if (l.id === g.player) report(p.name + '完成带教，新增 ' + count + ' 名研究员')
       }

@@ -11,9 +11,17 @@ test('科研界面渲染所有分支、跨分支入口、资金不足与进行�
     module: { Research },
   } = await runnerImport<typeof import('../packages/ui/Research.tsx')>('/packages/ui/Research.tsx')
   const render = (game: ReturnType<typeof start>) =>
-    renderToStaticMarkup(createElement(Research, { game, act: () => {} }))
+    renderToStaticMarkup(
+      createElement(Research, {
+        game,
+        act: () => {},
+        send: () => {},
+        prefs: { quality: 'static', night: false, motion: false },
+      }),
+    )
   const g = start()
   assert.match(render(g), /启动研究/)
+  assert.match(render(g), /科研实验台/)
   g.labs[0]!.cash = 1
   assert.match(render(g), /disabled=""[^>]*>资金不足/)
   for (const t of techs) {
