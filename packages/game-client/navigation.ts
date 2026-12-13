@@ -114,6 +114,7 @@ function operate(command: Command) {
   if (command === 'next' || command === 'prev') return rotateFocus(command === 'next')
   if (command === 'scrollDown' || command === 'scrollUp') return scroll(command === 'scrollDown')
   if (command === 'back' || (command === 'menu' && modal)) {
+    if (modal && root.querySelector('[data-back]')) return press('[data-back]')
     if (modal) return press('header button[aria-label="关闭"]')
     if (root.querySelector('.tourRestore')) return press('.tourRestore')
     if (root.querySelector('.tour')) return press('[aria-label="退出巡览"]')

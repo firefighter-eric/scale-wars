@@ -2,10 +2,10 @@ const assert = require('node:assert/strict')
 const { setTimeout: delay } = require('node:timers/promises')
 module.exports = async ({ win, click, js, until, shot }) => {
   const show = (label) => click('[aria-label="' + label + '"]')
-  const measure = async (label) => {
+  const measure = async (label, surface = '.viewport canvas') => {
     await delay(450)
     const sample = await js(`new Promise(done=>{
-    const gl=document.querySelector('.viewport canvas').getContext('webgl2')
+    const gl=document.querySelector(${JSON.stringify(surface)}).getContext('webgl2')
     const draw=gl.drawElements
     let draws=0
     gl.drawElements=function(...args){draws++;return draw.apply(this,args)}
@@ -62,6 +62,8 @@ module.exports = async ({ win, click, js, until, shot }) => {
   await show('退出巡览')
   await show('切换日景')
   await show('算力中心')
+  await until("document.querySelector('.rackStage')?.dataset.render==='live'")
+  assert.equal(await measure('hall motion off', '.hallLens canvas'), 0)
   await click('.purchase .controlStrip button:first-child')
   await click('.purchase .main')
   await until('document.querySelector(".campusStage").dataset.construction==="true"')
@@ -133,6 +135,15 @@ module.exports = async ({ win, click, js, until, shot }) => {
   await until("document.querySelector('.campusStage')?.dataset.render==='poster'")
   await show('进入计算集群')
   await until("!!document.querySelector('.workSite')")
+  await until("document.querySelector('.rackStage')?.dataset.render==='live'")
+  assert((await measure('hall live', '.hallLens canvas')) > 0)
+  await js(
+    "document.querySelector('.hallLens canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()",
+  )
+  await until("document.querySelector('.rackStage')?.dataset.render==='poster'")
+  await show('投运预览')
+  await until("document.querySelector('.rackTitle')?.textContent.includes('384 GPU')")
+  await shot('hall-recovery')
   await show('关闭')
   await show('游戏设置')
   await click('.qualityGroup button:nth-child(2)')

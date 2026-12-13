@@ -1,4 +1,4 @@
-"""Machine room. Four builds rendered by Cycles, including empty raised floor bays."""
+"""Machine room. Mesh kit and five views rendered by Cycles, including empty raised floor bays."""
 
 import sys
 from pathlib import Path
@@ -90,7 +90,7 @@ def enclosure():
         box(-5.71, -1.076, 1.08 - 0.13 * k, 0.33, 0.04, 0.063, "lamp" if k else "lemon")
     box(-5.78, 0.67, 0.49, 0.65, 2.25, 0.72, "trim", 0.07, b=0.045)
     # Twin heat exchangers, safety rail and service hatch.
-    for y in (-0.22, 1.03):
+    for fan, y in enumerate((-0.22, 1.03)):
         with locate(5.42, y):
             box(0, 0, 0.93, 1.5, 1.15, 1.62, "shell", 0.13, b=0.05)
             box(0, 0, 1.38, 1.52, 1.17, 0.1, "orange", 0.13)
@@ -101,10 +101,11 @@ def enclosure():
                 box(0.752, 0, 0.47 + k * 0.094, 0.045, 0.79, 0.044, "alloy")
             cylinder(0, 0, 1.77, 0.55, 0.15, "iron", 32)
             cylinder(0, 0, 1.852, 0.49, 0.02, "ink", 32)
-            for k in range(7):
-                a = 2 * pi * k / 7
-                with locate(cos(a) * 0.294, sin(a) * 0.294, 0, a - 0.42):
-                    box(0, 0, 1.87, 0.31, 0.128, 0.03, "steel", 0.052)
+            with group("Fan" + str(fan), (5.42, y, 1.87)):
+                for k in range(7):
+                    a = 2 * pi * k / 7
+                    with locate(cos(a) * 0.294, sin(a) * 0.294, 0, a - 0.42):
+                        box(0, 0, 1.87, 0.31, 0.128, 0.03, "steel", 0.052)
             annulus(0, 0, 1.91, 0.54, 0.044, "trim")
             cylinder(0, 0, 1.905, 0.144, 0.08, "shell", 16)
             cylinder(0, 0, 1.96, 0.07, 0.06, "alloy", 12)
@@ -214,7 +215,7 @@ def cabinet(x, i):
 
 
 def engineer():
-    with locate(1.84, -1.86, 0, 0.39):
+    with locate(0.38, -1.94, 0, -0.24):
         for s in (-1, 1):
             box(s * 0.108, 0.038, 0.225, 0.156, 0.274, 0.18, "dark", 0.041)
             pipe((s * 0.102, 0, 0.295), (s * 0.074, 0, 0.667), 0.074, "ink", 9, 1.2)
@@ -241,16 +242,83 @@ def engineer():
 
 with group("Service"):
     enclosure()
+with group("Engineer", (0.38, -1.94, 0)):
     engineer()
 for slot_id in range(4):
     x = -3.91 + 2.425 * slot_id
     with group("Service"):
         slot(x)
-    with group("Pod" + str(slot_id)):
+    with group("Pod" + str(slot_id), (x, 0, 0)):
         cabinet(x, slot_id)
+# A telescoping maintenance rack surrounds a delivery bay and leaves the old machines online.
+with group("Scaffold"):
+    for x in (-1.08, 1.08):
+        for y in (-0.99, 1.31):
+            box(x, y, 1.7, 0.071, 0.071, 3.05, "rust", 0.014)
+            for h in (0.21, 1.62, 3.12):
+                box(x, y, h, 0.136, 0.136, 0.123, "gold", 0.018)
+            cylinder(x, y, 3.28, 0.072, 0.116, "lemon", 12)
+        for h in (1.53, 3.15):
+            box(x, 0.16, h, 0.061, 2.33, 0.083, "orange", 0.016)
+        for y, z, z2 in ((-0.97, 0.36, 1.48), (-0.97, 1.59, 3.09)):
+            pipe((x, y, z), (x, 1.25, z2), 0.031, "amber", 8)
+    for y in (-1, 1.31):
+        box(0, y, 3.164, 2.21, 0.112, 0.188, "orange", 0.018)
+        box(0, y - 0.063, 3.164, 1.94, 0.01, 0.106, "ink")
+        for n in range(8):
+            box(-0.84 + n * 0.24, y - 0.076, 3.164, 0.115, 0.02, 0.107, "gold")
+    for x in (-0.77, 0.77):
+        box(x, -1.292, 0.251, 0.331, 0.331, 0.141, "iron", 0.015)
+        cylinder(x, -1.292, 0.453, 0.085, 0.294, "rust", 12)
+        cylinder(x, -1.292, 0.475, 0.089, 0.068, "lemon", 12)
+
+# Cased hardware waiting for installation, hidden during an in-place swap.
+with group("Freight"):
+    for x in (-0.48, 0.48):
+        with locate(x, 0.17):
+            box(0, 0, 0.433, 0.892, 1.52, 0.225, "cedar", 0.035, b=0.026)
+            for i in (-0.56, -0.28, 0, 0.28, 0.56):
+                box(0, i, 0.551, 0.875, 0.155, 0.041, "oak")
+            box(0, 0, 1.091, 0.791, 1.222, 1.032, "alloy", 0.028, b=0.041)
+            box(0, -0.622, 1.314, 0.412, 0.043, 0.229, "chalk", 0.014)
+            for i in (-0.107, 0, 0.092):
+                box(i, -0.651, 1.311, 0.044, 0.027, 0.144, "ink")
+            for i in (-0.35, 0.35):
+                box(0, i, 1.096, 0.821, 0.092, 1.049, "orange", 0.018)
+            for i in (-0.225, 0.225):
+                box(i, -0.632, 0.852, 0.055, 0.031, 0.374, "iron")
+# Redundant equipment in the side utility bays appears one level at a time.
+for level in range(6):
+    with group("Relay" + str(level)):
+        x = -5.641
+        with locate(x, 1.68 - level * 0.354):
+            box(0, 0, 1.098, 0.318, 0.311, 0.532, "trim", 0.034, b=0.026)
+            box(0, 0, 1.384, 0.301, 0.292, 0.064, "orange", 0.019)
+            box(0.165, 0, 1.23, 0.028, 0.191, 0.054, "lemon")
+    with group("Valve" + str(level)):
+        with locate(4.69 + level * 0.255, 1.89):
+            cylinder(0, 0, 1.09, 0.106, 1.46, "steel", 12)
+            cylinder(0, 0, 1.58, 0.115, 0.138, "aqua", 12)
+            cylinder(0, 0, 1.85, 0.108, 0.093, "shell", 12)
+            pipe((0, 0, 1.88), (0, 0.26, 1.88), 0.049, "ice", 8)
 assemble()
+bpy.ops.export_scene.gltf(
+    filepath=str(temp / "hall-source.glb"),
+    export_format="GLB",
+    export_vertex_color="ACTIVE",
+    export_normals=True,
+    export_yup=True,
+    export_animations=False,
+    export_tangents=False,
+    export_extras=False,
+    export_texcoords=False,
+)
+for obj in bpy.context.scene.objects:
+    if obj.name.startswith(("Scaffold", "Freight", "Relay", "Valve")):
+        obj.hide_render = True
+        obj.hide_set(True)
 scene = studio(temp / "hall", (0, 0, 1.32), (0.455, -1, 0.615), 15.45, 1136, 652, 10)
-for count in (1, 2, 3, 4):
+for count in (0, 1, 2, 3, 4):
     for obj in scene.objects:
         if obj.name.startswith("Pod"):
             obj.hide_render = int(obj.name[3]) >= count

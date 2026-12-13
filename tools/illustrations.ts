@@ -27,7 +27,11 @@ if (!process.argv.includes('--export-only')) {
   )
 }
 await mkdir('assets/runtime/' + kit, { recursive: true })
-for (let i = 1; i <= count; i++) {
+if (kit === 'hall') {
+  const { packModel } = await import('./glb.ts')
+  await packModel('.cache/art/hall-source.glb', 'assets/runtime/hall/hall.glb')
+}
+for (let i = kit === 'hall' ? 0 : 1; i <= count; i++) {
   const label = kit + '-' + i
   const result = await sharp('.cache/art/' + label + '.png')
     .webp({ quality: 89, effort: 6 })

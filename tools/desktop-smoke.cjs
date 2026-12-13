@@ -48,6 +48,11 @@ module.exports = async (win, origin) => {
   await delay(800)
   await shot('desktop')
   assert.equal(await js("document.querySelector('.campusStage')?.dataset.render"), 'live')
+  if (process.argv.includes('--hall')) {
+    await require('./desktop-hall.cjs')({ win, click, js, until, shot })
+    assert.deepEqual(errors, [])
+    return
+  }
   if (process.argv.includes('--audio')) {
     page.setAudioMuted(true)
     await require('./desktop-audio.cjs')({ win, click, js, until, shot })
@@ -136,7 +141,7 @@ module.exports = async (win, origin) => {
   await shot('save')
   await click('[aria-label="关闭"]')
   await click('[aria-label="算力中心"]')
-  await until("document.querySelector('.rackStage img')?.naturalWidth>0")
+  await until("document.querySelector('.rackStage')?.dataset.render==='live'")
   await shot('compute')
   await click('.purchase .controlStrip button:last-child')
   await shot('plant')

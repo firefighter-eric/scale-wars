@@ -19,7 +19,7 @@
 
 2026-12-14 · `compute.hall` 已用于算力中心。自制机房、冷却器、工程师与管线，可随游戏分发，未使用第三方模型或图像。参见[场景源稿](../source/hall/build.py)、[灯光与相机](../source/campus/studio.py)及[导出脚本](../../tools/illustrations.ts)。
 
-执行 `npm run art:hall` 生成 .cache/art/hall.blend 及[四份透明 WebP](../runtime/hall/)。每间机房依据装机数选择一张，软件渲染也可以操作。保留独立于文字与机型的剖面，避免在管理窗口创建第二个 WebGL 上下文。
+v0.17 使用同一源稿导出[机房模型](../runtime/hall/hall.glb)与[静态机房图](../runtime/hall/)，无需外部素材。运行 `npm run art:hall` 重建，并保留 .cache/art/hall.blend。独立节点保留两台风扇和四组机柜的轴心、供电模块、冷却阀、安装架和待投运货箱。五张透明 WebP 对应单间的零至四组设备。实时与静态图共用正交镜头和[点选区域](../../packages/renderer/hall.ts)。
 
 ## 园区扩建
 

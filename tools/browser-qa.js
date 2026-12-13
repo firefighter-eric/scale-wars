@@ -110,6 +110,19 @@ try {
     await click('关闭')
     await click('算力中心')
     await wait(() => document.querySelector('.rackStage img')?.naturalWidth > 0, '机房素材加载失败')
+    await click('放大机房')
+    await wait(() => document.querySelectorAll('.rackReadings>div').length === 3, '未找到两组机柜')
+    await click('投运预览')
+    await wait(
+      () => document.querySelector('.rackTitle')?.textContent.includes('384 GPU'),
+      '机房预览错误',
+    )
+    await click('收起机房')
+    await click('投运预览')
+    await wait(
+      () => document.querySelector('.rackTitle')?.textContent.includes('256 GPU'),
+      '返回现状失败',
+    )
     await click('新增 128 张 V100 · $20.0M')
     await wait(() => has('2017.02 投运'), '交付时间错误')
     await click('撤销工程 · 可退回 75% 预付款')
@@ -256,7 +269,7 @@ try {
       backgroundTab ? '静态园区 (页面隐藏)' : 'WebGL 园区',
       '地图',
       '科研路线与保留资金',
-      '集群预订与退款',
+      '机房特写、预演与退款',
       '人才竞聘',
       '指南与训练预演',
       '里程碑与图鉴',

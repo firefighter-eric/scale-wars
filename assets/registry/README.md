@@ -12,7 +12,7 @@
 
 [区域租约](bay.md) · `compute.regions` 用于全球地图及竞价面板。
 
-[机房剖面](bay.md) · `compute.hall` 提供四种装机图。
+[机房剖面](bay.md#机房剖面) · `compute.hall` 提供交互模型与五种装机图。
 
 [海湾园区、经营图标和音效](bay.md) · [首版场景、地图、字体及图标](campus.md)
 

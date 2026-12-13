@@ -76,12 +76,19 @@ export function cluster(l: Lab) {
     (1 - bonus(l, 'upkeep') / 100)
   const external = f.lease ? regional(f.lease.region, f.lease.signed) : undefined
   const training = train * performance + (f.cloud > 0 ? rental.train : 0) + (external?.train ?? 0)
+  const servingBoost = 1 + contribution(l, 'serving') / 100
+  const servingTech = 1 + bonus(l, 'serve') / 100
   const service =
     (serve * performance + (f.cloud > 0 ? rental.serve : 0) + (external?.serve ?? 0)) *
-    (1 + contribution(l, 'serving') / 100) *
-    (1 + bonus(l, 'serve') / 100)
+    servingBoost *
+    servingTech
   const available = availability(l)
   return {
+    local: {
+      train: (performance * available * l.allocation) / 100,
+      serve: (performance * servingBoost * servingTech * available * (100 - l.allocation)) / 100,
+      power: mode.power * load * ratio,
+    },
     cost,
     capacity,
     cooling,
@@ -94,6 +101,16 @@ export function cluster(l: Lab) {
     trainUsed: (training * available * l.allocation) / 100,
     serviceUsed: (service * available * (100 - l.allocation)) / 100,
   } as const
+}
+
+// Physical racks contribute only the local part of a lab's throughput. Rentals have their own capacity.
+export function rackUsage(id: Chip, work: ReturnType<typeof cluster>) {
+  const data = chips[id]
+  return {
+    train: data.train * blockSize * work.local.train,
+    serve: data.serve * blockSize * work.local.serve,
+    draw: data.kw * work.local.power,
+  }
 }
 
 export function canReplace(trade: Chip, next: Chip) {
