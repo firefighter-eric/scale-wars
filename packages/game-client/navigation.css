@@ -1,0 +1,49 @@
+/* Keep focus visible inside scroll panes and over both environments. */
+:root[data-navigation] main :is(button, input, [role='slider']):is(:focus, [data-game-focus]) {
+  outline: 3px solid #f8df8d;
+  outline-offset: -3px;
+  box-shadow:
+    inset 0 0 0 4px #102432,
+    0 0 13px #ffc44f68;
+}
+:root[data-navigation] main :is(button, input, [role='slider']) {
+  scroll-margin: 7px;
+}
+:root[data-navigation] main dialog {
+  scroll-padding-top: 74px;
+}
+:root[data-navigation] .gameDock button:is(:focus, [data-game-focus]) {
+  background: #3d3c30;
+  border-radius: 10px;
+}
+:root[data-navigation] .anchor:is(:focus, [data-game-focus]) {
+  box-shadow: none !important;
+  outline: none !important;
+}
+:root[data-navigation] .anchor:is(:focus, [data-game-focus]) span {
+  outline: 3px solid #f8df8d;
+}
+:root[data-navigation] .marker:is(:focus, [data-game-focus]) {
+  z-index: 5;
+}
+:root[data-navigation='gamepad'] .gameDock button:is(:focus, [data-game-focus])::after {
+  content: 'A';
+  position: absolute;
+  left: 1px;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 19px;
+  width: 19px;
+  border-radius: 50%;
+  background: #bafacf;
+  border: 2px solid #163c39;
+  color: #103933;
+  font-weight: bold;
+  font-size: 12px;
+}
+@media (max-height: 500px) {
+  :root[data-navigation] main dialog {
+    scroll-padding-top: 56px;
+  }
+}

@@ -1,6 +1,6 @@
 {
   "name": "scale-wars",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -30,6 +30,7 @@
     "art:stories": "node tools/illustrations.ts stories",
     "desktop:campaign": "electron apps/desktop --scale-wars-test --campaign",
     "sample": "node tools/campus-fixture.ts",
+    "desktop:controls": "electron apps/desktop --scale-wars-test --controls",
     "desktop:render": "electron apps/desktop --scale-wars-test --render",
     "desktop:portable": "npm run sample && electron apps/desktop --scale-wars-test --portable",
     "desktop:tenders": "electron apps/desktop --scale-wars-test --tenders",

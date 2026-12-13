@@ -1,3 +1,4 @@
+import { focusDialog, navigation, markFocus } from './navigation.ts'
 import type { Region } from '../../content/regions.ts'
 import { Tenders } from '../ui/Tenders.tsx'
 import '../ui/tenders.css'
@@ -13,7 +14,7 @@ import { Intelligence } from '../ui/Intelligence.tsx'
 import { Compute } from '../ui/Compute.tsx'
 import '../ui/compute.css'
 import { Research } from '../ui/Research.tsx'
-import { useState, useEffect, useRef, type ReactNode } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useStore } from 'zustand'
 import type { Session } from './session.ts'
 import { Settings } from './Settings.tsx'
@@ -26,6 +27,7 @@ import { market, type Action, type Game } from '../simulation/game.ts'
 import '@fontsource/space-grotesk/latin-700.css'
 import './style.css'
 import './hud.css'
+import './navigation.css'
 import '../ui/research.css'
 import '../ui/decisions.css'
 import '../ui/intelligence.css'
@@ -50,8 +52,14 @@ const titles = [
 ]
 function Dialog({ title, children, close }: { title: string; children: ReactNode; close?: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    ref.current?.showModal()
+  useLayoutEffect(() => {
+    const dialog = ref.current!
+    dialog.showModal()
+    focusDialog(dialog)
+    return () => {
+      dialog.close()
+      markFocus()
+    }
   }, [])
   return (
     <dialog
@@ -81,6 +89,7 @@ function Dialog({ title, children, close }: { title: string; children: ReactNode
 }
 export function App({ session }: { session: Session }) {
   const { game, blocked, manual, save, replace, dispatch: send } = useStore(session.store)
+  useEffect(navigation, [])
   const { prefs, change } = usePreferences()
   const [running, run] = useState(false)
   const [touring, tour] = useState(false)

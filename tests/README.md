@@ -8,6 +8,8 @@
 
 [园区测试](campus.test.ts)解码真实模型，检查叠层与吊车净空。运行 `npm run desktop:campus` 复测实际巡览与导出。[渲染测试](renderer.test.ts)核对海报尺寸、屋顶投影和镜头输入。`npm run desktop:render` 检查三档画质和手动关闭动画的开销。
 
+[操作测试](controls.test.ts)检查方向选择、摇杆阈值和连发逻辑。运行 `npm run desktop:controls` 验证桌面键盘和模拟手柄直至结算。
+
 [区域竞价](tenders.test.ts)检查预估、报价、到期、对手预算、图像和迁移。可用 `npm run desktop:tenders` 验证地图与合同，`npm run simulate:tenders` 比较策略。
 
 当前使用 [Node 测试](game.test.ts) 和 [Chrome 试玩](playtest.md)。运行 `npm run check` 和 `npm run simulate`。后续可按下列职责拆分。

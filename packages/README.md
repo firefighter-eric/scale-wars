@@ -3,10 +3,10 @@
 | 路径 | 职责 |
 | --- | --- |
 | [simulation](simulation/game.ts) · [科技](simulation/research.ts) · [集群](simulation/compute.ts) · [市场](simulation/economy.ts) · [竞价](simulation/tenders.ts) · [人才](simulation/talent.ts) · [对手分析](simulation/competition.ts) | 市场、科研、发布和对手策略，纯函数结算 |
-| [game-client](game-client/App.tsx) · [会话](game-client/session.ts) | 单一游戏状态、时间控制、操作与存档协调 |
+| [game-client](game-client/App.tsx) · [会话](game-client/session.ts) · [导航](game-client/navigation.ts) | 单一游戏状态、时间控制、操作与存档协调 |
 | [ui](ui/Map.tsx) · [科技面板](ui/Research.tsx) · [租赁预演](ui/Tenders.tsx) · [竞赛情报](ui/Intelligence.tsx) | 展示模拟结果，提交玩家指令 |
 | [renderer](renderer/Scene.tsx) · [镜头](renderer/rig.ts) · [扩建](renderer/development.ts) | 园区、岸线、灯光、设备与交通，仅读取经营状态 |
 | [persistence](persistence/archive.ts) · [存档校验](simulation/save.ts) · [文件传递](persistence/portable.ts) | 互相独立的自动档与手动档、串行写入、跨版本验证 |
-| [platform](platform/index.ts) | 浏览器及桌面数据库，预留 iOS 存储与反馈接口 |
+| [platform](platform/index.ts) · [标准手柄](platform/gamepad.ts) | 浏览器及桌面数据库、输入设备适配，预留 iOS 存储与反馈接口 |
 
 [内容表](../content/README.md)只有稳定的游戏数据。[应用](../apps/README.md)共用一个客户端。模拟层禁止访问浏览器、React、设备、计时器和文件系统。
