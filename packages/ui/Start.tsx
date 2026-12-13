@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import {
   ArrowRight,
+  Atom,
+  LineChart,
+  Wallet,
   Award,
   BookOpen,
   Check,
@@ -15,7 +18,8 @@ import {
 } from 'lucide-react'
 import { labs, openings, victory } from '../../content/labs.ts'
 import { start, stamp, money, type Game } from '../simulation/game.ts'
-import { agenda, advice, forecast } from '../simulation/outlook.ts'
+import { advice, forecast } from '../simulation/outlook.ts'
+import { openingPlan, type OpeningFocus, type Exercise } from '../simulation/opening.ts'
 import { Logo } from './Logo.tsx'
 import { Field, Illustration, Meter, percent, signed, tone } from './DecisionKit.tsx'
 
@@ -138,12 +142,28 @@ type Props = {
   enabled: boolean
   toggle: () => void
   go: (n: number) => void
-  resume: () => void
+  resume: (hold: boolean) => void
+  route: OpeningFocus
+  changeRoute: (route: OpeningFocus) => void
+  practice: (index: number, step: Exercise) => void
+  scheduled: boolean
 }
-export function Playbook({ game, enabled, toggle, go, resume }: Props) {
+export function Playbook({
+  game,
+  enabled,
+  toggle,
+  go,
+  resume,
+  practice,
+  route,
+  changeRoute,
+  scheduled,
+}: Props) {
   const me = game.labs[game.player]!
   const lab = labs[me.id]!
-  const tasks = agenda(game)
+  const { tasks, done, total, remaining } = openingPlan(game, route)
+  const early = !game.end && me.tier === 0
+  const hold = early && !scheduled && me.allocation > 0
   const next = advice(game)
   const [rules, tab] = useState(!!game.end)
   const m = forecast(game)
@@ -160,7 +180,7 @@ export function Playbook({ game, enabled, toggle, go, resume }: Props) {
           </h2>
           <span className="underLabel">{lab.bonus}</span>
         </div>
-        <Illustration name="event" />
+        <Illustration name={early ? (route === 'science' ? 'training' : 'product') : 'event'} />
         <div className="decisionStats">
           <div className="labSummary">
             <b>技术胜利</b>
@@ -242,18 +262,30 @@ export function Playbook({ game, enabled, toggle, go, resume }: Props) {
                 </span>
               </button>
             )}
-            <div className="labSummary">
+            <div className="labSummary guideProgress">
               <b>开局练习 · 顺序自选</b>
               <span>
-                {tasks.filter((t) => t.done).length} / {tasks.length}
+                {done} / {tasks.length}
               </span>
             </div>
+            {early && (
+              <div className="guideRoutes" aria-label="开局方向">
+                <button aria-pressed={route === 'science'} onClick={() => changeRoute('science')}>
+                  <Atom size={18} />
+                  技术优先
+                </button>
+                <button aria-pressed={route === 'market'} onClick={() => changeRoute('market')}>
+                  <LineChart size={17} />
+                  市场优先
+                </button>
+              </div>
+            )}
             <div className="guideList">
               {tasks.map((t, i) => (
                 <button
                   disabled={!!game.end}
                   key={t.name}
-                  onClick={() => go(t.to)}
+                  onClick={() => (early ? practice(i, t) : go(t.to))}
                   className={t.done ? 'done' : ''}
                 >
                   <i>{t.done ? <Check size={15} /> : i + 1}</i>
@@ -261,10 +293,26 @@ export function Playbook({ game, enabled, toggle, go, resume }: Props) {
                     <b>{t.name}</b>
                     <small>{t.detail}</small>
                   </span>
+                  {early && t.cost > 0 && <strong className="guideCost">{money(t.cost)}</strong>}
                   <ChevronRight size={15} />
                 </button>
               ))}
             </div>
+            {early && (
+              <div className="guideBudget">
+                <div>
+                  <Wallet size={16} /> <b>可用 {money(me.cash)}</b>
+                  <strong className={remaining < 0 ? 'loss' : ''}>
+                    {remaining < 0 ? '还差 ' + money(-remaining) : '预计剩余 ' + money(remaining)}
+                  </strong>
+                </div>
+                <small>
+                  {total > 0
+                    ? '仅扣除上方未完成项的预估费用。点开查看，每项单独确认。'
+                    : '未计入下一月收支。推进期间遇到事件会先暂停，请亲自决策。'}
+                </small>
+              </div>
+            )}
           </>
         )}
         <div className="decisionActions">
@@ -272,9 +320,9 @@ export function Playbook({ game, enabled, toggle, go, resume }: Props) {
             日常建议 · {enabled ? '开' : '关'}
           </button>
           {!game.end && (
-            <button className="main" onClick={resume}>
+            <button className="main" onClick={() => resume(hold)}>
               <Play size={16} />
-              继续竞赛
+              {hold ? '开始模拟 · 首次发布后暂停' : '继续竞赛'}
             </button>
           )}
         </div>

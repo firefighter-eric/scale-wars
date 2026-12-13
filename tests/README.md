@@ -8,6 +8,8 @@
 
 [园区测试](campus.test.ts)解码真实模型，检查叠层与吊车净空。运行 `npm run desktop:campus` 复测实际巡览与导出。[渲染测试](renderer.test.ts)核对海报尺寸、屋顶投影和镜头输入。`npm run desktop:render` 检查三档画质和手动关闭动画的开销。
 
+[开局测试](opening.test.ts)用实际支出对照引导中的余款、报价和撤回。运行 `npm run desktop:guide` 检查直达面板、逐笔确认、首次发布与暂停，追加 `-- --brands` 检查十个阵营的状态栏。
+
 [实验台测试](workbench.test.ts)对照所有阵营与技术的立项结果，覆盖提速方案、签约调岗、投运、到期和三维模型。运行 `npm run desktop:bench` 检查配置流程，追加 `-- --mentor` 或 `-- --gallery` 检查调岗或十件展品。
 
 [面谈测试](interview.test.ts)逐档比较 180 组阵营与专家组合、合约截止时的成长与结业、角色轴心和动作隔离。桌面用 `npm run desktop:interview` 验证报价与分工，追加 `-- --cast` 验证所有模型。

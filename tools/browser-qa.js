@@ -55,6 +55,23 @@ try {
     await click('保存到 I')
     await wait(() => has('写入存档'), '手动存档失败')
     await click('关闭')
+    await click('竞赛目标')
+    await click('市场优先')
+    await wait(
+      () => document.querySelector('.guideList')?.textContent.includes('KV 缓存'),
+      '市场路线未更新',
+    )
+    document.querySelector('.guideList button').click()
+    await wait(
+      () => document.querySelector('.scienceHero')?.textContent.includes('KV 缓存'),
+      '推荐项目未选中',
+    )
+    await click('返回开局指南')
+    await wait(
+      () => document.querySelector('.guideBudget')?.textContent.includes('$80.0M'),
+      '打开指南不应扣费',
+    )
+    await click('关闭')
     await click('经营日历')
     await wait(() => document.querySelector('.plannerNow img')?.naturalWidth, '日历加载失败')
     await wait(

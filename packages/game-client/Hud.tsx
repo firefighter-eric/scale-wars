@@ -3,7 +3,7 @@ import type { Theme } from '../../content/score.ts'
 import { Earned } from '../ui/MedalRoom.tsx'
 import type { Region } from '../../content/regions.ts'
 import { hasReleased, releaseProjection } from '../simulation/competition.ts'
-import { advice, monthsToRelease } from '../simulation/outlook.ts'
+import { advice, agenda, monthsToRelease } from '../simulation/outlook.ts'
 import { myBid, staff, contenders, deadline } from '../simulation/talent.ts'
 import { recruitment } from '../../content/talent.ts'
 import { installed, cluster } from '../simulation/compute.ts'
@@ -64,6 +64,7 @@ type Props = PreferencesControl & {
   inspect: (id: number) => void
   newGame: () => void
   until: number | null
+  hold: boolean
   speed: number
   setSpeed: (n: number) => void
   oneMonth: () => void
@@ -85,6 +86,7 @@ export function Hud({
   newGame,
   speed,
   until,
+  hold,
   setSpeed,
   oneMonth,
   running,
@@ -125,6 +127,8 @@ export function Hud({
         ? '续约'
         : ''
   const tip = advice(game, stats)
+  const lessons = tip?.kind === 'start' ? agenda(game) : null
+  const nextSpeed = speed === 4 ? 1 : speed * 2
   const watch = prefs.watch === null || prefs.watch === game.player ? null : game.labs[prefs.watch]
   const release = watch ? releaseProjection(game, watch) : null
   const published = watch && hasReleased(game, watch.id)
@@ -143,6 +147,7 @@ export function Hud({
         return
       if (event.code === 'KeyG') toggle()
       if (event.code === 'KeyM') show(16)
+      if (event.key === '?') show(7)
       if (event.code === 'KeyC') show(17)
       if (event.code === 'Escape') setWorld(false)
       const choice = dock[Number(event.key) - 1]
@@ -229,7 +234,7 @@ export function Hud({
                 {until !== null && running && !modal ? (
                   <small className="scheduled">至 {stamp(until)}</small>
                 ) : (
-                  <small>{running && !modal ? '模拟中' : '已暂停'}</small>
+                  <small>{running && !modal ? (hold ? '至首发' : '模拟中') : '已暂停'}</small>
                 )}
               </time>
               <StepForward size={15} />
@@ -255,6 +260,17 @@ export function Hud({
                 {s}×
               </button>
             ))}
+            <button
+              className="cycleSpeed"
+              title={'切换至 ' + nextSpeed + ' 倍速并播放'}
+              aria-label={'当前 ' + speed + ' 倍速，切换至 ' + nextSpeed + ' 倍速并播放'}
+              onClick={() => {
+                setSpeed(nextSpeed)
+                run(true)
+              }}
+            >
+              {speed}×
+            </button>
             <button
               className="openCalendar"
               aria-label="经营日历"
@@ -320,10 +336,15 @@ export function Hud({
               key={tip.title}
               title={tip.detail}
               className={'headsUp glass ' + tip.kind}
-              onClick={() => show(tip.to)}
+              onClick={() => show(lessons ? 7 : tip.to)}
             >
               {tip.kind === 'urgent' ? <TriangleAlert size={16} /> : <Lightbulb size={16} />}
-              <span>{tip.title}</span>
+              <span>{lessons ? '开局指南' : tip.title}</span>
+              {lessons && (
+                <b>
+                  {lessons.filter((t) => t.done).length}/{lessons.length}
+                </b>
+              )}
               <ChevronRight size={14} />
             </button>
           )
