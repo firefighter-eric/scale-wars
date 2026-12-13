@@ -68,6 +68,7 @@ export type Expert = {
   art: number
   role: Specialty
   level: 0 | 1 | 2
+  introduction: string
   strength: string
 }
 export const experts: readonly Expert[] = [
@@ -77,6 +78,7 @@ export const experts: readonly Expert[] = [
     art: 1,
     role: 'lab',
     level: 1,
+    introduction: '我习惯先翻实验记录。你们已经跑通了哪些方法？',
     strength: '善于把一个大问题拆成多组可并行的实验。',
   },
   {
@@ -85,6 +87,7 @@ export const experts: readonly Expert[] = [
     art: 2,
     role: 'serving',
     level: 1,
+    introduction: '高峰时段的请求最有意思。模型每发一代，我就能多观察一批真实负载。',
     strength: '把拥挤的推理请求编成吞吐量更高的批次。',
   },
   {
@@ -93,6 +96,7 @@ export const experts: readonly Expert[] = [
     art: 3,
     role: 'demand',
     level: 2,
+    introduction: '开发者愿意留下来，我才有机会把样例变成真正好用的产品。',
     strength: '用开发者演示和范例项目吸引第一批用户。',
   },
   {
@@ -101,6 +105,7 @@ export const experts: readonly Expert[] = [
     art: 4,
     role: 'speed',
     level: 2,
+    introduction: '小规模训练看不出通信的代价。给我几组一起跑的卡，我能找出谁在拖慢整轮训练。',
     strength: '擅长在长时间训练中找到拖慢整个集群的节点。',
   },
   {
@@ -109,6 +114,7 @@ export const experts: readonly Expert[] = [
     art: 5,
     role: 'lab',
     level: 2,
+    introduction: '先用最小的试验排除一条死路。有现成的方法可复用，下一轮就能更快。',
     strength: '用一轮小试验筛掉最昂贵的研究弯路。',
   },
   {
@@ -117,6 +123,7 @@ export const experts: readonly Expert[] = [
     art: 6,
     role: 'power',
     level: 0,
+    introduction: '变电站和冷却塔有余量，我才能把每个机柜的负载排得更紧。',
     strength: '调整机柜的负载分布，减轻局部过热。',
   },
   {
@@ -125,6 +132,7 @@ export const experts: readonly Expert[] = [
     art: 7,
     role: 'revenue',
     level: 2,
+    introduction: '采购方会先看交付能力。模型多答对一道难题，我们就能多谈一个场景。',
     strength: '把大型客户的试用项目转成长周期服务。',
   },
   {
@@ -133,6 +141,7 @@ export const experts: readonly Expert[] = [
     art: 8,
     role: 'revenue',
     level: 0,
+    introduction: '把昂贵的功能拆成小步试用，效果越好，客户越容易做决定。',
     strength: '优化计费方式，让轻度用户也愿意付费。',
   },
   {
@@ -141,6 +150,7 @@ export const experts: readonly Expert[] = [
     art: 9,
     role: 'speed',
     level: 0,
+    introduction: '我喜欢在一排机柜里找那几毫秒的空转。集群越大，省下来的时间越多。',
     strength: '一遍遍回放性能曲线，消除数据读取时的等待。',
   },
   {
@@ -149,6 +159,7 @@ export const experts: readonly Expert[] = [
     art: 10,
     role: 'serving',
     level: 0,
+    introduction: '新模型一上线，我就能看看哪些重复计算适合留在缓存里。',
     strength: '在缓存里复用重复计算，腾出更多推理容量。',
   },
   {
@@ -157,6 +168,7 @@ export const experts: readonly Expert[] = [
     art: 11,
     role: 'revenue',
     level: 1,
+    introduction: '客户带着自己的验收题来。模型能解决多难的题，决定我们能接多大的单。',
     strength: '理解企业的交付需求，擅长设计高价值服务。',
   },
   {
@@ -165,6 +177,7 @@ export const experts: readonly Expert[] = [
     art: 12,
     role: 'speed',
     level: 1,
+    introduction: '卡越多，等待同步的时间也越长。把计算和通信错开，这段时间就能用来训练。',
     strength: '通过重排通信和计算，缩短每轮训练时间。',
   },
   {
@@ -173,6 +186,7 @@ export const experts: readonly Expert[] = [
     art: 13,
     role: 'lab',
     level: 0,
+    introduction: '我想让新来的同事能复现实验。先把已经验证的技术整理成一套流程。',
     strength: '把团队的实验笔记整理成可复用的研究流程。',
   },
   {
@@ -181,6 +195,7 @@ export const experts: readonly Expert[] = [
     art: 14,
     role: 'power',
     level: 2,
+    introduction: '看机房我先看供电，再看冷却。两边一起扩，才有空间重新分配功率。',
     strength: '结合供电和散热曲线，优化整栋机房的能耗。',
   },
   {
@@ -189,6 +204,7 @@ export const experts: readonly Expert[] = [
     art: 15,
     role: 'demand',
     level: 1,
+    introduction: '我想在第一批用户身边工作。有人每天都在用，才知道该先改哪里。',
     strength: '把早期使用者的反馈变成广受欢迎的应用。',
   },
   {
@@ -197,6 +213,7 @@ export const experts: readonly Expert[] = [
     art: 16,
     role: 'demand',
     level: 0,
+    introduction: '有一群愿意分享经验的开发者，一场小型演示就能带来新的用法。',
     strength: '组织开源活动，让研究成果被更多人使用。',
   },
   {
@@ -205,6 +222,7 @@ export const experts: readonly Expert[] = [
     art: 17,
     role: 'serving',
     level: 2,
+    introduction: '线上流量才是调度的考场。多发几代模型，我能把不同长度的请求分开处理。',
     strength: '统筹长短请求的调度，让服务更从容地面对峰值。',
   },
   {
@@ -213,6 +231,7 @@ export const experts: readonly Expert[] = [
     art: 18,
     role: 'power',
     level: 1,
+    introduction: '我会先找出还没用上的电力预算。看过供电和散热设施，就知道从哪一排开始。',
     strength: '熟悉机架的电力预算，减少无效耗电。',
   },
 ]

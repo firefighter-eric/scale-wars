@@ -14,3 +14,22 @@ export function focusDistance(from: Box, to: Box, direction: Direction) {
   // Prefer a neighboring row/column. A wide action bar can still be approached from its edge.
   return gap + 0.2 * along + 0.38 * cross + miss * 2.5 + (miss * miss) / along
 }
+
+export const selector = 'button:enabled,input:enabled:not([type=file]),[role=slider][tabindex="0"]'
+// DOM focus can stay on a control while the OS focus ring disappears, including
+// after a native overlay. Track the navigation target until the pointer takes over.
+export function markFocus() {
+  const old = document.querySelector('[data-game-focus]')
+  const active = document.documentElement.dataset.navigation ? document.activeElement : null
+  if (active === old) return
+  old?.removeAttribute('data-game-focus')
+  if (active?.matches(selector)) active.setAttribute('data-game-focus', '')
+}
+
+export function focusPanel(el: HTMLElement) {
+  if (document.documentElement.dataset.navigation) {
+    el.focus({ preventScroll: true })
+    markFocus()
+  }
+  el.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+}

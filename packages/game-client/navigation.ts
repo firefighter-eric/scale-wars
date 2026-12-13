@@ -1,8 +1,7 @@
 import { directions, listenPad, type Command, type Direction } from '../platform/gamepad.ts'
-import { focusDistance } from '../ui/focus.ts'
+import { focusDistance, markFocus, selector } from '../ui/focus.ts'
 
 type Control = HTMLElement | SVGSVGElement
-const selector = 'button:enabled,input:enabled:not([type=file]),[role=slider][tabindex="0"]'
 function scope() {
   return (
     document.querySelector<HTMLElement>('dialog[open]') ?? document.querySelector<HTMLElement>('main')!
@@ -17,15 +16,6 @@ function list(root: Element) {
   )
 }
 const input = document.documentElement.dataset
-// DOM focus can stay on a control while the OS focus ring disappears, including
-// after a native overlay. Track the navigation target until the pointer takes over.
-export function markFocus() {
-  const old = document.querySelector('[data-game-focus]')
-  const active = input.navigation ? document.activeElement : null
-  if (active === old) return
-  old?.removeAttribute('data-game-focus')
-  if (active?.matches(selector)) active.setAttribute('data-game-focus', '')
-}
 function focus(el?: Control) {
   if (!el) return
   el.focus({ preventScroll: true })

@@ -74,29 +74,31 @@ export function hiring(
   return { pool: selected.slice(0, rules.list).map((p) => p.id), bids: [] }
 }
 
+const signals: Record<
+  Specialty,
+  { label: string; unit: string; value: (l: Lab) => number; start: number; step: number }
+> = {
+  speed: { label: '本地集群', unit: '组', value: (l) => l.facility.racks.length, start: 2, step: 1 },
+  lab: { label: '已掌握科技', unit: '项', value: (l) => l.known.length, start: 0, step: 2 },
+  serving: { label: '已发布模型', unit: '代', value: (l) => l.tier, start: 0, step: 1 },
+  power: {
+    label: '供电与散热升级',
+    unit: '次',
+    value: (l) => l.facility.power + l.facility.cooling,
+    start: 0,
+    step: 1,
+  },
+  demand: { label: '产品吸引力', unit: '', value: (l) => l.appeal, start: 1, step: 0.5 },
+  revenue: { label: '模型能力', unit: '', value: (l) => l.score, start: 0, step: 20 },
+}
 export function fit(l: Lab, p: Expert) {
-  let points = 0
-  switch (p.role) {
-    case 'speed':
-      points = l.facility.racks.length - 2
-      break
-    case 'lab':
-      points = l.known.length / 2
-      break
-    case 'serving':
-      points = l.tier
-      break
-    case 'power':
-      points = l.facility.power + l.facility.cooling
-      break
-    case 'demand':
-      points = (l.appeal - 1) * 2
-      break
-    case 'revenue':
-      points = l.score / 20
-      break
-  }
-  return Math.max(0, Math.min(3, Math.floor(points)))
+  const s = signals[p.role]
+  return Math.min(3, Math.max(0, Math.floor((s.value(l) - s.start) / s.step)))
+}
+export function matchDetails(l: Lab, p: Expert) {
+  const { label, unit, value, start, step } = signals[p.role]
+  const score = fit(l, p)
+  return { label, unit, value: value(l), score, next: score === 3 ? null : start + step * (score + 1) }
 }
 export const attraction = (g: Game, b: Bid) => b.premium + fit(g.labs[b.lab]!, expert(b.id))
 export function contenders(g: Game, id: string, bids = g.hiring.bids) {

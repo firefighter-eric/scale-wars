@@ -193,8 +193,8 @@ dialog:has(.people) .body {
   overflow: visible;
 }
 .staffIdentity .portrait img {
-  width: 106%;
-  left: 1%;
+  width: 100%;
+  left: 0;
   filter: drop-shadow(0 3px 11px #04111777);
 }
 .staffIdentity small {

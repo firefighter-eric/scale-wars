@@ -147,6 +147,18 @@ try {
         [...document.querySelectorAll('.portrait img')].every((i) => i.naturalWidth > 0),
       '候选人或肖像未就绪',
     )
+    await click('面谈 凯')
+    await wait(
+      () =>
+        [...document.querySelectorAll('.meetingStill img')].filter((i) => i.naturalWidth > 0).length ===
+        3,
+      '面谈室图层未就绪',
+    )
+    await click('岗位比较')
+    await wait(() => has('可培养研究员') && has('9 人'), '面谈岗位试算错误')
+    await click('竞聘报价')
+    await wait(() => has('当前最低领先价'), '面谈报价不可用')
+    await click('返回招募')
     await click('增加签约金')
     document.querySelector('.bidActions .main').click()
     await wait(() => document.querySelector('.withdraw'), '意向未提交')
@@ -276,12 +288,12 @@ try {
       innerWidth,
       innerHeight,
       '存档重载',
-      '时钟',
+      '日历与定月暂停',
       backgroundTab ? '静态园区 (页面隐藏)' : 'WebGL 园区',
       '地图',
       '科研路线与保留资金',
       '机房特写、预演与退款',
-      '人才竞聘',
+      '专家面谈与竞聘',
       '指南与训练预演',
       '里程碑与图鉴',
       '声音偏好与主题',

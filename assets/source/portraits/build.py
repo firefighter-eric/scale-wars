@@ -1,6 +1,7 @@
 """Original miniature team portraits. Blender geometry only, no photographs or scans."""
 
 import sys
+from contextlib import nullcontext
 from pathlib import Path
 from math import pi, sin, cos, radians
 from random import Random
@@ -16,6 +17,7 @@ from studio import studio
 temp = source.parents[2] / ".cache" / "art"
 temp.mkdir(exist_ok=True, parents=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
+live = "--interview" in sys.argv
 tau = 2 * pi
 dark = "291b24"
 black = "231f29"
@@ -59,7 +61,9 @@ def bead(x, y, z, w, d, h, color, tilt=0, turn=0, lean=0, k=1, n=22):
     matrix = Euler((radians(lean), radians(tilt), radians(turn))).to_matrix()
     vertices = []
     faces = []
-    steps = 14
+    if live:
+        n = min(n, 12 if max(w, d, h) < 0.1 else 17)
+    steps = (7 if max(w, d, h) < 0.1 else 10) if live else 14
     for j in range(steps + 1):
         a = pi * ((j + 0.002) / (steps + 0.004) - 0.5)
         for i in range(n):
@@ -85,7 +89,7 @@ def stroke(points, width, color, closed=False, thin=False):
         pts.append(pts[0])
     vertices = []
     faces = []
-    n = 9
+    n = 7 if live else 9
     for i, p in enumerate(pts):
         prev = pts[i - 1] if i > 0 else pts[-2] if closed else p
         nxt = pts[i + 1] if i + 1 < len(pts) else pts[1] if closed else p
@@ -128,19 +132,20 @@ def face(skin, blush, lip, hair, eyewear, detail, i):
         s = signum
         bead(0.569 * s, -0.04, 1.081, 0.094, 0.078, 0.145, skin, tilt=s * 8)
         bead(0.582 * s, -0.105, 1.086, 0.044, 0.017, 0.078, blush, tilt=s * 9)
-        bead(0.225 * s, -0.487, 1.15, 0.047, 0.022, 0.077, iris, turn=15 * s)
-        bead(0.216 * s, -0.51, 1.18, 0.014, 0.006, 0.018, snow)
-        if detail == "lashes":
-            stroke(
-                [
-                    (0.23 * s, -0.507, 1.21),
-                    (0.269 * s, -0.5, 1.2),
-                    (0.304 * s, -0.493, 1.225),
-                ],
-                0.012,
-                dark,
-                thin=True,
-            )
+        with group("Eyes" + str(i), (0, 0, 1.15)) if live else nullcontext():
+            bead(0.225 * s, -0.487, 1.15, 0.047, 0.022, 0.077, iris, turn=15 * s)
+            bead(0.216 * s, -0.51, 1.18, 0.014, 0.006, 0.018, snow)
+            if detail == "lashes":
+                stroke(
+                    [
+                        (0.23 * s, -0.507, 1.21),
+                        (0.269 * s, -0.5, 1.2),
+                        (0.304 * s, -0.493, 1.225),
+                    ],
+                    0.012,
+                    dark,
+                    thin=True,
+                )
         eyebrow = []
         for j in range(12):
             t = j / 11
@@ -508,6 +513,83 @@ def outfit(style, color, skin, rim):
             [(0, -0.38, 0.463), (0, -0.406, 0.166), (0, -0.403, -0.261)], 0.026, "alloy"
         )
         bead(0.008, -0.425, 0.282, 0.033, 0.01, 0.076, rim, k=0.38)
+    if live:
+        # Seated forearms rest behind the notebook and keyboard. The hands
+        # stay with the torso as the head turns to follow the speaker.
+        for s in (-1, 1):
+            bead(
+                0.798 * s,
+                -0.083,
+                0.116,
+                0.207,
+                0.286,
+                0.229,
+                color,
+                k=0.84,
+                tilt=21 * s,
+            )
+            bead(
+                0.798 * s,
+                -0.426,
+                0.143,
+                0.203,
+                0.432,
+                0.164,
+                color,
+                k=0.85,
+                turn=-9 * s,
+            )
+            bead(
+                0.689 * s,
+                -0.747,
+                0.154,
+                0.163,
+                0.149,
+                0.14,
+                color,
+                k=0.754,
+                turn=25 * s,
+            )
+            bead(
+                0.635 * s,
+                -0.843,
+                0.144,
+                0.156,
+                0.054,
+                0.127,
+                rim if style == "crew" else color,
+                k=0.77,
+                turn=-28 * s,
+            )
+            if s < 0:
+                bead(
+                    -0.512, -0.971, 0.126, 0.185, 0.176, 0.107, skin, k=0.926, turn=-26
+                )
+                bead(-0.401, -0.974, 0.194, 0.066, 0.11, 0.052, skin, turn=-23)
+                for finger in range(4):
+                    bead(
+                        -0.565 + finger * 0.065,
+                        -1.087 - 0.018 * sin(finger),
+                        0.097,
+                        0.044,
+                        0.112,
+                        0.067,
+                        skin,
+                        turn=29,
+                    )
+            else:
+                bead(0.566, -0.92, 0.22, 0.119, 0.141, 0.083, skin, k=0.93, turn=24)
+                for finger in range(4):
+                    bead(
+                        0.432 + finger * 0.063,
+                        -1.054,
+                        0.208,
+                        0.039,
+                        0.118,
+                        0.055,
+                        skin,
+                        turn=-19,
+                    )
     with locate(0.491, -0.35, 0.212, 0.368):
         mark(0, 0, 0, 0.165, "ice" if color != "chalk" else "teal")
 
@@ -535,24 +617,55 @@ roster = [
 ]
 for i, (tone, style, hair, frames, detail, apparel, shade, rim) in enumerate(roster):
     skin, blush, lip = skin_palette[tone]
-    with group("Person" + str(i)):
-        with locate(0, 0, 0, radians([18, -21, 19, -11, 12, -16][i % 6])):
+    with group(("Body" if live else "Person") + str(i)):
+        with locate(
+            0, 0, 0, 0 if live else radians([18, -21, 19, -11, 12, -16][i % 6])
+        ):
             outfit(apparel, shade, skin, rim)
-            with locate(0, 0, 0, radians(7 if i % 5 == 2 else -4)):
+            with (
+                group("Head" + str(i), (0, 0, 0.707))
+                if live
+                else locate(0, 0, 0, radians(7 if i % 5 == 2 else -4))
+            ):
                 face(skin, blush, lip, hair, frames, detail, i)
                 haircut(style, hair, i)
 assemble()
 for obj in bpy.context.scene.objects:
     if obj.name.endswith("_Ceramic"):
         obj.data.polygons.foreach_set("use_smooth", [True] * len(obj.data.polygons))
+    if live:
+        continue
     row = int(obj.name.split("_")[0][6:])
     obj.location.x = (row % 6) * 2.8
     obj.location.y = (row // 6) * 3
-scene = studio(temp / "portraits", (0, 0, 1.082), (0, -1, 0.141), 2.306, 444, 444, 12)
-for i in range(len(roster)):
-    for obj in scene.objects:
-        if obj.type == "MESH":
-            obj.location = (0, 0, 0)
-            obj.hide_render = obj.name.split("_")[0] != ("Person" + str(i))
-    scene.render.filepath = str(temp / ("portraits-" + str(i + 1) + ".png"))
-    bpy.ops.render.render(write_still=True)
+if live:
+    # Body, head and eyes use separate origins at the neck and blink line. Each
+    # candidate is loaded independently. The original studio plates stay intact.
+    from re import search
+
+    for i in range(len(roster)):
+        for obj in bpy.context.scene.objects:
+            obj.select_set(int(search(r"\d+", obj.name).group()) == i)
+        bpy.ops.export_scene.gltf(
+            filepath=str(temp / ("expert-" + str(i + 1) + "-source.glb")),
+            use_selection=True,
+            export_format="GLB",
+            export_vertex_color="ACTIVE",
+            export_normals=True,
+            export_yup=True,
+            export_animations=False,
+            export_tangents=False,
+            export_extras=False,
+            export_texcoords=False,
+        )
+else:
+    scene = studio(
+        temp / "portraits", (0, 0, 1.082), (0, -1, 0.141), 2.306, 444, 444, 12
+    )
+    for i in range(len(roster)):
+        for obj in scene.objects:
+            if obj.type == "MESH":
+                obj.location = (0, 0, 0)
+                obj.hide_render = obj.name.split("_")[0] != ("Person" + str(i))
+        scene.render.filepath = str(temp / ("portraits-" + str(i + 1) + ".png"))
+        bpy.ops.render.render(write_still=True)

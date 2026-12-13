@@ -4,9 +4,11 @@
 
 执行 `npm run simulate` 调用[批量模拟](simulate.ts)，输出固定策略统计。[路线模拟](routes.ts)由 `npm run simulate:routes -- 1` 启动。参数 0–3 选择成果策略。按十家实验室、八个种子对各第六阶段技术进行独立首月规划试验，输出到终端，不写入存档。
 
+[面谈检查](desktop-interview.cjs)使用 `npm run desktop:interview` 运行。追加 `-- --cast` 时，使用 1、2、11、155、43 五个开局种子遍历全部 18 位专家，进入可互动的面谈室并截图。
+
 [日历检查](desktop-calendar.cjs)用 `npm run desktop:calendar` 运行。检查短横屏与窄屏控件，四倍速推进时的中断、继续和目标清除。
 
-[机房检查](desktop-hall.cjs)使用 `npm run desktop:hall` 运行，覆盖新建第二间机房和后期跨房置换。[模型工具](glb.ts)由园区与机房重建命令调用，压缩前后校验几何、绘制预算和节点轴心，输出运行时 GLB。
+[机房检查](desktop-hall.cjs)使用 `npm run desktop:hall` 运行，覆盖新建第二间机房和后期跨房置换。[模型工具](glb.ts)由园区、面谈室与机房重建命令调用，压缩前后校验几何、绘制预算和节点轴心，输出运行时 GLB。
 
 [试听混音](score.ts)通过 `npm run audio:preview` 导出 output/Scale-Wars-Bay.wav。重用游戏曲谱、合成器和声像，归一化后在结尾淡出。游戏不会加载此文件。[桌面音效检查](desktop-audio.cjs)在静音的独立分区模拟焦点变化并采样混音。
 

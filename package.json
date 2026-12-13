@@ -1,6 +1,6 @@
 {
   "name": "scale-wars",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -23,6 +23,7 @@
     "art:campus": "node tools/campus.ts --build",
     "art:calendar": "node tools/illustrations.ts calendar",
     "art:hall": "node tools/illustrations.ts hall",
+    "art:interview": "node tools/illustrations.ts cast && node tools/illustrations.ts interview",
     "art:portraits": "node tools/illustrations.ts portraits",
     "art:disciplines": "node tools/illustrations.ts disciplines",
     "simulate:tenders": "node tools/simulate-tenders.ts",
@@ -33,6 +34,7 @@
     "art:stories": "node tools/illustrations.ts stories",
     "desktop:campaign": "electron apps/desktop --scale-wars-test --campaign",
     "sample": "node tools/campus-fixture.ts",
+    "desktop:interview": "electron apps/desktop --scale-wars-test --interview",
     "desktop:calendar": "npm run sample && electron apps/desktop --scale-wars-test --calendar",
     "desktop:hall": "npm run sample && electron apps/desktop --scale-wars-test --hall",
     "desktop:audio": "electron apps/desktop --scale-wars-test --audio",

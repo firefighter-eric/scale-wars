@@ -10,6 +10,8 @@
 
 [十件科研展品](disciplines.md) · `research.disciplines` 用于科技树。
 
+[专家面谈](team.md#三维面谈室) · `people.cast` 与 `people.office` 用于面谈角色、办公室和前后景。
+
 [十八位专家肖像](team.md) · `people.portraits` 用于招募与团队管理。
 
 [区域租约](bay.md) · `compute.regions` 用于全球地图及竞价面板。
