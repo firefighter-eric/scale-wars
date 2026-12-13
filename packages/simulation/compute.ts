@@ -154,8 +154,9 @@ export function cancelOrder(l: Lab) {
   f.order = null
   return true
 }
+export const cloudAvailable = (l: Lab) => l.known.includes(rental.need) && !l.facility.cloud
 export function reserveCloud(l: Lab) {
-  if (!l.known.includes(rental.need) || l.facility.cloud > 0 || l.cash < rental.cost) return false
+  if (!cloudAvailable(l) || l.cash < rental.cost) return false
   l.cash -= rental.cost
   l.facility.cloud = rental.months
   return true
@@ -185,6 +186,13 @@ export function afterRentals(l: Lab, months: number): Lab {
     },
   }
 }
+export function finishLease(f: Facility) {
+  const lease = f.lease
+  if (!lease || --lease.left > 0) return null
+  f.lease = null
+  return lease
+}
+
 export function runFacility(l: Lab) {
   const f = l.facility
   if (f.cloud) f.cloud--

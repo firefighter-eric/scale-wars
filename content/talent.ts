@@ -1,6 +1,8 @@
 // Original campaign characters. Names, careers and compensation are simulated.
 export const recruitment = {
   slots: 3,
+  teamGroup: 6,
+  labGroups: 5,
   list: 4,
   round: 3,
   term: 18,

@@ -8,7 +8,7 @@
 
 [战役场景](stories.md) · `campaign.plates` 用于经营决策和结算。
 
-[十件科研展品](disciplines.md) · `research.disciplines` 用于科技树。
+[十件科研展品](disciplines.md) · `research.disciplines` 用于科技树，`research.prototypes` 用于实验台交互。
 
 [专家面谈](team.md#三维面谈室) · `people.cast` 与 `people.office` 用于面谈角色、办公室和前后景。
 

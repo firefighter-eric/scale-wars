@@ -6,6 +6,7 @@ import sharp from 'sharp'
 const directory = process.argv[2]
 const sizes = {
   cast: 18,
+  prototypes: 10,
   interview: 2,
   calendar: 1,
   hall: 4,
@@ -17,7 +18,7 @@ const sizes = {
 }
 if (!directory || !Object.hasOwn(sizes, directory))
   throw new Error(
-    '选择 interview、cast、calendar、hall、portraits、disciplines、stories、regions 或 medals',
+    '选择 interview、cast、prototypes、calendar、hall、portraits、disciplines、stories、regions 或 medals',
   )
 const kit = directory as keyof typeof sizes
 const count = sizes[kit]
@@ -25,6 +26,7 @@ if (!process.argv.includes('--export-only')) {
   const blender =
     process.env.BLENDER_BIN ??
     (process.platform === 'darwin' ? '/Applications/Blender.app/Contents/MacOS/Blender' : 'blender')
+  const source = kit === 'cast' ? 'portraits' : kit === 'prototypes' ? 'disciplines' : kit
   execFileSync(
     blender,
     [
@@ -33,8 +35,8 @@ if (!process.argv.includes('--export-only')) {
       '--python-exit-code',
       '1',
       '--python',
-      'assets/source/' + (kit === 'cast' ? 'portraits' : kit) + '/build.py',
-      ...(kit === 'cast' ? ['--', '--interview'] : []),
+      'assets/source/' + source + '/build.py',
+      ...(kit === 'cast' ? ['--', '--interview'] : kit === 'prototypes' ? ['--', '--prototypes'] : []),
     ],
     { stdio: 'inherit' },
   )
@@ -49,9 +51,13 @@ if (kit === 'hall') {
   await packModel('.cache/art/hall-source.glb', 'assets/runtime/hall/hall.glb')
 }
 for (let i = kit === 'hall' ? 0 : 1; i <= count; i++) {
-  if (kit === 'cast') {
+  if (kit === 'cast' || kit === 'prototypes') {
     const { packModel } = await import('./glb.ts')
-    await packModel('.cache/art/expert-' + i + '-source.glb', 'assets/runtime/cast/expert-' + i + '.glb')
+    const label = (kit === 'cast' ? 'expert-' : 'prototype-') + i
+    await packModel(
+      '.cache/art/' + label + '-source.glb',
+      'assets/runtime/' + kit + '/' + label + '.glb',
+    )
     continue
   }
   const label = kit + '-' + i

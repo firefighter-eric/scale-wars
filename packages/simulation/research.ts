@@ -1,5 +1,5 @@
-import { staff, contribution, wages } from './talent.ts'
-import { cluster } from './compute.ts'
+import { staff, contribution, wages, contractMonth } from './talent.ts'
+import { cluster, finishLease, runFacility } from './compute.ts'
 import { bonus } from './effects.ts'
 export { bonus } from './effects.ts'
 import { tracks } from '../../content/labs.ts'
@@ -121,22 +121,50 @@ export function pathway(l: Lab, target: Tech) {
   return path
 }
 export function estimate(g: Game, l: Lab, target: Tech, policy = l.agenda?.policy ?? 0) {
-  const after = { ...l, project: null, known: l.project ? [...l.known, l.project.id] : [...l.known] }
-  function previewPaper(id: string, choice: number) {
-    if (choice === 1 && !g.disclosures[id]?.policy) after.team += publication.hires
+  const after: Lab = {
+    ...l,
+    project: null,
+    known: [...l.known],
+    facility: structuredClone(l.facility),
+    leads: l.leads.map((c) => ({ ...c })),
   }
-  if (l.project) previewPaper(l.project.id, l.project.policy)
-  let cost = 0,
-    months = l.project?.left ?? 0
+  let newStaff = 0,
+    graduates = 0,
+    cost = 0,
+    months = 0
+  // A project's duration is fixed at its start. Only subsequent projects see these changes.
+  // Do not speculate about rivals, future renewals, recruitment results or cash delays.
+  function advance(id: string, duration: number, choice: number) {
+    months += duration
+    after.known.push(id)
+    if (choice === 1 && !g.disclosures[id]?.policy) {
+      after.team += publication.hires
+      newStaff += publication.hires
+    }
+    const f = after.facility
+    for (let i = 0; i < duration; i++) {
+      if (!after.leads.length && !f.order && !f.cloud && !f.lease) break
+      runFacility(after)
+      finishLease(f)
+      for (const contract of after.leads) {
+        const count = contractMonth(contract)
+        graduates += count
+        after.team += count
+      }
+      if (after.leads.some((c) => !c.left)) after.leads = after.leads.filter((c) => c.left > 0)
+    }
+  }
+  if (l.project) advance(l.project.id, l.project.left, l.project.policy)
   const stages = pathway(l, target).map((t) => {
     const q = quote(g, after, t)
     cost += q.cost
-    months += q.months
-    after.known.push(t.id)
-    previewPaper(t.id, policy)
-    return { tech: t, months: q.months, cost: q.cost }
+    const start = months
+    advance(t.id, q.months, policy)
+    return { tech: t, start, months: q.months, cost: q.cost }
   })
-  return { stages, cost, months, newStaff: after.team - l.team, payroll: wages(after) - wages(l) }
+  // This line in the route budget describes publication hires only.
+  const payroll = wages({ ...l, team: l.team + newStaff }) - wages(l)
+  return { stages, cost, months, newStaff, graduates, payroll }
 }
 export function proceed(g: Game, l: Lab) {
   const a = l.agenda

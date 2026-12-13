@@ -35,7 +35,7 @@ export async function packModel(input: string, output: string) {
   const scene = root.listScenes()[0]!
   const groups = new Map<string, Node>()
   for (const child of [...scene.listChildren()]) {
-    const key = child.getName().replace(/_(Light|Window|Ceramic)$/, '')
+    const key = child.getName().replace(/_(Light|Window|Ceramic|Glaze)$/, '')
     if (!groups.has(key)) {
       const parent = doc.createNode(key).setTranslation(child.getTranslation())
       scene.addChild(parent)

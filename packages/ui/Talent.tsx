@@ -489,7 +489,7 @@ export function Talent({
           <b>研究团队 · {staff(me)} 人</b>
           <span>
             普通扩招立即入职，不消耗专家席位。月薪增加 $0.42M，训练进度升至{' '}
-            {rate({ ...me, team: me.team + 6 }).toFixed(1)}% / 月。
+            {rate({ ...me, team: me.team + rules.teamGroup }).toFixed(1)}% / 月。
           </span>
         </div>
         <button
@@ -498,7 +498,7 @@ export function Talent({
             send({ type: 'team' })
           }}
         >
-          扩招 6 人 · {money(expand)}
+          扩招 {rules.teamGroup} 人 · {money(expand)}
         </button>
       </div>
       <div className="teamDisclaimer">

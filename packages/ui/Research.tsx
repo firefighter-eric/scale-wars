@@ -1,4 +1,7 @@
-import { useState, type CSSProperties } from 'react'
+import { Workbench } from './Workbench.tsx'
+import { focusPanel } from './focus.ts'
+import type { ScenePreferences } from '../renderer/SceneGuard.tsx'
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,6 +13,7 @@ import {
   Coins,
   Compass,
   Filter,
+  FlaskConical,
   GitBranch,
   Link2,
   LockKeyhole,
@@ -202,6 +206,8 @@ function Network({ game, focus, go }: { game: Game; focus: Tech; go: (t: Tech) =
 }
 
 type FocusProps = {
+  prefs: ScenePreferences
+  send: (action: Action) => void
   game: Game
   act: (a: Action) => void
   node: Tech
@@ -210,11 +216,40 @@ type FocusProps = {
   plan: (open: boolean) => void
   back: () => void
 }
-function Details({ game, act, node, go, plot, plan, back }: FocusProps) {
+function Details({ game, act, node, go, plot, plan, back, prefs, send }: FocusProps) {
+  const [bench, showBench] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const restore = useRef(false)
+  useLayoutEffect(() => {
+    if (restore.current && trigger.current) {
+      restore.current = false
+      focusPanel(trigger.current)
+    }
+  }, [bench])
   const me = game.labs[game.player]!
   const [expanded, expand] = useState(false)
   const [policy, choose] = useState(me.agenda?.policy ?? 0)
   const [reserve, save] = useState(me.agenda?.reserve ?? 10)
+  if (bench)
+    return (
+      <Workbench
+        game={game}
+        node={node}
+        policy={policy}
+        reserve={
+          plot || me.agenda?.target === node.id || node.needs.some((id) => !me.known.includes(id))
+            ? reserve
+            : 0
+        }
+        prefs={prefs}
+        poster={exhibit(node.branch)!}
+        send={send}
+        back={() => {
+          restore.current = true
+          showBench(false)
+        }}
+      />
+    )
   const own = (id: string) => me.known.includes(id)
   const active = me.project?.id === node.id ? me.project : null
   const ongoing = me.agenda?.target === node.id
@@ -268,7 +303,7 @@ function Details({ game, act, node, go, plot, plan, back }: FocusProps) {
         {rewards[policy]}
         {path.newStaff > 0 && (
           <strong>
-            预计最多增员 {path.newStaff} 人，月薪合计增加 ${path.payroll.toFixed(2)}M。
+            论文最多招募 {path.newStaff} 人，月薪合计增加 ${path.payroll.toFixed(2)}M。
           </strong>
         )}
       </span>
@@ -282,7 +317,19 @@ function Details({ game, act, node, go, plot, plan, back }: FocusProps) {
         返回图谱
       </button>
       <div className="scienceHero">
-        <img src={exhibit(node.branch)} alt="" width="396" height="396" />
+        <button
+          ref={trigger}
+          className="openBench"
+          aria-label="科研实验台"
+          title="试算人才与算力投入"
+          onClick={() => showBench(true)}
+        >
+          <img src={exhibit(node.branch)} alt="" width="396" height="396" />
+          <span>
+            <FlaskConical />
+            实验台
+          </span>
+        </button>
         <div>
           <small>
             {branches[node.branch]} · 第 {node.level} 阶段
@@ -480,7 +527,11 @@ export function Research({
   game,
   act,
   initial,
+  send,
+  prefs,
 }: {
+  send: (action: Action) => void
+  prefs: ScenePreferences
   game: Game
   act: (a: Action) => void
   initial?: string
@@ -642,6 +693,8 @@ export function Research({
         )}
         <Details
           key={node.id}
+          prefs={prefs}
+          send={send}
           game={game}
           act={act}
           node={node}

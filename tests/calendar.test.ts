@@ -57,9 +57,28 @@ test('路线、资金不足、提前供应与折扣报告沿用当前规则，�
     stages.map((r) => [r.month, !!r.estimated]),
     [
       [54, false],
-      [58, true],
-      [62, true],
+      [57, true],
+      [61, true],
     ],
+  )
+  // The A100 arrives with the first completion, before the next research quote is fixed.
+  let replay = game
+  const actual: number[] = []
+  for (let i = 0; i < 20 && replay.month < 61 && !replay.end; i++) {
+    const lab = replay.labs[replay.player]!
+    replay = step(
+      replay,
+      replay.event !== null
+        ? { type: 'choose', value: 0 }
+        : lab.progress >= 100
+          ? { type: 'release', open: true }
+          : { type: 'tick' },
+    )
+    if (replay.labs[replay.player]!.known.length > lab.known.length) actual.push(replay.month)
+  }
+  assert.deepEqual(
+    actual,
+    stages.map((s) => s.month),
   )
   const g = start(2)
   g.month = 26

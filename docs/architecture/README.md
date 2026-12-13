@@ -27,6 +27,8 @@
 
 [声音](../../packages/game-client/sound.ts)使用用户交互后创建的单个 Web Audio 上下文。乐谱按音频时钟短程排程，复用六份按需合成的音色。切换地图和昼夜时保持小节位置，失焦或隐藏时清空短提示并暂停。主界面发送指令时对比前后状态选择一个[事件音型](../../packages/game-client/instruments.ts)。试算、载入与模拟器不调用音频接口，音频失败不阻止游戏。
 
+[实验台](../../packages/ui/Workbench.tsx)把临时投入留在面板中。[准备配置](../../packages/simulation/preparation.ts)是试算和实际操作共用的纯函数。应用时只派发一次 `prepare`，验证通过后才修改一份实验室状态。没有新的存档字段。[路线预估](../../packages/simulation/research.ts)使用一份独立的设备、租约与合约副本，按每个项目的开工顺序推算。日历与实验台复用这份结果。
+
 [面谈室](../../packages/renderer/InterviewStage.tsx)和机房共用[可见性与降级处理](../../packages/renderer/SceneGuard.tsx)。室内场景在当前面板按需加载，人物按内容表编号单独取用，姿势由克隆节点驱动，原型网格保持只读。[面谈试算](../../packages/simulation/interview.ts)只引用已有竞聘、薪酬、算力和市场规则，交互层保留一份临时报价。确认时沿用原有操作和存档格式。
 
 [机房视图](../../packages/renderer/hall.ts)从实际设备、当前选项、投运假设和楼层派生模型状态。图形层只切换节点和上色。[面板](../../packages/ui/Compute.tsx)经集群公式计算逐组吞吐，交互时复用原采购指令。真实算力与预计负载分别计算，浏览楼层、模型点选与放大不进入存档。

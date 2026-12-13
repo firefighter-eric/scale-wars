@@ -1,3 +1,5 @@
+import { prepare, type Preparation } from './preparation.ts'
+import { recruitment } from '../../content/talent.ts'
 import { recordMedals, type Award } from './medals.ts'
 import { regions } from '../../content/regions.ts'
 import { award, charge, type TenderAction } from './tenders.ts'
@@ -5,6 +7,7 @@ import { market, rate, gain } from './economy.ts'
 export { market, rate, gain, burn } from './economy.ts'
 import {
   staff,
+  talentCost,
   hiring,
   manageTalent,
   peopleMonth,
@@ -20,6 +23,7 @@ import {
   cancelOrder,
   reserveCloud,
   nameOf,
+  finishLease,
   runFacility,
   suggestBuild,
   type ComputeAction,
@@ -35,7 +39,6 @@ import {
   schedule,
   progressResearch,
   begin,
-  bonus,
   blueprint,
   opponentResearch,
   availablePlans,
@@ -104,6 +107,7 @@ export type Action =
   | { type: 'schedule'; id: string; policy: number; reserve: number }
   | { type: 'unschedule' }
   | { type: 'research'; id: string; policy: number }
+  | { type: 'prepare'; setup: Preparation }
   | { type: 'plan'; value: number }
   | TenderAction
   | ComputeAction
@@ -163,8 +167,7 @@ export function start(player = 0, seed = 42, opening = 1): Game {
   return game
 }
 
-export const talentCost = (l: Lab) =>
-  Math.round((l.id === 6 ? 60 : 120) * (1 - bonus(l, 'recruit') / 100)) / 10
+export { talentCost } from './talent.ts'
 export const model = (l: Lab, next = false) => labs[l.id]!.line + '-' + (l.tier + (next ? 1 : 0))
 
 // Immediate post-payment cash flow, holding all other decisions and demand constant.
@@ -213,7 +216,7 @@ function rival(g: Game, l: Lab, pressure: boolean) {
   if (invest && l.cash > 44) {
     if (([1, 3, 6].includes(l.id) && l.team < 42) || installed(l) > l.team * 12) {
       l.cash -= talentCost(l)
-      l.team += 6
+      l.team += recruitment.teamGroup
     } else {
       const item = suggestBuild(g, l, pressure || [4, 7].includes(l.id))
       if (item) placeOrder(g, l, item)
@@ -286,9 +289,8 @@ function advance(g: Game) {
   }
   // The lease expires after its final settlement, even if its owner has dropped out.
   for (const l of g.labs) {
-    const lease = l.facility.lease
-    if (lease && --lease.left === 0) {
-      l.facility.lease = null
+    const lease = finishLease(l.facility)
+    if (lease) {
       report(g, labs[l.id]!.name + ' · ' + regions[lease.region].name + ' 算力租约到期', l.id, 'fleet')
     }
   }
@@ -418,11 +420,25 @@ export function step(state: Game, action: Action): Game {
     case 'assignment':
       manageTalent(g, action, (text, id) => report(g, text, id, 'talent'))
       break
+    case 'prepare': {
+      const result = prepare(l, action.setup)
+      if (!result || !result.changed || result.lab.cash < 0) return state
+      g.labs[l.id] = result.lab
+      report(
+        g,
+        '科研实验台 · ' +
+          result.changes.join('、') +
+          (result.cost > 0 ? ' · 支付 ' + money(result.cost) : ''),
+        l.id,
+        'science',
+      )
+      break
+    }
     case 'team':
       if (l.cash >= talentCost(l)) {
         l.cash -= talentCost(l)
-        l.team += 6
-        report(g, '6 位研究员加入团队', l.id, 'talent')
+        l.team += recruitment.teamGroup
+        report(g, recruitment.teamGroup + ' 位研究员加入团队', l.id, 'talent')
       }
       break
     case 'tender': {
