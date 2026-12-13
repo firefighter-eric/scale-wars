@@ -1,9 +1,13 @@
+import { advice } from '../simulation/outlook.ts'
 import { myBid, staff, contenders, deadline } from '../simulation/talent.ts'
 import { recruitment } from '../../content/talent.ts'
 import { installed, cluster } from '../simulation/compute.ts'
 import { useEffect, useState } from 'react'
 import {
   ArrowUpRight,
+  StepForward,
+  Lightbulb,
+  TriangleAlert,
   Atom,
   ChevronDown,
   ChevronRight,
@@ -51,6 +55,7 @@ type Props = PreferencesControl & {
   newGame: () => void
   speed: number
   setSpeed: (n: number) => void
+  oneMonth: () => void
   running: boolean
   run: (v: boolean) => void
   modal: boolean
@@ -63,6 +68,7 @@ export function Hud({
   newGame,
   speed,
   setSpeed,
+  oneMonth,
   running,
   run,
   prefs,
@@ -96,6 +102,7 @@ export function Hud({
       : me.leads.some((c) => c.left <= recruitment.renewWindow)
         ? '续约'
         : ''
+  const tip = advice(game, stats)
   const last = game.news[0]
   const toggle = () => setWorld((v) => !v)
   useEffect(() => {
@@ -164,10 +171,18 @@ export function Hud({
           ))}
         </div>
         <div className="clockBar glass">
-          <time>
-            {stamp(game.month)}
-            <small>{running ? '模拟中' : '已暂停'}</small>
-          </time>
+          <button
+            className="stepMonth"
+            title="向前推进一个月并暂停（句号键）"
+            aria-label="推进一个月"
+            onClick={oneMonth}
+          >
+            <time>
+              {stamp(game.month)}
+              <small>{running && !modal ? '模拟中' : '已暂停'}</small>
+            </time>
+            <StepForward size={15} />
+          </button>
           <button
             className="play"
             title={running ? '暂停 (空格)' : '开始模拟 (空格)'}
@@ -205,6 +220,18 @@ export function Hud({
           <b>#{rank}</b>
         </button>
       </div>
+      {tip && !world && !modal && (prefs.tips || tip.kind === 'urgent') && (
+        <button
+          key={tip.title}
+          title={tip.detail}
+          className={'headsUp glass ' + tip.kind}
+          onClick={() => show(tip.to)}
+        >
+          {tip.kind === 'urgent' ? <TriangleAlert size={16} /> : <Lightbulb size={16} />}
+          <span>{tip.title}</span>
+          <ChevronRight size={14} />
+        </button>
+      )}
       <div className="toolRail glass">
         {prefs.quality !== 'static' && !world && (
           <>

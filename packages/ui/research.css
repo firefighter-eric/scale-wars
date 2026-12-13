@@ -508,29 +508,6 @@ dialog:has(.research) .box header {
   color: #ffb18a;
   padding: 4px 0;
 }
-.modelPlans {
-  margin-top: 23px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-.modelPlans p {
-  font-size: 13px;
-  line-height: 1.6;
-}
-.blueprints {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 7px;
-}
-.blueprints .choice {
-  margin: 0;
-  padding: 10px;
-  gap: 5px;
-  font-size: 14px;
-}
-.blueprints span {
-  font-size: 12px;
-}
 @media (max-height: 775px) {
   .routePlan,
   .scienceText {

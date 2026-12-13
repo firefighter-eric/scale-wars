@@ -44,6 +44,11 @@ module.exports = async (win, origin) => {
   await delay(800)
   await shot('desktop')
   assert.equal(await js("document.querySelector('.campusStage')?.dataset.render"), 'live')
+  if (process.argv.includes('--campaign')) {
+    await require('./desktop-campaign.cjs')({ win, click, js, until, shot })
+    assert.deepEqual(errors, [])
+    return
+  }
   // Click the building itself through the canvas, away from its accessible DOM pin.
   const point = { x: 685, y: 307, button: 'left', clickCount: 1 }
   page.sendInputEvent({ type: 'mouseDown', ...point })

@@ -33,17 +33,9 @@ import {
 } from '../../content/tech.ts'
 import { chips } from '../../content/compute.ts'
 import { labs } from '../../content/labs.ts'
-import { blueprint, estimate, pathway, quote, recommend, openImpact } from '../simulation/research.ts'
+import { estimate, pathway, quote, recommend, openImpact } from '../simulation/research.ts'
 import { researchLoad } from '../simulation/effects.ts'
-import {
-  money,
-  rate,
-  gain,
-  researchBudget,
-  type Game,
-  type Action,
-  type Lab,
-} from '../simulation/game.ts'
+import { money, researchBudget, type Game, type Action, type Lab } from '../simulation/game.ts'
 
 const exhibits = import.meta.glob<string>('../../assets/runtime/disciplines/disciplines-*.webp', {
   query: '?url',
@@ -663,60 +655,5 @@ export function Research({
         />
       </div>
     </div>
-  )
-}
-
-export function ModelPlans({
-  lab,
-  act,
-  study,
-}: {
-  lab: Lab
-  act: (a: Action) => void
-  study: (id: string) => void
-}) {
-  const [plan, choose] = useState(lab.plan)
-  const preview = { ...lab, plan }
-  return (
-    <section className="modelPlans">
-      <h3>模型方案 · {blueprint(lab).name}</h3>
-      <p>自动推荐按基础能力增量和训练速度选择。点击锁定方案可查看所需科技。</p>
-      <div className="blueprints">
-        {[{ name: '自动推荐', need: '', speed: 0, gain: 0 }, ...plans].map((p, i) => {
-          const locked = p.need && !lab.known.includes(p.need)
-          return (
-            <button
-              key={p.name}
-              className={'choice ' + (i - 1 === plan ? 'chosen' : '')}
-              onClick={() => (locked ? study(p.need) : choose(i - 1))}
-            >
-              <b>
-                {locked ? (
-                  <LockKeyhole size={15} />
-                ) : i - 1 === plan ? (
-                  <Check size={15} />
-                ) : (
-                  <Atom size={15} />
-                )}
-                {p.name}
-              </b>
-              <span>
-                {locked
-                  ? '需 ' + byId.get(p.need)!.name
-                  : i === 0
-                    ? blueprint({ ...lab, plan: -1 }).name
-                    : '速度 ×' + p.speed + ' · 能力 ' + (p.gain >= 0 ? '+' : '') + p.gain}
-              </span>
-            </button>
-          )
-        })}
-      </div>
-      {plan !== lab.plan && (
-        <button className="main" onClick={() => act({ type: 'plan', value: plan })}>
-          {blueprint(lab) !== blueprint(preview) ? '清空进度并切换' : '确认采用'} · 每月{' '}
-          {rate(preview).toFixed(1)}% · 能力 +{gain(preview)}
-        </button>
-      )}
-    </section>
   )
 }

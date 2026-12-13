@@ -165,3 +165,12 @@ export const competition = {
   investmentPeriod: 11,
   pressurePeriod: 8,
 }
+
+// Applies only to the laboratory the player takes over. AI labs always start with the standard pool.
+export const openings = [
+  { name: '孵化支持', cash: 115, hint: '多一笔无分成的启动经费，适合熟悉经营。' },
+  { name: '标准竞赛', cash: 80, hint: '十家实验室以相同的现金储备起步。' },
+  { name: '精益起步', cash: 55, hint: '少量现金，尽快建立有收入的服务。' },
+] as const
+export const financing = { amount: 35, cut: 0.12, max: 3 } as const
+export const victory = { score: 100, share: 40, cash: 80, streak: 6 } as const

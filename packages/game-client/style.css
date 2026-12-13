@@ -274,51 +274,23 @@ main {
   font-size: 12px;
   color: var(--muted);
 }
-.headline i,
-.model i {
+.headline i {
   width: 5px;
   height: 5px;
   border-radius: 50%;
   flex: none;
 }
 
-.percent span,
-.alloc,
 .rankTitle button {
   color: #afc0d4;
   font-size: 13px;
 }
 
-.model,
-.percent,
-.alloc,
 .rankTitle,
 .rows > div {
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-.model h3 {
-  font-size: 18px;
-}
-.model span {
-  color: var(--mint);
-  font-size: 12px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.model i {
-  background: var(--mint);
-  box-shadow: 0 0 6px var(--mint);
-}
-.percent {
-  margin: 10px 0 7px;
-}
-.percent b,
-.alloc b,
-.net b {
-  color: var(--mint);
 }
 .progress,
 .ranks span {
@@ -334,15 +306,6 @@ main {
   height: 100%;
   border-radius: 9px;
   transition: width 0.3s;
-}
-.alloc {
-  margin: 20px 0 9px;
-}
-.alloc b {
-  margin-left: 4px;
-}
-.alloc span + span b {
-  color: #b4afff;
 }
 input[type='range'] {
   display: block;
@@ -493,17 +456,6 @@ dialog::backdrop {
 }
 .main:hover {
   background: #90ffdf;
-}
-.pick {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-.pick button {
-  margin: 0;
-  padding: 12px;
-  font-size: 14px;
-  justify-content: flex-start;
 }
 .rows > div {
   padding: 10px 0;
