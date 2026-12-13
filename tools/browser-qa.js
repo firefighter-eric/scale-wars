@@ -72,7 +72,9 @@ try {
     await wait(() => document.querySelectorAll('.marker').length === 10, '地图缺少实验室')
     await click('返回总部')
     await click('科技树')
-    await wait(() => has('启动研究'), '科技树未显示')
+    await wait(() => button('Decoder-only'), '科技树未显示')
+    await click('Decoder-only')
+    await wait(() => has('启动研究'), '研究费用未显示')
     await click('关闭')
     await click('算力中心')
     await wait(() => document.querySelector('.rackStage img')?.naturalWidth > 0, '机房素材加载失败')
@@ -95,6 +97,29 @@ try {
     document.querySelector('.withdraw').click()
     await wait(() => has('$75.0M'), '意向未退还')
     await click('关闭')
+    await click('科技树')
+    await click('混合专家 MoE')
+    await wait(() => has('张量并行') && has('规划路线'), '未显示跨分支前置')
+    document.querySelector('.scienceText .main').click()
+    await click('商业授权')
+    await click('$20M')
+    await click('启动研究路线')
+    await click('科技树')
+    await wait(() => has('路线') && has('$72.0M'), '路线未正确立项')
+    await click('路线')
+    await wait(
+      () => document.querySelector('.reserveOptions button[aria-pressed=true]')?.textContent === '$20M',
+      '路线预算丢失',
+    )
+    await click('停止后续自动立项')
+    await click('科技树')
+    await wait(
+      () =>
+        !document.querySelector('.routeLink') &&
+        document.querySelector('.scienceNode.working')?.dataset.id === 'decoder',
+      '停止路线误取消实验',
+    )
+    await click('关闭')
     if (errors.length) throw Error(errors.join(','))
     const info = [
       innerWidth,
@@ -103,7 +128,7 @@ try {
       '时钟',
       backgroundTab ? '静态园区 (页面隐藏)' : 'WebGL 园区',
       '地图',
-      '科研',
+      '科研路线与保留资金',
       '集群预订与退款',
       '人才竞聘',
     ].join(' / ')

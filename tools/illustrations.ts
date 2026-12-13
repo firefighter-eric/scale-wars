@@ -3,8 +3,12 @@ import { execFileSync } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'
 import sharp from 'sharp'
 
-const kit = process.argv[2] === 'portraits' ? 'portraits' : 'hall'
-const count = kit === 'hall' ? 4 : 18
+const directory = process.argv[2]
+const sizes = { hall: 4, portraits: 18, disciplines: 10 }
+if (!directory || !Object.hasOwn(sizes, directory))
+  throw new Error('选择 hall、portraits 或 disciplines')
+const kit = directory as keyof typeof sizes
+const count = sizes[kit]
 if (!process.argv.includes('--export-only')) {
   const blender =
     process.env.BLENDER_BIN ??

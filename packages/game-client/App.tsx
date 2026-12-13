@@ -5,7 +5,7 @@ import { installed, cluster } from '../simulation/compute.ts'
 import { Compute } from '../ui/Compute.tsx'
 import '../ui/compute.css'
 import { Research, ModelPlans } from '../ui/Research.tsx'
-import { byId } from '../../content/tech.ts'
+import { byId, techs } from '../../content/tech.ts'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { useStore } from 'zustand'
 import type { Session } from './session.ts'
@@ -257,7 +257,7 @@ export function App({ session }: { session: Session }) {
             <button className="choice" onClick={() => show(14)}>
               <b>
                 <Network size={17} />
-                科技树 · 已掌握 {me.known.length}/35
+                科技树 · 已掌握 {me.known.length}/{techs.length}
               </b>
               {me.project && (
                 <span>
@@ -284,7 +284,14 @@ export function App({ session }: { session: Session }) {
                 确认清空进度并切换
               </button>
             )}
-            <ModelPlans lab={me} act={action} />
+            <ModelPlans
+              lab={me}
+              act={action}
+              study={(id) => {
+                target(id)
+                show(14)
+              }}
+            />
           </>
         )
       case 1:
@@ -379,7 +386,7 @@ export function App({ session }: { session: Session }) {
             </p>
             <Rows
               data={[
-                ['掌握科技', opponent.known.length + ' / 35'],
+                ['掌握科技', opponent.known.length + ' / ' + techs.length],
                 ['已发布模型', opponent.tier ? model(opponent) : '初代 API'],
                 ['模型能力', opponent.score + ' / 100'],
                 ['市场份额', stats[other]!.share.toFixed(1) + '%'],

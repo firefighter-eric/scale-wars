@@ -1,18 +1,28 @@
-import { staff, contribution } from './talent.ts'
+import { staff, contribution, wages } from './talent.ts'
 import { cluster } from './compute.ts'
 import { bonus } from './effects.ts'
 export { bonus } from './effects.ts'
 import { tracks } from '../../content/labs.ts'
-import { byId, plans, techs, type Tech } from '../../content/tech.ts'
+import {
+  byId,
+  plans,
+  policies,
+  publication,
+  fields,
+  reserves,
+  techs,
+  type Tech,
+} from '../../content/tech.ts'
 import type { Lab, Game } from './game.ts'
 
 export type Research = {
   known: string[]
+  agenda: null | { target: string; policy: number; reserve: number }
   project: null | { id: string; left: number; total: number; policy: number }
   plan: number
 }
 export type Disclosure = Record<string, { owner: number; policy: number }>
-export const emptyResearch = (): Research => ({ known: [], project: null, plan: 0 })
+export const emptyResearch = (): Research => ({ known: [], agenda: null, project: null, plan: 0 })
 export const availablePlans = (l: Lab) => plans.filter((p) => !p.need || l.known.includes(p.need))
 export function blueprint(l: Lab) {
   if (l.plan >= 0) return plans[l.plan]!
@@ -53,34 +63,104 @@ export function begin(g: Game, l: Lab, t: Tech, policy: number) {
   }
   l.project = { id: t.id, left: q.months, total: q.months, policy }
 }
+export function openImpact(g: Game, l: Lab) {
+  const prior = Object.values(g.disclosures).filter((d) => d.owner === l.id && d.policy === 2).length
+  return publication.appeal / (1 + prior * publication.diminishing)
+}
 export function progressResearch(g: Game, l: Lab) {
   const p = l.project
   if (!p || --p.left > 0) return
   l.project = null
   l.known.push(p.id)
+  if (l.agenda?.target === p.id) l.agenda = null
   const prior = g.disclosures[p.id]
   // The first discovery sets the terms; independent work can supersede secrecy.
   if (!prior || (prior.policy === 0 && p.policy !== 0)) {
+    if (p.policy === 1) {
+      l.team += publication.hires
+      l.cash += publication.grant
+    }
+    if (p.policy === 2) l.appeal += openImpact(g, l)
     g.disclosures[p.id] = { policy: p.policy, owner: l.id }
-    if (p.policy === 1) l.team += 2
-    if (p.policy === 2) l.appeal += 0.22
     if (p.policy === 0) l.cash += 2
     return p.policy
   }
   return -1
 }
 export function recommend(l: Lab, preferred: number) {
-  const branch = techs.filter((t) => t.branch === preferred && !l.known.includes(t.id))
+  const branch = fields[preferred]?.find((t) => !l.known.includes(t.id))
   function first(t: Tech): Tech {
     const need = t.needs.find((id) => !l.known.includes(id))
     return need ? first(byId.get(need)!) : t
   }
-  const target = branch[0] ?? techs.find((t) => !l.known.includes(t.id))
+  const target = branch ?? techs.find((t) => !l.known.includes(t.id))
   return target ? first(target) : undefined
 }
 const interests = [0, 2, 4, 1, 3, 1, 2, 3, 3, 4]
+const secondary = [9, 8, 7, 5, 6, 9, 5, 6, 7, 8]
 export function opponentResearch(g: Game, l: Lab, pressure: boolean) {
   if (l.project || l.cash < 30 || (g.month + l.id) % 6 !== 0) return
-  const t = recommend(l, pressure ? 3 : interests[l.id]!)
+  // Consolidate the lab's core field before branching out to a second specialization.
+  const field = l.known.length >= 8 ? secondary[l.id]! : interests[l.id]!
+  const t = recommend(l, pressure ? 3 : field)
   if (t) begin(g, l, t, [0, 1, 3, 1, 2, 2, 1, 3, 2, 0][l.id]!)
+}
+
+// Prerequisites are emitted once in topological order. The active project always finishes first.
+export function pathway(l: Lab, target: Tech) {
+  const scheduled = new Set(l.known)
+  if (l.project) scheduled.add(l.project.id)
+  const path: Tech[] = []
+  function visit(t: Tech) {
+    if (scheduled.has(t.id)) return
+    scheduled.add(t.id)
+    for (const need of t.needs) visit(byId.get(need)!)
+    path.push(t)
+  }
+  visit(target)
+  return path
+}
+export function estimate(g: Game, l: Lab, target: Tech, policy = l.agenda?.policy ?? 0) {
+  const after = { ...l, project: null, known: l.project ? [...l.known, l.project.id] : [...l.known] }
+  function previewPaper(id: string, choice: number) {
+    if (choice === 1 && !g.disclosures[id]?.policy) after.team += publication.hires
+  }
+  if (l.project) previewPaper(l.project.id, l.project.policy)
+  let cost = 0,
+    months = l.project?.left ?? 0
+  const stages = pathway(l, target).map((t) => {
+    const q = quote(g, after, t)
+    cost += q.cost
+    months += q.months
+    after.known.push(t.id)
+    previewPaper(t.id, policy)
+    return { tech: t, months: q.months, cost: q.cost }
+  })
+  return { stages, cost, months, newStaff: after.team - l.team, payroll: wages(after) - wages(l) }
+}
+export function proceed(g: Game, l: Lab) {
+  const a = l.agenda
+  if (!a || l.project) return
+  if (l.known.includes(a.target)) {
+    l.agenda = null
+    return
+  }
+  const next = pathway(l, byId.get(a.target)!)[0]!
+  const q = quote(g, l, next)
+  if (q.cost > 0 && l.cash - q.cost < a.reserve) return
+  begin(g, l, next, a.policy)
+  return l.project ? next : undefined
+}
+export function schedule(g: Game, l: Lab, target: Tech, policy: number, reserve: number) {
+  if (
+    l.known.includes(target.id) ||
+    target.id === l.project?.id ||
+    !reserves.includes(reserve) ||
+    !Number.isInteger(policy) ||
+    !policies[policy]
+  )
+    return false
+  l.agenda = { target: target.id, policy, reserve }
+  proceed(g, l)
+  return true
 }

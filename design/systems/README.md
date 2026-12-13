@@ -2,7 +2,7 @@
 
 [SYS-TALENT · 人才市场和团队](talent.md) · v0.6 已实现。
 
-[SYS-RESEARCH · 科技树与技术扩散](research.md) · v0.2 已实现 35 项。
+[SYS-RESEARCH · 科技树与技术扩散](research.md) · v0.7 已实现十个分支、125 项技术与自动立项。
 
 已实现 [SYS-COMPETITION · 竞赛系统](race.md)。
 

@@ -1,3 +1,4 @@
+import { availability } from './effects.ts'
 import {
   wages,
   staff,
@@ -28,6 +29,8 @@ import {
   type Research,
   type Disclosure,
   emptyResearch,
+  proceed,
+  schedule,
   progressResearch,
   begin,
   bonus,
@@ -58,7 +61,7 @@ export type Lab = Research & {
   streak: number
 }
 export type Game = {
-  version: 4
+  version: 5
   hiring: Hiring
   disclosures: Disclosure
   month: number
@@ -70,6 +73,8 @@ export type Game = {
   end: { winner: number; reason: string } | null
 }
 export type Action =
+  | { type: 'schedule'; id: string; policy: number; reserve: number }
+  | { type: 'unschedule' }
   | { type: 'research'; id: string; policy: number }
   | { type: 'plan'; value: number }
   | ComputeAction
@@ -85,7 +90,7 @@ function report(g: Game, text: string, id = g.player) {
 
 export function start(player = 0, seed = 42): Game {
   const game: Game = {
-    version: 4,
+    version: 5,
     hiring: hiring(seed, 0),
     disclosures: {},
     month: 0,
@@ -118,7 +123,8 @@ export function start(player = 0, seed = 42): Game {
   return game
 }
 
-export const talentCost = (l: Lab) => (l.id === 6 ? 6 : 12)
+export const talentCost = (l: Lab) =>
+  Math.round((l.id === 6 ? 60 : 120) * (1 - bonus(l, 'recruit') / 100)) / 10
 export const rate = (l: Lab) =>
   (7.8 *
     Math.sqrt((cluster(l).training * l.allocation) / 17920) *
@@ -128,7 +134,7 @@ export const rate = (l: Lab) =>
     blueprint(l).speed *
     (1 + bonus(l, 'speed') / 100) *
     (1 + contribution(l, 'speed') / 100) *
-    (l.project ? 0.8 : 1)) /
+    availability(l)) /
   (1 + l.tier * 0.19)
 export const gain = (l: Lab) =>
   Math.round(tracks[l.track]!.gain * (l.id === 0 ? 1.1 : 1)) +
@@ -159,9 +165,23 @@ export function market(g: Game) {
       (l.id === 4 ? 1.15 : 1) *
       (1 - l.funding * 0.12) *
       (1 + bonus(l, 'revenue') / 100) *
-      (1 + contribution(l, 'revenue') / 100)
+      (1 + contribution(l, 'revenue') / 100) *
+      (l.price === 2 ? 1 + bonus(l, 'enterprise') / 100 : 1)
     return { share: share * 100, income, net: income - burn(l) }
   })
+}
+
+// Immediate post-payment cash flow, holding all other decisions and demand constant.
+export function researchBudget(g: Game, next?: { tech: { id: string }; cost: number; months: number }) {
+  const me = g.labs[g.player]!
+  const engaged = me.project
+    ? me
+    : next
+      ? { ...me, project: { id: next.tech.id, policy: 0, total: next.months, left: next.months } }
+      : me
+  const cash = me.cash - (me.project ? 0 : (next?.cost ?? 0))
+  const { net } = market({ ...g, labs: g.labs.map((l) => (l.id === me.id ? engaged : l)) })[me.id]!
+  return { cash, net, runway: net < 0 ? Math.max(0, Math.floor(cash / -net)) : Infinity }
 }
 
 function release(g: Game, l: Lab, open: boolean) {
@@ -266,6 +286,8 @@ function advance(g: Game) {
     g.end = { winner: leader.id, reason: '十年期满，已发布模型能力领先（同分比较现金）' }
     return
   }
+  const next = proceed(g, me)
+  if (next) report(g, '路线立项 · ' + next.name)
   if (me.progress >= 100) report(g, model(me, true) + ' 训练完成，等待发布')
   const index = events.findIndex((e) => e.month === g.month)
   if (index !== -1) g.event = index
@@ -276,9 +298,21 @@ export function step(state: Game, action: Action): Game {
   const g = structuredClone(state)
   const l = g.labs[g.player]!
   switch (action.type) {
+    case 'schedule': {
+      const target = byId.get(action.id)
+      if (target && schedule(g, l, target, action.policy, action.reserve))
+        report(g, '规划研究路线 · ' + target.name)
+      break
+    }
+    case 'unschedule':
+      if (l.agenda) {
+        l.agenda = null
+        report(g, '已停止后续自动立项')
+      }
+      break
     case 'research': {
       const t = byId.get(action.id)
-      if (t && !l.project) {
+      if (t && !l.project && !l.agenda) {
         begin(g, l, t, action.policy)
         if (l.project) report(g, '立项 · ' + t.name)
       }

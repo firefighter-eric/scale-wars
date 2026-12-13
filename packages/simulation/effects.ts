@@ -6,3 +6,7 @@ export const bonus = (l: Lab, key: Effect) =>
     const t = byId.get(id)!
     return v + (t.effect === key ? t.value : 0)
   }, 0)
+
+// Percentage points held back while the research project is active.
+export const researchLoad = (l: Lab) => Math.max(5, 20 - bonus(l, 'reserve'))
+export const availability = (l: Lab) => (l.project ? 1 - researchLoad(l) / 100 : 1)

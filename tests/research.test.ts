@@ -5,13 +5,13 @@ import { start, step, rate, gain } from '../packages/simulation/game.ts'
 import { begin, quote, bonus, progressResearch, recommend } from '../packages/simulation/research.ts'
 import { restore } from '../packages/simulation/save.ts'
 
-test('35 个节点可达，跨分支依赖生效，每个节点改变对应参数', () => {
+test('125 个节点可达，跨分支依赖生效，每个节点改变对应参数', () => {
   const g = start()
   const l = g.labs[0]!
-  assert.equal(byId.size, 35)
-  assert.equal(techs.length, 35)
+  assert.equal(byId.size, 125)
+  assert.equal(techs.length, 125)
   assert.deepEqual(quote(g, l, byId.get('moe')!).missing, ['gqa', 'swiglu', 'parallel'])
-  for (let n = 0; n < 35; n++) {
+  for (let n = 0; n < 125; n++) {
     const t = recommend(l, 0)!
     const initial = bonus(l, t.effect)
     l.cash = 100

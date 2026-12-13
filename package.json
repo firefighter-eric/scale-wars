@@ -1,6 +1,6 @@
 {
   "name": "scale-wars",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -22,7 +22,9 @@
     "icons": "node tools/icons.ts",
     "art:campus": "node tools/campus.ts --build",
     "art:hall": "node tools/illustrations.ts hall",
-    "art:portraits": "node tools/illustrations.ts portraits"
+    "art:portraits": "node tools/illustrations.ts portraits",
+    "art:disciplines": "node tools/illustrations.ts disciplines",
+    "simulate:routes": "node tools/routes.ts"
   },
   "dependencies": {
     "@fontsource/space-grotesk": "^5.2.0",
