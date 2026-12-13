@@ -80,6 +80,7 @@ export type LedgerEntry = Readonly<{
   known: number
   tier: number
 }>
+export type NewsKind = 'release' | 'fleet' | 'talent' | 'science' | 'economy'
 export type Game = {
   version: 6
   opening: number
@@ -90,7 +91,7 @@ export type Game = {
   player: number
   seed: number
   labs: Lab[]
-  news: { month: number; text: string; id: number }[]
+  news: { month: number; text: string; id: number; kind?: NewsKind }[]
   event: number | null
   end: { winner: number; reason: string } | null
 }
@@ -107,8 +108,8 @@ export type Action =
   | { type: 'allocate' | 'price' | 'track' | 'choose'; value: number }
   | { type: 'release'; open: boolean }
 
-function report(g: Game, text: string, id = g.player) {
-  g.news.unshift({ month: g.month, text, id })
+function report(g: Game, text: string, id = g.player, kind?: NewsKind) {
+  g.news.unshift({ month: g.month, text, id, ...(kind ? { kind } : {}) })
   if (g.news.length > 100) g.news.pop()
 }
 
@@ -230,7 +231,12 @@ function release(g: Game, l: Lab, open: boolean) {
       if (rival.cash >= 0 && rival.score < l.score) rival.progress = Math.min(100, rival.progress + 16)
     }
   } else l.cash += 8
-  report(g, `${labs[l.id]!.name} ${open ? '开源' : '发布'} ${model(l)} · 能力 ${l.score}`, l.id)
+  report(
+    g,
+    `${labs[l.id]!.name} ${open ? '开源' : '发布'} ${model(l)} · 能力 ${l.score}`,
+    l.id,
+    'release',
+  )
   if (l.score >= victory.score) g.end = { winner: l.id, reason: '率先发布 AGI 模型' }
 }
 
@@ -289,14 +295,15 @@ function advance(g: Game) {
   g.history = [...g.history, snapshot(g, data)]
   g.month++
   for (const chip of chipIds) {
-    if (chips[chip].month === g.month) report(g, chips[chip].name + ' 开放采购，查看集群升级方案', -1)
+    if (chips[chip].month === g.month)
+      report(g, chips[chip].name + ' 开放采购，查看集群升级方案', -1, 'fleet')
   }
   for (const l of g.labs) {
     if (l.cash < 0) continue
     l.streak = data[l.id]!.share >= victory.share ? l.streak + 1 : 0
     l.cash += data[l.id]!.net
     if (l.cash < 0) {
-      report(g, labs[l.id]!.name + ' 资金耗尽，退出竞赛', l.id)
+      report(g, labs[l.id]!.name + ' 资金耗尽，退出竞赛', l.id, 'economy')
       continue
     }
     l.progress = Math.min(100, l.progress + rate(l))
@@ -305,24 +312,27 @@ function advance(g: Game) {
     const cloudEnding = l.facility.cloud === 1
     const delivered = runFacility(l)
     if (delivered && (l.id === g.player || ['h100', 'mi300x', 'b200'].includes(delivered.item)))
-      report(g, labs[l.id]!.name + ' · ' + nameOf(delivered.item) + ' 已投运', l.id)
-    if (cloudEnding && l.id === g.player) report(g, '云算力租期已结束')
+      report(g, labs[l.id]!.name + ' · ' + nameOf(delivered.item) + ' 已投运', l.id, 'fleet')
+    if (cloudEnding && l.id === g.player) report(g, '云算力租期已结束', l.id, 'fleet')
 
     if (project && mode !== undefined && (l.id === g.player || mode > 0))
       report(
         g,
         labs[l.id]!.name + ' · ' + byId.get(project.id)!.name + ' · ' + (policies[mode] ?? '研究完成'),
         l.id,
+        'science',
       )
   }
   if (me.cash < 0) {
     g.end = { winner: -1, reason: '现金耗尽，实验室停止运营' }
     return
   }
-  peopleMonth(g, (text, id) => report(g, text, id))
+  peopleMonth(g, (text, id) => report(g, text, id, 'talent'))
   const threat = data.findIndex((m) => m.share >= 30)
-  if (threat >= 0 && g.month % 6 === 0)
-    report(g, labs[threat]!.name + ' 份额达到 30%，同行发起价格战', threat)
+  const previous = g.history.at(-2)?.shares.findIndex((s) => s >= 30) ?? -1
+  if (threat >= 0 && previous !== threat)
+    report(g, labs[threat]!.name + ' 份额达到 30%，同行发起价格战', threat, 'economy')
+  if (threat < 0 && previous >= 0) report(g, '没有实验室守住 30% 份额，价格战结束', -1, 'economy')
   for (const l of g.labs) {
     if (l.id !== g.player && l.cash >= 0) rival(g, l, threat >= 0 && threat !== l.id)
     if (g.end) return
@@ -337,7 +347,7 @@ function advance(g: Game) {
     return
   }
   const next = proceed(g, me)
-  if (next) report(g, '路线立项 · ' + next.name)
+  if (next) report(g, '路线立项 · ' + next.name, me.id, 'science')
   if (me.progress >= 100) report(g, model(me, true) + ' 训练完成，等待发布')
   const index = events.findIndex((e) => e.month === g.month)
   if (index !== -1) g.event = index
@@ -379,7 +389,7 @@ export function step(state: Game, action: Action): Game {
     case 'schedule': {
       const target = byId.get(action.id)
       if (target && schedule(g, l, target, action.policy, action.reserve))
-        report(g, '规划研究路线 · ' + target.name)
+        report(g, '规划研究路线 · ' + target.name, l.id, 'science')
       break
     }
     case 'unschedule':
@@ -392,7 +402,7 @@ export function step(state: Game, action: Action): Game {
       const t = byId.get(action.id)
       if (t && !l.project && !l.agenda) {
         begin(g, l, t, action.policy)
-        if (l.project) report(g, '立项 · ' + t.name)
+        if (l.project) report(g, '立项 · ' + t.name, l.id, 'science')
       }
       break
     }
@@ -424,7 +434,10 @@ export function step(state: Game, action: Action): Game {
       }
       break
     case 'price':
-      if (prices[action.value]) l.price = action.value
+      if (prices[action.value] && l.price !== action.value) {
+        l.price = action.value
+        report(g, '定价调整为' + prices[action.value]!.title, l.id, 'economy')
+      }
       break
     case 'release':
       release(g, l, action.open)
@@ -434,23 +447,24 @@ export function step(state: Game, action: Action): Game {
     case 'dismiss':
     case 'renew':
     case 'assignment':
-      manageTalent(g, action, (text, id) => report(g, text, id))
+      manageTalent(g, action, (text, id) => report(g, text, id, 'talent'))
       break
     case 'team':
       if (l.cash >= talentCost(l)) {
         l.cash -= talentCost(l)
         l.team += 6
-        report(g, '6 位研究员加入团队')
+        report(g, '6 位研究员加入团队', l.id, 'talent')
       }
       break
     case 'order':
-      if (placeOrder(g, l, action.item, action.replace)) report(g, nameOf(action.item) + ' · 工程启动')
+      if (placeOrder(g, l, action.item, action.replace))
+        report(g, nameOf(action.item) + ' · 工程启动', l.id, 'fleet')
       break
     case 'cancel-order':
-      if (cancelOrder(l)) report(g, '工程已撤销，退回 75% 预付款')
+      if (cancelOrder(l)) report(g, '工程已撤销，退回 75% 预付款', l.id, 'fleet')
       break
     case 'rent':
-      if (reserveCloud(l)) report(g, '云算力已接入 · ' + rental.months + ' 个月')
+      if (reserveCloud(l)) report(g, '云算力已接入 · ' + rental.months + ' 个月', l.id, 'fleet')
       break
     case 'power-mode':
       if (Number.isInteger(action.value) && modes[action.value]) l.facility.mode = action.value
@@ -459,7 +473,7 @@ export function step(state: Game, action: Action): Game {
       if (l.funding < financing.max) {
         l.cash += financing.amount
         l.funding++
-        report(g, '新一轮融资到账 ' + money(financing.amount))
+        report(g, '新一轮融资到账 ' + money(financing.amount), l.id, 'economy')
       }
       break
     case 'choose': {

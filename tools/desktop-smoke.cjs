@@ -23,6 +23,10 @@ module.exports = async (win, origin) => {
   async function click(selector) {
     const query = 'document.querySelector(' + JSON.stringify(selector) + ')'
     await until(query + ' && !' + query + '.disabled')
+    const blocked = await js(
+      "document.querySelector('dialog[open]') && !" + query + ".closest('dialog[open]')",
+    )
+    assert.ok(!blocked, 'Blocked by dialog: ' + selector)
     await js(query + '.click()')
     await delay(200)
   }
@@ -44,6 +48,11 @@ module.exports = async (win, origin) => {
   await delay(800)
   await shot('desktop')
   assert.equal(await js("document.querySelector('.campusStage')?.dataset.render"), 'live')
+  if (process.argv.includes('--competition')) {
+    await require('./desktop-competition.cjs')({ win, click, js, until, shot })
+    assert.deepEqual(errors, [])
+    return
+  }
   if (process.argv.includes('--campaign')) {
     await require('./desktop-campaign.cjs')({ win, click, js, until, shot })
     assert.deepEqual(errors, [])

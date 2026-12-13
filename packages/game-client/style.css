@@ -261,46 +261,13 @@ main {
   }
 }
 
-.headline {
-  font-size: 13px;
-  color: #d4e2f2;
-  line-height: 1.65;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  padding: 3px 0;
-}
-.headline time {
-  font-size: 12px;
-  color: var(--muted);
-}
-.headline i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  flex: none;
-}
-
-.rankTitle button {
-  color: #afc0d4;
-  font-size: 13px;
-}
-
-.rankTitle,
-.rows > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.progress,
-.ranks span {
+.progress {
   height: 6px;
   background: #29394d;
   border-radius: 9px;
   overflow: hidden;
 }
-.progress i,
-.ranks span i {
+.progress i {
   display: block;
   background: var(--mint);
   height: 100%;
@@ -326,51 +293,6 @@ input::-webkit-slider-thumb {
   box-shadow: 0 0 0 4px #9cbbfa38;
 }
 
-.rankTitle {
-  height: clamp(45px, 6.3vh, 70px);
-  flex: none;
-}
-.rankTitle h3 svg {
-  color: #ffd37b;
-}
-.ranks {
-  display: grid;
-  grid-template-rows: repeat(10, minmax(25px, 1fr));
-  overflow: auto;
-  scrollbar-width: thin;
-  flex: 1;
-}
-.ranks button {
-  display: grid;
-  grid-template-columns: 17px 18px 1fr 17% 38px;
-  gap: 8px;
-  border-radius: 5px;
-  padding: 0 5px;
-  font-size: 13px;
-}
-.ranks b {
-  text-align: left;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.ranks small {
-  color: #94abc2;
-  font-size: 12px;
-}
-.ranks button:first-child small {
-  color: #ffd476;
-}
-.ranks strong {
-  text-align: right;
-}
-.ranks span {
-  height: 4px;
-}
-.ranks button.self {
-  background: #15403e8f;
-  color: var(--mint);
-}
-.ranks button:hover,
 .zoom button:hover {
   background: #ffffff0e;
 }
@@ -457,24 +379,6 @@ dialog::backdrop {
 .main:hover {
   background: #90ffdf;
 }
-.rows > div {
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-}
-.rows span {
-  color: #adc0d6;
-}
-.archive .headline {
-  padding: 11px 0;
-  border-bottom: 1px solid var(--line);
-}
-.body .ranks button {
-  height: 32px;
-}
-.body .ranks {
-  grid-template-rows: repeat(10, 32px);
-}
-
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;

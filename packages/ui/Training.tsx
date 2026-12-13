@@ -25,11 +25,11 @@ import {
   type DecisionProps,
 } from './DecisionKit.tsx'
 
-type Props = DecisionProps & { study: (id?: string) => void }
-export function Training({ game, act, study }: Props) {
+type Props = DecisionProps & { study: (id?: string) => void; suggested?: number }
+export function Training({ game, act, study, suggested }: Props) {
   const me = game.labs[game.player]!
   const [setup, edit] = useState<Configuration>({
-    allocation: me.allocation,
+    allocation: suggested ?? me.allocation,
     track: me.track,
     plan: me.plan,
   })
@@ -222,7 +222,11 @@ export function Training({ game, act, study }: Props) {
               切换会丢失 {percent(me.progress)} 训练进度。
             </p>
           ) : (
-            <p>调整占比保留本代进度。预测按当前团队、设备和同行策略计算。</p>
+            <p>
+              {suggested !== undefined
+                ? '从情报面板带入预演。确认前不会更改配置。'
+                : '调整占比保留本代进度。预测按当前团队、设备和同行策略计算。'}
+            </p>
           )}
           <button
             className={'main' + (loses && confirmed ? ' costly' : '')}

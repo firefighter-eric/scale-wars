@@ -4,46 +4,45 @@ import { Product, Capital } from '../ui/Operations.tsx'
 import { Playbook, NewGame } from '../ui/Start.tsx'
 import { TurningPoint } from '../ui/TurningPoint.tsx'
 import { Talent } from '../ui/Talent.tsx'
-import { expert, staff } from '../simulation/talent.ts'
+import { watchTriggered } from '../simulation/competition.ts'
 import '../ui/talent.css'
-import { installed, cluster } from '../simulation/compute.ts'
+import { Intelligence } from '../ui/Intelligence.tsx'
 import { Compute } from '../ui/Compute.tsx'
 import '../ui/compute.css'
 import { Research } from '../ui/Research.tsx'
-import { techs } from '../../content/tech.ts'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { useStore } from 'zustand'
 import type { Session } from './session.ts'
 import { SaveSlots } from '../ui/SaveSlots.tsx'
-import { BookOpen, RotateCcw, SlidersHorizontal, Trophy, X } from 'lucide-react'
+import { BookOpen, RotateCcw, X } from 'lucide-react'
 import { Hud } from './Hud.tsx'
 import { usePreferences } from './preferences.ts'
 import { playCue } from './sound.ts'
 import { labs } from '../../content/labs.ts'
-import { market, model, money, stamp, type Action } from '../simulation/game.ts'
+import { market, stamp, type Action } from '../simulation/game.ts'
 import { Logo } from '../ui/Logo.tsx'
 import '@fontsource/space-grotesk/latin-700.css'
 import './style.css'
 import './hud.css'
 import '../ui/research.css'
 import '../ui/decisions.css'
+import '../ui/intelligence.css'
 
-const metrics = ['模型能力', '市场份额'] as const
 const titles = [
   '研发中心',
   '算力中心',
   '人才招募',
   '产品运营',
   '资本融资',
-  '全球动态',
-  '实验室情报',
+  '竞赛情报',
+  '竞赛情报',
   '竞赛指南',
   '游戏设置',
   '选择实验室',
   '发布模型',
   '战略决策',
   '竞赛结算',
-  '实验室排名',
+  '竞赛情报',
   '科技树',
 ]
 function Dialog({ title, children, close }: { title: string; children: ReactNode; close?: () => void }) {
@@ -77,18 +76,6 @@ function Dialog({ title, children, close }: { title: string; children: ReactNode
     </dialog>
   )
 }
-function Rows({ data }: { data: (string | number)[][] }) {
-  return (
-    <div className="rows">
-      {data.map(([k, v]) => (
-        <div key={k}>
-          <span>{k}</span>
-          <b>{v}</b>
-        </div>
-      ))}
-    </div>
-  )
-}
 export function App({ session }: { session: Session }) {
   const { game, blocked, manual, save, replace, dispatch: send } = useStore(session.store)
   const { prefs, change } = usePreferences()
@@ -97,7 +84,8 @@ export function App({ session }: { session: Session }) {
   const [panel, show] = useState(-1)
   const [targetTech, target] = useState<string>()
   const [other, focus] = useState(0)
-  const [metric, rank] = useState(0)
+  const [suggested, recommend] = useState<number>()
+  const watch = prefs.watch === game.player ? null : prefs.watch
   const [pick, select] = useState(game.player)
   const me = game.labs[game.player]!,
     lab = labs[game.player]!
@@ -116,10 +104,12 @@ export function App({ session }: { session: Session }) {
     send(a)
     show(-1)
     target(undefined)
+    recommend(undefined)
   }
   const close = () => {
     show(-1)
     target(undefined)
+    recommend(undefined)
   }
   const oneMonth = () => {
     if (page >= 0) return
@@ -130,21 +120,19 @@ export function App({ session }: { session: Session }) {
     target(id)
     show(14)
   }
-  const rows = [...game.labs].sort(
-    (a, b) =>
-      Number(b.cash >= 0) - Number(a.cash >= 0) ||
-      (metric ? stats[b.id]!.share - stats[a.id]!.share : b.score - a.score),
-  )
-  const opponent = game.labs[other]!
   const newGame = () => {
     select(game.player)
     show(9)
   }
   useEffect(() => {
     if (!active) return
-    const timer = setInterval(() => send({ type: 'tick' }), 2600 / speed)
+    const timer = setInterval(() => {
+      const before = session.store.getState().game
+      send({ type: 'tick' })
+      if (prefs.halt && watchTriggered(before, session.store.getState().game, watch)) run(false)
+    }, 2600 / speed)
     return () => clearInterval(timer)
-  }, [active, speed, send])
+  }, [active, speed, send, session, watch, prefs.halt])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (
@@ -180,59 +168,12 @@ export function App({ session }: { session: Session }) {
     // Pause once upon entering a month with no cash runway. The player can still advance manually.
     if (atRisk) run(false)
   }, [game.month, atRisk])
-  const news = (all = false) =>
-    game.news.slice(0, all ? 100 : 3).map((n, i) => (
-      <div key={i} className="headline">
-        <time>{stamp(n.month)}</time>
-        <i style={{ background: labs[n.id]?.color ?? '#ffd676' }} />
-        {n.text}
-      </div>
-    ))
-  const ranking = (
-    <>
-      <div className="rankTitle">
-        <h3>
-          <Trophy />
-          全球排名
-        </h3>
-        <button onClick={() => rank(1 - metric)}>
-          {metrics[metric]}
-          <SlidersHorizontal size={14} />
-        </button>
-      </div>
-      <div className="ranks">
-        {rows.map(({ id, cash, score }, i) => {
-          const value = metric ? stats[id]!.share : score
-          return (
-            <button className={id === game.player ? 'self' : ''} key={id} onClick={() => inspect(id)}>
-              <small>{i + 1}</small>
-              <Logo id={id} />
-              <b>{labs[id]!.name}</b>
-              <span>
-                <i
-                  style={{
-                    width:
-                      Math.min(
-                        100,
-                        (value / Math.max(1, metric ? stats[rows[0]!.id]!.share : rows[0]!.score)) * 100,
-                      ) + '%',
-                    background: labs[id]!.color,
-                  }}
-                />
-              </span>
-              <strong>{cash < 0 ? '退出' : metric ? value.toFixed(1) + '%' : score}</strong>
-            </button>
-          )
-        })}
-      </div>
-    </>
-  )
   function dialogContent() {
     switch (page) {
       case 14:
         return <Research game={game} act={action} initial={targetTech} />
       case 0:
-        return <Training game={game} act={action} study={study} />
+        return <Training suggested={suggested} game={game} act={action} study={study} />
       case 1:
         return (
           <Compute
@@ -259,45 +200,29 @@ export function App({ session }: { session: Session }) {
       case 4:
         return <Capital game={game} act={action} go={show} />
       case 5:
-        return <div className="archive">{news(true)}</div>
       case 6:
+      case 13:
         return (
-          <>
-            <h2>
-              <Logo id={other} />
-              {labs[other]!.name}
-            </h2>
-            <p>
-              {labs[other]!.style} · {labs[other]!.bonus}
-            </p>
-            <Rows
-              data={[
-                ['掌握科技', opponent.known.length + ' / ' + techs.length],
-                ['已发布模型', opponent.tier ? model(opponent) : '初代 API'],
-                ['模型能力', opponent.score + ' / 100'],
-                ['市场份额', stats[other]!.share.toFixed(1) + '%'],
-                ['训练进度', opponent.cash < 0 ? '已退出' : Math.floor(opponent.progress) + '%'],
-                ['团队规模', staff(opponent) + ' 人'],
-                ['签约专家', opponent.leads.map((c) => expert(c.id).name).join(' · ') || '无'],
-                ['集群规模', installed(opponent) + ' GPU'],
-                ['有效训练算力', Math.round(cluster(opponent).training) + ' 等效卡'],
-                ['现金', money(opponent.cash)],
-              ]}
-            />
-            <p>以上均为游戏模拟数据。可在新游戏中执掌任一实验室。</p>
-            <button
-              className="main"
-              onClick={() => {
-                if (me.id === other) show(0)
-                else {
-                  select(other)
-                  show(9)
-                }
-              }}
-            >
-              {me.id === other ? '管理研发' : '以该阵营新开一局'}
-            </button>
-          </>
+          <Intelligence
+            game={game}
+            stats={stats}
+            initial={other}
+            source={page === 5 ? 'news' : page === 6 ? 'profile' : 'board'}
+            watch={watch}
+            pause={prefs.halt}
+            setWatch={(watch) => change({ watch })}
+            setPause={(halt) => change({ halt })}
+            recruit={(id) => {
+              select(id)
+              show(9)
+            }}
+            train={(v) => {
+              recommend(v)
+              show(0)
+            }}
+            study={study}
+            go={show}
+          />
         )
       case 7:
         return (
@@ -385,7 +310,6 @@ export function App({ session }: { session: Session }) {
               replace(g)
               run(false)
               setSpeed(1)
-              rank(0)
               close()
             }}
           />
@@ -395,8 +319,6 @@ export function App({ session }: { session: Session }) {
         return <TurningPoint game={game} act={action} />
       case 12:
         return <Recap game={game} newGame={newGame} slots={() => show(8)} />
-      case 13:
-        return ranking
     }
   }
   return (

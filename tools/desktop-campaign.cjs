@@ -77,7 +77,10 @@ module.exports = async ({ win, click, js, until, shot }) => {
   await until("!!document.querySelector('.eventReview')")
   await capture('event')
   await click('[data-choice="0"]')
-  for (let i = 0; i < 3; i++) await show('推进一个月')
+  for (let i = 0; i < 3; i++) {
+    if (await js("!!document.querySelector('.releaseReview')")) break
+    await show('推进一个月')
+  }
   await until("!!document.querySelector('.releaseReview')")
   await capture('release')
   await click('[data-choice="0"]')

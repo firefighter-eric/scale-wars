@@ -4,6 +4,8 @@
 
 运行 `npm run desktop:campaign` 验证完整战役与复盘，先构建生产包。核对[预演和时间序列](campaign.test.ts)的规则测试。
 
+[竞赛情报](competition.test.ts)覆盖五项排名、发布时机、价格战和动态检索。运行 `npm run desktop:competition` 补充操作检查。
+
 当前使用 [Node 测试](game.test.ts) 和 [Chrome 试玩](playtest.md)。运行 `npm run check` 和 `npm run simulate`。后续可按下列职责拆分。
 
 | 位置 | 要验证的问题 |

@@ -16,6 +16,8 @@
 | `npm run desktop:run` | 构建并启动桌面客户端 |
 | `npm run desktop:test` | 使用已构建的 dist，在原生桌面客户端中验证交互并截图，写入 output/qa |
 | `npm run desktop:campaign` | 在桌面版操作真实界面，完整打完两局，验证两类结局与复盘。先构建 dist |
+| `npm run desktop:competition` | 桌面客户端中验证排名、追踪、抢发、地图互动及强制发布时重载 |
+| `npm run desktop:competition -- --map` | 验证 18 种窗口布局中地图标记、标签和缩放控件的点击位置 |
 | `npm run desktop:pack` | 构建本机桌面包，追加 `-- win32` 可打包 Windows x64 |
 | `npm run art:campus` | 从 Blender 源稿重建园区、校验 GLB 与生成预览，见[资源登记](../../assets/registry/bay.md) |
 | `npm run art:hall` | 用 Blender 和 Sharp 生成四种装机状态的透明机房渲染 |

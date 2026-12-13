@@ -911,15 +911,6 @@ dialog .box header > button {
   .box header {
     padding: 11px 15px;
   }
-  .headline {
-    font-size: 12px;
-    gap: 5px;
-  }
-  .ranks button {
-    gap: 5px;
-    font-size: 12px;
-    grid-template-columns: 15px 16px 1fr 14% 40px;
-  }
   .stageNote {
     font-size: 11px;
   }
@@ -1384,5 +1375,49 @@ dialog .box header > button {
 @media (max-width: 355px) {
   .stepMonth svg {
     display: none;
+  }
+}
+@media (max-width: 830px) and (min-height: 541px) {
+  .map .zoom {
+    top: calc(var(--top) + var(--gap) + 52px);
+    bottom: auto;
+    flex-direction: row;
+    padding: 1px 3px;
+  }
+  .zoom button + button {
+    border-top: 0;
+    border-left: 1px solid var(--rule);
+  }
+  .zoom button {
+    height: 32px;
+  }
+}
+@media (max-width: 830px) and (min-height: 541px) and (max-height: 665px) {
+  main:has(.map) .report,
+  main:has(.map) .minimap {
+    display: none;
+  }
+  main:has(.map) .switchView {
+    height: 36px;
+  }
+  main:has(.map) .switchView span {
+    padding: 0 5px;
+  }
+  .map .geography {
+    inset: 31% 1% 22%;
+  }
+}
+@media (min-width: 541px) and (max-height: 540px) {
+  .map .marker:nth-of-type(4) strong {
+    max-width: none;
+    white-space: nowrap;
+  }
+  .map .marker em {
+    display: inline;
+    margin-left: 3px;
+  }
+  .map .marker strong {
+    top: calc(100% + 3px);
+    padding: 2px 4px;
   }
 }
