@@ -1,6 +1,6 @@
 # 工程与技术栈
 
-使用 Node.js 24.2+、npm workspaces、TypeScript、React、Vite 与 Zustand。存储采用 Zod 和 Dexie。版本以根目录 [package.json](../../package.json) 和锁文件为准。选型见 [ADR-0002](../decisions/0002-shared-client.md)。
+使用 Node.js 24.2+、npm workspaces、TypeScript、React、Vite 与 Zustand。存储采用 Zod 和 Dexie。版本以根目录 [package.json](../../package.json) 和锁文件为准。[实时园区](../decisions/0003-campus-rendering.md)使用 Three.js、React Three Fiber 与 Drei。平台选型见 [ADR-0002](../decisions/0002-shared-client.md)。
 
 | 命令 | 用途 |
 | --- | --- |
@@ -15,6 +15,7 @@
 | `npm run desktop:run` | 构建并启动桌面客户端 |
 | `npm run desktop:test` | 使用已构建的 dist，在原生桌面客户端中验证交互并截图，写入 output/qa |
 | `npm run desktop:pack` | 构建本机桌面包，追加 `-- win32` 可打包 Windows x64 |
+| `npm run art:campus` | 从 Blender 源稿重建园区、校验 GLB 与生成预览，见[资源登记](../../assets/registry/bay.md) |
 | `npm run icons` | 从原创矢量标记重新导出桌面图标 |
 
 首次运行桌面版如缺少 Electron 二进制文件，运行 `node node_modules/electron/install.js`。应用产物保存在忽略目录 output。

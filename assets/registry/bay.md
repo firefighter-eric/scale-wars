@@ -1,0 +1,15 @@
+# 海湾园区
+
+2026-12-14 · 自制，v0.4 已采用。全部几何、顶点配色、岸线、HUD 图标和交互音由项目脚本生成，无外部模型、纹理或录音。楼体使用游戏自有标记，场景不对应真实地址。品牌标记和首版实验室插画的来源另见[既有记录](campus.md)。
+
+| ID | 来源与使用 |
+| --- | --- |
+| campus.bay | [建模脚本](../source/campus/build.py)和[后处理](../../tools/campus.ts)生成 [GLB](../runtime/campus.glb)，供园区与镜头交互使用 |
+| campus.poster | 同一工程的 Cycles 正交渲染导出为 [WebP](../runtime/campus.webp)，加载中或关闭 3D 时显示，不代表动态机柜数量 |
+| campus.shore | [海岸轮廓](../source/campus/coast.py)计算[水深纹理](../runtime/shore.png)，用于着色器中的浅海与泡沫 |
+| hud.dock | [矢量绘制](../../packages/ui/DockArt.tsx)，六个经营入口 |
+| audio.ui | [Web Audio 合成](../../packages/game-client/sound.ts)，首次交互启用，设置中可关闭 |
+
+使用 Blender 5.2.1 LTS，执行 `npm run art:campus`，可通过 BLENDER_BIN 指定可执行文件。仓库保留程序源稿与游戏需要的运行时资产。便于查看和手工探索的 .blend 在 .cache/art 中，重建会改写它。材质和几何见[网格工具](../source/campus/geometry.py)、[园区建筑](../source/campus/campus.py)。
+
+以米为绘制单位，Blender Z 向上，glTF Y 向上。模型包含可独立切换的 Bank0 至 Bank3、风机 Rotor、冷却风扇 Chiller、通勤车 Shuttle 与其他独立节点。量化只影响网格，父级锚点保持不变。压缩前、解码后均经 glTF Validator 检查。自动预算以模型检查脚本及[资产测试](../../tests/renderer.test.ts)为准。

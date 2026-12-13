@@ -15,9 +15,11 @@ function geometry(topology: Topology) {
   const coast = mesh(topology, shape, (a, b) => a === b)
   return { coast, border, land }
 }
-const shapes = fetch(atlas)
-  .then((r) => r.json())
-  .then(geometry)
+let atlasData: Promise<ReturnType<typeof geometry>> | undefined
+const shapes = () =>
+  (atlasData ??= fetch(atlas)
+    .then((r) => r.json())
+    .then(geometry))
 const cities = [
   [169, 245],
   [309, 246],
@@ -159,7 +161,7 @@ const Geography = memo(function Geography() {
   const ref = useRef<HTMLCanvasElement>(null)
   const [error, setError] = useState(false)
   useEffect(() => {
-    shapes
+    shapes()
       .then((data) => {
         if (ref.current) draw(ref.current, data)
       })

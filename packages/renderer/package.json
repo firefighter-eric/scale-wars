@@ -1,0 +1,5 @@
+{
+  "name": "@scale-wars/renderer",
+  "private": true,
+  "type": "module"
+}
