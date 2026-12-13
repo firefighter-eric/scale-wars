@@ -1,3 +1,5 @@
+import { medals } from '../../content/medals.ts'
+import { recordMedals } from './medals.ts'
 import { regionIds, terms } from '../../content/regions.ts'
 import { validLease } from './tenders.ts'
 import { hiring } from './talent.ts'
@@ -50,7 +52,10 @@ const facilitySchema = z.object({
 })
 const candidate = z.string().check(z.refine((id) => expertById.has(id)))
 const schema = z.object({
-  version: z.literal(7),
+  version: z.literal(8),
+  awards: z
+    .array(z.object({ id: z.enum(medals.map((m) => m.id)), month }))
+    .check(z.maxLength(medals.length)),
   opening: integer(openings.length - 1),
   history: z
     .array(
@@ -175,7 +180,22 @@ export function restore(raw: string | null): Game {
     data.version = 7
     for (const l of data.labs) l.facility.lease = null
   }
+  const migrateAwards = data.version === 7
+  if (migrateAwards) {
+    data.version = 8
+    data.awards = []
+  }
   const g: Game = schema.parse(data)
+  if (
+    new Set(g.awards.map((a) => a.id)).size !== g.awards.length ||
+    g.awards.some(
+      (a, i) =>
+        a.month > g.month ||
+        (i > 0 && g.awards[i - 1]!.month > a.month) ||
+        (a.id === 'champion' && (a.month !== g.month || g.end?.winner !== g.player)),
+    )
+  )
+    throw Error('战役里程碑不兼容')
   if (
     (!g.end && (g.month === limit || g.labs[g.player]!.cash < 0)) ||
     (g.event !== null && (g.end || events[g.event]!.month !== g.month))
@@ -241,5 +261,6 @@ export function restore(raw: string | null): Game {
     )
   )
     throw Error('存档数据不兼容')
+  if (migrateAwards) recordMedals(g)
   return g
 }

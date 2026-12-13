@@ -22,3 +22,5 @@
 [市场与训练公式](../../packages/simulation/economy.ts)同时用于月结、经营预演和[区域竞价](../../packages/simulation/tenders.ts)。地区的容量与期限在[租赁规则](../../packages/simulation/leases.ts)中统一计算。估价与中标预演不读取密封报价。
 
 [会话](../../packages/game-client/session.ts)以同一套指令驱动网页和桌面，平台适配负责本地存储，预留 iOS 接口。每次启动载入并校验自动档。旧 localStorage 只读迁入，手动存档位相互独立。恢复后暂停，未提供云同步。[存档文件](../../packages/persistence/portable.ts)由用户选择导入或导出，采用同一套迁移与校验逻辑。读取、预览和明确替换是独立步骤。
+
+[本局成就](../../packages/simulation/medals.ts)在行动后检查首次达成条件，写入简短记录。Zustand 只在玩家操作产生新徽章时提示。读取、导入、预览或单纯计算预测都不会触发提示。

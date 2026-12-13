@@ -1,3 +1,4 @@
+import type { Award } from '../simulation/medals.ts'
 import { createStore } from 'zustand/vanilla'
 import type { Platform } from '../platform/index.ts'
 import { openArchive, slots, type Slot, type Snapshot } from '../persistence/archive.ts'
@@ -6,6 +7,8 @@ import { step, type Action, type Game } from '../simulation/game.ts'
 interface State {
   game: Game
   blocked: boolean
+  notice?: Award
+  dismiss: () => void
   manual: Snapshot[]
   dispatch(action: Action): void
   replace(game: Game): void
@@ -18,14 +21,17 @@ export async function openSession(platform: Platform) {
     game: archive.game,
     blocked: archive.blocked,
     manual: archive.manual,
+    dismiss: () => set({ notice: undefined }),
     dispatch: (action) => {
-      const next = step(get().game, action)
-      if (next !== get().game) set({ game: next })
+      const current = get().game
+      const next = step(current, action)
+      if (next.awards.length > current.awards.length) set({ game: next, notice: next.awards.at(-1) })
+      else if (next !== current) set({ game: next })
       if (!['tick', 'allocate'].includes(action.type)) platform.feedback?.()
     },
     replace: (game) => {
       platform.feedback?.()
-      set({ game, blocked: false })
+      set({ game, blocked: false, notice: undefined })
     },
     async save(slot) {
       const { game } = get()

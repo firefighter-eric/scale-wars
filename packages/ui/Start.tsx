@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import {
   ArrowRight,
+  Award,
   BookOpen,
   Check,
   ChevronRight,
@@ -188,6 +189,10 @@ export function Playbook({ game, enabled, toggle, go, resume }: Props) {
             <Compass />
             行动建议
           </button>
+          <button className="openMedals" aria-label="战役里程碑" onClick={() => go(16)}>
+            <Award />
+            里程碑
+          </button>
           <button aria-pressed={rules} onClick={() => tab(true)}>
             <BookOpen />
             操作指南
@@ -210,8 +215,8 @@ export function Playbook({ game, enabled, toggle, go, resume }: Props) {
             <h3>操作</h3>
             <p>
               空格或播放键开始和暂停，句号键推进一个月。1× 约 2.6 秒一个月。打开管理面板暂停计时。数字键
-              1 至 6 管理实验室，G 切换地图。拖动或 Q、E 旋转，双指或滚轮缩放，Home 复位。动态园区按 P
-              暂停巡览，左右箭头切换建筑，H 隐藏界面，Esc 返回。
+              1 至 6 管理实验室，G 切换地图，M 查看本局里程碑。拖动或 Q、E 旋转，双指或滚轮缩放，Home
+              复位。动态园区按 P 暂停巡览，左右箭头切换建筑，H 隐藏界面，Esc 返回。
             </p>
             <h3>键盘与标准手柄</h3>
             <p>

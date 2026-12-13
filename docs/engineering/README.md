@@ -21,6 +21,7 @@
 | `npm run desktop:competition -- --map` | 验证 18 种窗口布局中地图标记、标签和缩放控件的点击位置 |
 | `npm run desktop:tenders` | 验证区域机房、地图控件、单次开价、归还、读档与失标后的行动 |
 | `npm run sample` | 按游戏规则生成可导入的 output/Scale-Wars-Campus.json |
+| `npm run desktop:medals` | 在桌面打开、重载、导入和检查里程碑，先构建 dist |
 | `npm run desktop:controls` | 通过原生按键事件和测试窗口内的模拟手柄操作游戏直至结算，先构建 dist |
 | `npm run desktop:render` | 用已构建的 dist 统计绘制调用，测试镜头与静态画质、上下文中断与恢复 |
 | `npm run desktop:portable` | 从网页共用的文件格式导入桌面战役，验证写出、回读、替换与取消。先构建 dist |
@@ -30,6 +31,7 @@
 | `npm run art:hall` | 用 Blender 和 Sharp 生成四种装机状态的透明机房渲染 |
 | `npm run art:portraits` | 渲染并转换[专家肖像](../../assets/registry/team.md) |
 | `npm run art:disciplines` | 渲染[十个分支展品](../../assets/registry/disciplines.md) |
+| `npm run art:medals` | 渲染[十六枚战役徽章](../../assets/registry/bay.md#战役徽章) |
 | `npm run art:regions` | 渲染[三处区域机房](../../assets/registry/bay.md) |
 | `npm run art:stories` | 重建[六幅战役场景](../../assets/registry/stories.md) |
 | `npm run icons` | 从原创矢量标记重新导出桌面图标 |

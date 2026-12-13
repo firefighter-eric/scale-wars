@@ -1,3 +1,4 @@
+import { recordMedals, type Award } from './medals.ts'
 import { regions } from '../../content/regions.ts'
 import { award, charge, type TenderAction } from './tenders.ts'
 import { market, rate, gain } from './economy.ts'
@@ -83,7 +84,8 @@ export type LedgerEntry = Readonly<{
 }>
 export type NewsKind = 'release' | 'fleet' | 'talent' | 'science' | 'economy'
 export type Game = {
-  version: 7
+  version: 8
+  awards: Award[]
   opening: number
   history: readonly LedgerEntry[]
   hiring: Hiring
@@ -125,7 +127,8 @@ export function start(player = 0, seed = 42, opening = 1): Game {
   )
     throw Error('无法识别开局参数')
   const game: Game = {
-    version: 7,
+    version: 8,
+    awards: [],
     opening,
     history: [],
     hiring: hiring(seed, 0),
@@ -504,5 +507,6 @@ export function step(state: Game, action: Action): Game {
       g.event = null
     }
   }
+  recordMedals(g, state)
   return g
 }

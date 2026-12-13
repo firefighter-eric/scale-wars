@@ -34,7 +34,7 @@ function focus(el?: Control) {
 }
 function entry(root: Element, items: Control[]) {
   const preferred = root.matches('dialog')
-    ? '.scienceNode[aria-pressed=true],.shortlist [aria-pressed=true],.trainingLab input[type=range],.labOptions [aria-pressed=true],.purchase .controlStrip [aria-pressed=true],.qualityGroup [aria-pressed=true],.deskTabs [aria-pressed=true],.turningChoice'
+    ? '.medalRow button[aria-pressed=true],.scienceNode[aria-pressed=true],.shortlist [aria-pressed=true],.trainingLab input[type=range],.labOptions [aria-pressed=true],.purchase .controlStrip [aria-pressed=true],.qualityGroup [aria-pressed=true],.deskTabs [aria-pressed=true],.turningChoice'
     : '.tourStrip [aria-pressed=true],.gameDock button'
   return (
     items.find((el) => el.matches(preferred)) ??
@@ -176,7 +176,8 @@ export function navigation() {
       event.preventDefault()
       return
     }
-    if (event.key === 'Tab' || /^([1-6]|Enter|Arrow.+)$/.test(event.key)) input.navigation = 'keyboard'
+    if (event.key === 'Tab' || /^([1-6]|m|M|Enter|Arrow.+)$/.test(event.key))
+      input.navigation = 'keyboard'
     if (!event.key.startsWith('Arrow') || document.querySelector('.tour,.tourRestore')) return
     if (event.target instanceof HTMLInputElement) {
       if (event.target.type !== 'range' || event.key === 'ArrowLeft' || event.key === 'ArrowRight')

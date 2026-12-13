@@ -1,6 +1,6 @@
 {
   "name": "scale-wars",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -26,10 +26,12 @@
     "art:disciplines": "node tools/illustrations.ts disciplines",
     "simulate:tenders": "node tools/simulate-tenders.ts",
     "simulate:routes": "node tools/routes.ts",
+    "art:medals": "node tools/illustrations.ts medals",
     "art:regions": "node tools/illustrations.ts regions",
     "art:stories": "node tools/illustrations.ts stories",
     "desktop:campaign": "electron apps/desktop --scale-wars-test --campaign",
     "sample": "node tools/campus-fixture.ts",
+    "desktop:medals": "npm run sample && electron apps/desktop --scale-wars-test --medals",
     "desktop:controls": "electron apps/desktop --scale-wars-test --controls",
     "desktop:render": "electron apps/desktop --scale-wars-test --render",
     "desktop:portable": "npm run sample && electron apps/desktop --scale-wars-test --portable",
