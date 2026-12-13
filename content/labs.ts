@@ -160,7 +160,7 @@ export const events = [
 // 收益递减与价格战期间的调度上限。正常经营保持各自的投资节奏。
 export const competition = {
   appealExponent: 0.8,
-  serviceExponent: 0.65,
+  serviceExponent: 0.58,
   pressureAllocation: 45,
   investmentPeriod: 11,
   pressurePeriod: 8,

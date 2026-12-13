@@ -1,0 +1,682 @@
+dialog:has(.people) {
+  width: min(986px, 96vw);
+  max-height: 94dvh;
+}
+dialog:has(.people) .body {
+  padding: 0;
+}
+.people {
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.peopleMenu,
+.peopleMenu > span,
+.peopleMenu > b,
+.expandTeam,
+.salaryLine,
+.salaryLine span,
+.bidActions,
+.bidRow,
+.stepper,
+.bidRatings div,
+.bidRatings span,
+.offerStatus,
+.offerStatus span,
+.jobs button,
+.shortlist button,
+.staffIdentity {
+  display: flex;
+  align-items: center;
+}
+.peopleMenu {
+  gap: 18px;
+  color: #a8bdd9;
+  padding: 16px 24px 0;
+}
+.peopleMenu > span,
+.peopleMenu > b {
+  gap: 7px;
+}
+.peopleMenu > b {
+  margin-left: auto;
+  font-size: 17px;
+  color: white;
+}
+.peopleMenu > b svg {
+  color: #ffce62;
+}
+.peopleMenu > span svg,
+.peopleMenu > b svg,
+.salaryLine svg,
+.offerStatus svg {
+  width: 17px;
+  height: 17px;
+}
+.candidates {
+  display: grid;
+  grid-template-columns: 0.83fr 1.42fr;
+  gap: 20px;
+  padding: 18px 24px 14px;
+}
+.shortlist {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.shortlist button {
+  background: #16293e;
+  border: 1px solid #304359;
+  border-radius: 10px;
+  justify-content: start;
+  text-align: left;
+  gap: 13px;
+  min-height: 94px;
+  padding: 9px 12px;
+}
+.shortlist button[aria-pressed='true'],
+.shortlist button:hover {
+  border-color: var(--tone, var(--mint));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tone, var(--mint)) 17%, #0e1c2d), #193349);
+}
+.shortlist button[aria-pressed='true'] {
+  box-shadow: 0 4px 12px #05101a3d;
+}
+.shortlist button > svg:last-child {
+  margin-left: auto;
+  width: 16px;
+  color: var(--muted);
+}
+.shortlist button > span:nth-child(2) {
+  flex: 1;
+  color: #d6e3ee;
+  line-height: 1.55;
+  font-size: 13px;
+}
+.shortlist b {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  color: #f0f7fd;
+  font-size: 16px;
+  flex-wrap: wrap;
+}
+.shortlist small {
+  font-weight: 500;
+  color: var(--tone, #9bc4ec);
+  font-size: 12px;
+  display: block;
+}
+.shortlist b small {
+  color: #9cb4ca;
+}
+.shortlist small.tender {
+  color: var(--mint);
+}
+.portrait {
+  display: block;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  border-radius: 9px;
+  width: 72px;
+  aspect-ratio: 1;
+  background: linear-gradient(145deg, #18293e, color-mix(in srgb, var(--tone) 58%, #183348));
+  box-shadow: inset 0 0 0 1px #edf4ff18;
+}
+.portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  filter: drop-shadow(3px 3px 4px #152e4852);
+}
+.shortlist .portrait img {
+  width: 106%;
+  left: -3%;
+  bottom: -7%;
+}
+.shortlist .openSlot {
+  background: #0e1a29;
+  min-height: 86px;
+  border: 1px dashed #365572;
+  justify-content: center;
+  padding-left: 24px;
+}
+.openSlot svg {
+  color: var(--mint);
+  width: 26px;
+  height: 26px;
+}
+.profile {
+  min-width: 0;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: #0c1828;
+  display: flex;
+  flex-direction: column;
+}
+.profile > *:not(.staffIdentity) {
+  margin-inline: 18px;
+}
+.staffIdentity {
+  gap: 13px;
+  padding-right: 15px;
+  position: relative;
+  min-height: 144px;
+  background:
+    radial-gradient(
+      ellipse at bottom left,
+      color-mix(in srgb, var(--tone) 27%, #183043),
+      transparent 90%
+    ),
+    #142335;
+}
+.staffIdentity:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(120deg, #b6e1ff0a 0 1px, transparent 1px 16px);
+  mask-image: linear-gradient(90deg, white, transparent 75%);
+}
+.staffIdentity > div {
+  z-index: 0;
+  padding: 12px 0;
+}
+.staffIdentity .portrait {
+  width: 156px;
+  background: none;
+  box-shadow: none;
+  align-self: end;
+  overflow: visible;
+}
+.staffIdentity .portrait img {
+  width: 106%;
+  left: 1%;
+  filter: drop-shadow(0 3px 11px #04111777);
+}
+.staffIdentity small {
+  font-size: 13px;
+  color: var(--tone);
+}
+.staffIdentity h2 {
+  font-size: 26px;
+  line-height: 1.2;
+  margin: 5px 0 9px;
+}
+.staffIdentity b {
+  display: block;
+  color: var(--tone);
+  font-size: 15px;
+}
+.body .staffIdentity p {
+  font-size: 13px;
+  color: #bdcede;
+  margin: 4px 0;
+  line-height: 1.5;
+}
+.salaryLine {
+  gap: 8px;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #a9bbd1;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.salaryLine span {
+  gap: 5px;
+}
+.salaryLine b {
+  color: #deecff;
+}
+.profile .fleetEstimate {
+  padding: 12px 0;
+}
+.profile .fleetEstimate b {
+  font-size: 14px;
+}
+.bidRow {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  gap: 12px;
+}
+.bidRow > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #b4c7de;
+}
+.stepper {
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #2c445b;
+  color: white;
+}
+.stepper b {
+  min-width: 68px;
+  text-align: center;
+  font-size: 15px;
+}
+.stepper button {
+  background: #1c324a;
+  width: 33px;
+  height: 36px;
+}
+.stepper svg {
+  width: 16px;
+}
+.bidRatings {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #b3c8dd;
+  min-width: 40%;
+}
+.bidRatings div {
+  justify-content: space-between;
+  gap: 8px;
+}
+.bidRatings span {
+  gap: 6px;
+}
+.bidRatings b {
+  color: white;
+  white-space: nowrap;
+}
+.bidRatings div:first-child b {
+  color: #ffcd73;
+}
+.bidRatings small {
+  font-size: 12px;
+}
+.offerStatus {
+  font-size: 12px;
+  color: #a0b4c8;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.offerStatus span {
+  gap: 4px;
+}
+.advantage,
+.jobs button[aria-pressed='true'] b {
+  color: var(--mint);
+}
+.behind {
+  color: #ffac82;
+}
+.bidActions {
+  margin-top: auto;
+  padding-top: 10px;
+  gap: 10px;
+}
+.bidActions .main,
+.profile > .main {
+  margin-top: 0;
+  padding: 12px;
+}
+.withdraw {
+  padding: 11px;
+  white-space: nowrap;
+  font-size: 13px;
+  color: #ffba9d;
+  border-radius: 8px;
+  border: 1px solid #37455a;
+}
+.teamHint,
+.teamDisclaimer {
+  color: #98afc6;
+  font-size: 12px;
+}
+.profile .teamHint {
+  padding: 9px 0 13px;
+}
+.expandTeam {
+  gap: 12px;
+  padding: 13px 24px;
+  background: #192b40;
+}
+.expandTeam > svg {
+  color: #ffbc76;
+}
+.expandTeam button {
+  color: #ffcf91;
+  font-size: 14px;
+  white-space: nowrap;
+  background: #37333a;
+  border: 1px solid #856142;
+  padding: 10px 13px;
+  margin-left: auto;
+  border-radius: 9px;
+}
+.expandTeam span {
+  display: block;
+  color: #aec1d7;
+  margin-top: 3px;
+  font-size: 12px;
+}
+.teamDisclaimer {
+  padding: 9px 24px;
+}
+.jobs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin: 16px 0 4px;
+}
+.jobs button {
+  padding: 13px 5px;
+  border-radius: 10px;
+  border: 1px solid #32526b;
+  background: #11253c;
+  flex-direction: column;
+  gap: 4px;
+}
+.jobs button span {
+  font-size: 12px;
+  color: #bedcee;
+}
+.jobs button[aria-pressed='true'] {
+  border-color: var(--mint);
+  background: #15393c;
+}
+.jobs button svg {
+  color: #7bc1ff;
+  width: 21px;
+}
+.jobs button[aria-pressed='true'] svg {
+  color: var(--mint);
+}
+.profile > .main {
+  margin-top: auto;
+  margin-bottom: 15px;
+  width: auto;
+}
+.vacancy {
+  margin: auto;
+  padding: 26px;
+  display: flex;
+  align-items: center;
+  text-align: center;
+  flex-direction: column;
+  gap: 8px;
+}
+.vacancy svg {
+  color: var(--mint);
+}
+@media (max-height: 825px), (max-width: 980px) {
+  dialog:has(.people) .box header {
+    padding: 10px 18px;
+  }
+  .peopleMenu {
+    padding: 10px 16px 0;
+    gap: 12px;
+  }
+  .candidates {
+    padding: 12px 16px;
+    gap: 13px;
+  }
+  .staffIdentity {
+    min-height: 125px;
+  }
+  .staffIdentity .portrait {
+    width: 129px;
+  }
+  .staffIdentity h2 {
+    font-size: 23px;
+    margin: 3px 0;
+  }
+  .salaryLine,
+  .profile .fleetEstimate,
+  .bidRow {
+    padding: 8px 0;
+  }
+  .profile .fleetEstimate b {
+    font-size: 13px;
+  }
+  .shortlist button {
+    min-height: 87px;
+    padding: 7px;
+    gap: 10px;
+  }
+  .shortlist .portrait {
+    width: 67px;
+  }
+  .shortlist button > svg:last-child {
+    display: none;
+  }
+  .expandTeam {
+    padding: 11px 16px;
+  }
+  .teamDisclaimer {
+    padding: 7px 16px;
+  }
+  .profile > *:not(.staffIdentity) {
+    margin-inline: 13px;
+  }
+}
+@media (max-width: 880px) {
+  .candidates {
+    grid-template-columns: 0.78fr 1.42fr;
+  }
+  .peopleMenu,
+  .salaryLine,
+  .bidRow > div:first-child {
+    font-size: 12px;
+  }
+  .profile .fleetEstimate b {
+    font-size: 12px;
+    gap: 1px;
+  }
+  .shortlist b {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .shortlist small {
+    font-size: 11px;
+  }
+  .shortlist .portrait {
+    width: 58px;
+  }
+  .staffIdentity .portrait {
+    width: 119px;
+  }
+  .expandTeam span {
+    max-width: 450px;
+  }
+}
+@media (max-width: 770px) {
+  dialog:has(.people) {
+    width: min(522px, 96vw);
+  }
+  .peopleMenu {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .peopleMenu > span {
+    order: 3;
+    width: 100%;
+  }
+  .peopleMenu > b {
+    font-size: 14px;
+  }
+  .candidates {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 12px 12px;
+    gap: 10px;
+  }
+  .shortlist {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .shortlist button,
+  .shortlist .openSlot {
+    gap: 6px;
+    min-height: 65px;
+    padding: 6px;
+  }
+  .shortlist button > span:nth-child(2) {
+    font-size: 11px;
+  }
+  .shortlist b {
+    display: block;
+  }
+  .shortlist .portrait {
+    width: 48px;
+  }
+  .shortlist button > span:nth-child(2) > small {
+    display: none;
+  }
+  .shortlist button b small {
+    display: inline-block;
+    margin-left: 4px;
+  }
+  .staffIdentity {
+    gap: 6px;
+  }
+  .staffIdentity .portrait {
+    width: 105px;
+  }
+  .staffIdentity h2 {
+    font-size: 20px;
+  }
+  .staffIdentity b {
+    font-size: 14px;
+  }
+  .body .staffIdentity p {
+    font-size: 12px;
+  }
+  .salaryLine,
+  .bidRatings,
+  .bidRow > div:first-child,
+  .offerStatus,
+  .teamHint,
+  .teamDisclaimer,
+  .expandTeam span {
+    font-size: 11px;
+  }
+  .bidRow > div:first-child {
+    flex-direction: column;
+    gap: 3px;
+  }
+  .salaryLine svg {
+    display: none;
+  }
+  .bidRatings {
+    min-width: 44%;
+  }
+  .stepper b {
+    font-size: 14px;
+    min-width: 58px;
+  }
+  .bidRow {
+    gap: 7px;
+  }
+  .offerStatus {
+    gap: 3px 9px;
+  }
+  .expandTeam {
+    gap: 8px;
+  }
+  .expandTeam > svg {
+    display: none;
+  }
+  .expandTeam button {
+    font-size: 12px;
+    padding: 9px;
+  }
+  .bidActions .main,
+  .withdraw {
+    font-size: 12px;
+    padding: 12px 6px;
+  }
+  .profile > *:not(.staffIdentity) {
+    margin-inline: 10px;
+  }
+  .profile .fleetEstimate b {
+    font-size: 11px;
+  }
+  .profile .fleetEstimate svg {
+    width: 10px;
+  }
+}
+@media (max-width: 407px) {
+  .peopleMenu > b svg,
+  .bidActions svg,
+  .salaryLine span svg {
+    display: none;
+  }
+  .peopleMenu .controlStrip button,
+  .withdraw {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .peopleMenu {
+    padding-inline: 12px;
+  }
+  .profile .fleetEstimate b {
+    flex-wrap: wrap;
+    max-width: 95px;
+  }
+  .shortlist button b small {
+    display: block;
+    margin: 0;
+    font-size: 10px;
+  }
+  .salaryLine,
+  .bidRow {
+    flex-wrap: wrap;
+  }
+  .salaryLine {
+    gap: 3px;
+  }
+  .jobs {
+    grid-template-columns: 1fr;
+  }
+  .jobs button {
+    padding: 8px 4px;
+  }
+  .bidActions {
+    gap: 4px;
+  }
+}
+.contractRow {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  padding: 4px 0 15px;
+}
+.contractRow .main,
+.confirmExit {
+  margin: 0;
+  padding: 10px;
+  min-height: 42px;
+  font-size: 14px;
+}
+.contractRow .main:disabled {
+  opacity: 1;
+  color: #acc1d3 !important;
+  background: #1a2c41;
+}
+.confirmExit {
+  flex: 1;
+  background: #602e2b;
+  color: #ffe4d7;
+  border: 1px solid #ac6051;
+  border-radius: 8px;
+}
+@media (max-width: 490px) {
+  .contractRow .main,
+  .confirmExit {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .contractRow svg {
+    display: none;
+  }
+}

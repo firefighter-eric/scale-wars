@@ -27,7 +27,10 @@ module.exports = async (win, origin) => {
     await delay(200)
   }
   const shot = async (name) => {
-    await delay(400)
+    await delay(350)
+    // Keep the hidden client's compositor in sync with the DOM and GPU frame.
+    page.invalidate()
+    await js('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))')
     const image = await page.capturePage()
     await writeFile('output/qa/' + name + '.png', image.toPNG())
     console.log(name, image.getSize())
@@ -84,12 +87,45 @@ module.exports = async (win, origin) => {
   await until("document.querySelector('.workSite')?.innerText.includes('2017.02')")
   await shot('order')
   await click('[aria-label="关闭"]')
+  await click('[aria-label="人才招募"]')
+  await until(
+    "document.querySelectorAll('.shortlist .portrait').length===4 && [...document.querySelectorAll('.portrait img')].every(el=>el.naturalWidth>0)",
+  )
+  await shot('talent')
+  for (let i = 0; i < 4; i++) await click('[aria-label="增加签约金"]')
+  await click('.bidActions .main')
+  await until('!!document.querySelector(".withdraw")')
+  await click('[aria-label="关闭"]')
   await click('[aria-label="开始模拟"]')
   await until('document.body.innerText.includes("2017.02")')
   await click('[aria-label="暂停"]')
   await until('document.body.innerText.includes("384 GPU")')
+  const reloaded = new Promise((resolve) => page.once('did-finish-load', resolve))
   page.reload()
+  await reloaded
   await until('document.body.innerText.includes("2017.02")')
+  await until("document.querySelector('.campusStage')?.dataset.render==='live'")
+  await click('[aria-label="人才招募"]')
+  await until("!!document.querySelector('.withdraw')")
+  await until("document.querySelector('dialog[open] .withdraw')?.getBoundingClientRect().width>0")
+  await page.capturePage()
+  await delay(340)
+  await shot('offer')
+  await click('[aria-label="关闭"]')
+  await click('[aria-label="开始模拟"]')
+  await until("document.querySelector('main').innerText.includes('2017.04')")
+  await click('[aria-label="暂停"]')
+  await click('[aria-label="人才招募"]')
+  await click('.peopleMenu button:last-child')
+  await until("!!document.querySelector('.jobs')")
+  await shot('team')
+  await click('.jobs button:nth-child(2)')
+  await until("document.querySelector('.staffIdentity b').innerText.includes('带教中')")
+  await click('.contractRow .withdraw')
+  await until("document.querySelector('.confirmExit')?.textContent.includes('补偿')")
+  await click('.contractRow .withdraw')
+  await until("!document.querySelector('.confirmExit')")
+  await click('[aria-label="关闭"]')
   await click('[aria-label="游戏设置"]')
   await click('[aria-label="读取 I"]')
   await js("Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='确认').click()")
@@ -121,6 +157,19 @@ module.exports = async (win, origin) => {
     if (width === 390) {
       await js("document.querySelector('dialog').scrollTop=2000")
       await shot('order-' + width)
+    }
+    await click('[aria-label="关闭"]')
+    await click('[aria-label="人才招募"]')
+    await until("document.querySelector('.staffIdentity img')?.naturalWidth>0")
+    assert(
+      await js(
+        "document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth+1",
+      ),
+    )
+    await shot('talent-' + width)
+    if (width === 390) {
+      await js("document.querySelector('dialog').scrollTop=2000")
+      await shot('hire-' + width)
     }
     await click('[aria-label="关闭"]')
     if (width === 390 || width === 844) {

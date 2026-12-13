@@ -1,3 +1,5 @@
+import { hiring } from './talent.ts'
+import { expertById, recruitment } from '../../content/talent.ts'
 import { chips, upgrades, blockSize, maxLevel, rental } from '../../content/compute.ts'
 import { facility, isChip, canReplace, hasAccess } from './compute.ts'
 import { z } from 'zod/mini'
@@ -32,8 +34,15 @@ const facilitySchema = z.object({
     }),
   ),
 })
+const candidate = z.string().check(z.refine((id) => expertById.has(id)))
 const schema = z.object({
-  version: z.literal(3),
+  version: z.literal(4),
+  hiring: z.object({
+    pool: z.array(candidate).check(z.maxLength(recruitment.list)),
+    bids: z
+      .array(z.object({ lab: labId, id: candidate, premium: integer(recruitment.maxPremium) }))
+      .check(z.maxLength(labs.length)),
+  }),
   player: labId,
   seed: z.int(),
   month,
@@ -50,6 +59,17 @@ const schema = z.object({
         cash: z.number(),
         facility: facilitySchema,
         team: integer(100_000, 1),
+        leads: z
+          .array(
+            z.object({
+              id: candidate,
+              months: month,
+              left: integer(recruitment.term + recruitment.renewWindow, 1),
+              mentor: z.boolean(),
+              coached: integer(recruitment.training - 1),
+            }),
+          )
+          .check(z.maxLength(recruitment.slots)),
         tier: integer(limit),
         score: integer(1000, 1),
         progress: z.number().check(z.minimum(0), z.maximum(100)),
@@ -91,7 +111,25 @@ export function restore(raw: string | null): Game {
     }
     data.version = 3
   }
+  if (data?.version === 3 && Array.isArray(data.labs)) {
+    data.hiring = hiring(data.seed, data.month)
+    for (const l of data.labs) l.leads = []
+    data.version = 4
+  }
   const g: Game = schema.parse(data)
+  const { pool, bids } = g.hiring
+  const signed = g.labs.flatMap((l) => l.leads)
+  const identities = [...pool, ...signed.map((c) => c.id)]
+  if (
+    pool.length !== Math.min(recruitment.list, expertById.size - signed.length) ||
+    new Set(identities).size !== identities.length ||
+    new Set(bids.map((b) => b.lab)).size !== bids.length ||
+    bids.some((b) => !pool.includes(b.id) || g.labs[b.lab]!.leads.length >= recruitment.slots) ||
+    signed.some(
+      (c) => c.months > g.month || (c.months + c.left) % recruitment.term !== 0 || c.coached > c.months,
+    )
+  )
+    throw Error('人才合约不兼容')
   for (const l of g.labs) {
     const f = l.facility
     const o = f.order

@@ -1,5 +1,7 @@
 # 资产登记
 
+[十八位专家肖像](team.md) · `people.portraits` 用于招募与团队管理。
+
 [机房剖面](bay.md) · `compute.hall` 提供四种装机图。
 
 [海湾园区、经营图标和音效](bay.md) · [首版场景、地图、字体及图标](campus.md)

@@ -2,7 +2,7 @@
 
 | 路径 | 职责 |
 | --- | --- |
-| [simulation](simulation/game.ts) · [科技](simulation/research.ts) · [集群](simulation/compute.ts) | 市场、科研、发布和对手策略，纯函数结算 |
+| [simulation](simulation/game.ts) · [科技](simulation/research.ts) · [集群](simulation/compute.ts) · [人才](simulation/talent.ts) | 市场、科研、发布和对手策略，纯函数结算 |
 | [game-client](game-client/App.tsx) · [会话](game-client/session.ts) | 单一游戏状态、时间控制、操作与存档协调 |
 | [ui](ui/Map.tsx) · [科技面板](ui/Research.tsx) | 展示模拟结果，提交玩家指令 |
 | [renderer](renderer/Scene.tsx) · [镜头](renderer/rig.ts) | 园区、岸线、灯光、设备与交通，仅读取经营状态 |

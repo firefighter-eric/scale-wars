@@ -3,7 +3,8 @@ import { execFileSync } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'
 import sharp from 'sharp'
 
-const kit = 'hall'
+const kit = process.argv[2] === 'portraits' ? 'portraits' : 'hall'
+const count = kit === 'hall' ? 4 : 18
 if (!process.argv.includes('--export-only')) {
   const blender =
     process.env.BLENDER_BIN ??
@@ -22,7 +23,7 @@ if (!process.argv.includes('--export-only')) {
   )
 }
 await mkdir('assets/runtime/' + kit, { recursive: true })
-for (let i = 1; i <= 4; i++) {
+for (let i = 1; i <= count; i++) {
   const label = kit + '-' + i
   const result = await sharp('.cache/art/' + label + '.png')
     .webp({ quality: 89, effort: 6 })

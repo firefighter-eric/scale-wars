@@ -1,3 +1,6 @@
+import { Talent } from '../ui/Talent.tsx'
+import { expert, staff, wages } from '../simulation/talent.ts'
+import '../ui/talent.css'
 import { installed, cluster } from '../simulation/compute.ts'
 import { Compute } from '../ui/Compute.tsx'
 import '../ui/compute.css'
@@ -12,18 +15,7 @@ import { Hud } from './Hud.tsx'
 import { usePreferences } from './preferences.ts'
 import { playCue } from './sound.ts'
 import { labs, tracks, prices, events } from '../../content/labs.ts'
-import {
-  market,
-  model,
-  gain,
-  rate,
-  money,
-  start,
-  stamp,
-  burn,
-  talentCost,
-  type Action,
-} from '../simulation/game.ts'
+import { market, model, gain, rate, money, start, stamp, burn, type Action } from '../simulation/game.ts'
 import { Logo } from '../ui/Logo.tsx'
 import '@fontsource/space-grotesk/latin-700.css'
 import './style.css'
@@ -311,28 +303,13 @@ export function App({ session }: { session: Session }) {
         )
       case 2:
         return (
-          <>
-            <p>扩大团队会加速所有后续模型的训练，也会增加固定开支。</p>
-            <Rows
-              data={[
-                ['研究员', me.team + ' 人'],
-                [
-                  '每月训练进度',
-                  rate(me).toFixed(1) + '% → ' + rate({ ...me, team: me.team + 6 }).toFixed(1) + '%',
-                ],
-                ['新增月薪', '$0.42M'],
-                ['现金', money(me.cash)],
-              ]}
-            />
-            <button
-              className="main"
-              disabled={me.cash < talentCost(me)}
-              onClick={() => action({ type: 'team' })}
-            >
-              招募 6 人 · {'$'}
-              {talentCost(me)}M
-            </button>
-          </>
+          <Talent
+            game={game}
+            send={send}
+            onPurchase={() => {
+              if (prefs.sound) playCue('purchase')
+            }}
+          />
         )
       case 3:
         return (
@@ -373,6 +350,7 @@ export function App({ session }: { session: Session }) {
                 ['服务月收入', money(finance.income)],
                 ['运营月支出', money(burn(me))],
                 ['其中 · 机房运维', money(cluster(me).cost)],
+                ['其中 · 人员薪酬', money(wages(me))],
                 ['月净收入', money(finance.net)],
                 [
                   '现金可维持',
@@ -406,7 +384,8 @@ export function App({ session }: { session: Session }) {
                 ['模型能力', opponent.score + ' / 100'],
                 ['市场份额', stats[other]!.share.toFixed(1) + '%'],
                 ['训练进度', opponent.cash < 0 ? '已退出' : Math.floor(opponent.progress) + '%'],
-                ['研究员', opponent.team + ' 人'],
+                ['团队规模', staff(opponent) + ' 人'],
+                ['签约专家', opponent.leads.map((c) => expert(c.id).name).join(' · ') || '无'],
                 ['集群规模', installed(opponent) + ' GPU'],
                 ['有效训练算力', Math.round(cluster(opponent).training) + ' 等效卡'],
                 ['现金', money(opponent.cash)],
@@ -445,10 +424,14 @@ export function App({ session }: { session: Session }) {
               2017 年，十家实验室从 Transformer
               出发。选择一项科技立项，再点击播放推进。研发中心可以配置已解锁的模型方案。
             </p>
+            <h3>人才与机房</h3>
+            <p>
+              直接扩招团队，或每季度向一名专家递交意向。专家可负责专项或带教新人。采购设备前检查供电与散热，过载时可先切到节能模式。
+            </p>
             <h3>技术胜利</h3>
             <p>
               抢先发布能力达到 100
-              的模型。拖动右侧滑杆分配算力。提高训练占比会压缩推理收入，训练完成后选择商业发布或开源。
+              的模型。拖动研发或算力中心的滑杆分配算力。提高训练占比会压缩推理收入，训练完成后选择商业发布或开源。
             </p>
             <h3>市场胜利</h3>
             <p>
