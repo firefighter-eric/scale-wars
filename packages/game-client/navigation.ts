@@ -24,7 +24,7 @@ function focus(el?: Control) {
 }
 function entry(root: Element, items: Control[]) {
   const preferred = root.matches('dialog')
-    ? '.medalRow button[aria-pressed=true],.scienceNode[aria-pressed=true],.shortlist [aria-pressed=true],.trainingLab input[type=range],.labOptions [aria-pressed=true],.purchase .controlStrip [aria-pressed=true],.qualityGroup [aria-pressed=true],.deskTabs [aria-pressed=true],.turningChoice'
+    ? '.challengeStrip button[aria-pressed=true],.solveChallenge,.chooseChallenge,.medalRow button[aria-pressed=true],.scienceNode[aria-pressed=true],.shortlist [aria-pressed=true],.trainingLab input[type=range],.labOptions [aria-pressed=true],.purchase .controlStrip [aria-pressed=true],.qualityGroup [aria-pressed=true],.deskTabs [aria-pressed=true],.turningChoice'
     : '.tourStrip [aria-pressed=true],.gameDock button'
   return (
     items.find((el) => el.matches(preferred)) ??

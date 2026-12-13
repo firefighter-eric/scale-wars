@@ -2,7 +2,6 @@ import { Award, Archive, ChartNoAxesCombined, RotateCcw, Trophy } from 'lucide-r
 import { labs, openings } from '../../content/labs.ts'
 import { closestPeer, recorded } from '../simulation/recap.ts'
 import { money, stamp, type Game } from '../simulation/game.ts'
-import { forecast } from '../simulation/outlook.ts'
 import { Illustration, Ribbon, Field, percent, tone } from './DecisionKit.tsx'
 import { CampaignChart } from './CampaignChart.tsx'
 
@@ -22,9 +21,9 @@ export function Recap({
   const win = end.winner === me.id
   const failed = end.winner < 0
   const peer = closestPeer(game)
-  const rows = recorded(game)
+  const rows = recorded(game, 'shares')
   const peak = Math.max(...rows.map((row) => row.shares[game.player]!))
-  const netLoss = rows.slice(0, -1).filter((p) => p.net < 0).length
+  const netLoss = game.history.filter((p) => p.net < 0).length
   const rival = labs[peer]!.name
   const gap = game.labs[peer]!.score - me.score
   const result = win ? '你赢得了竞赛' : failed ? '实验室破产' : rival + ' 赢得竞赛'
@@ -48,7 +47,9 @@ export function Recap({
           </div>
           <div className="miniStrip bottom">
             <Field name="现金余额">{money(me.cash)}</Field>
-            <Field name="最终份额">{percent(forecast(game).share)}</Field>
+            <Field name={game.history.length ? '结算份额' : '当前份额'}>
+              {percent(rows.at(-1)!.shares[game.player]!)}
+            </Field>
             <Field name="份额峰值">{percent(peak)}</Field>
           </div>
           <p>
@@ -73,7 +74,7 @@ export function Recap({
               : (gap > 0 ? '落后 ' : '领先 ') + rival + ' ' + Math.abs(gap) + ' 点能力'}
           </b>
           <p>
-            记录的 {rows.length - 1} 个月里，有 {netLoss} 个月运营支出高于服务收入。
+            记录的 {game.history.length} 个月里，有 {netLoss} 个月运营支出高于服务收入。
             {failed
               ? '留意工资、设备运维和自动立项的现金门槛。'
               : win

@@ -21,6 +21,7 @@
 | `npm run desktop:competition -- --map` | 验证 18 种窗口布局中地图标记、标签和缩放控件的点击位置 |
 | `npm run desktop:tenders` | 验证区域机房、地图控件、单次开价、归还、读档与失标后的行动 |
 | `npm run sample` | 按游戏规则生成可导入的 `output/Scale-Wars-Campus.json` 扩建局和 `output/Scale-Wars-Launch.json` 发布会 |
+| `npm run desktop:challenges` | 验证五关满星、失败与重试、分享链接、页面重载与战役隔离。追加 `-- --layout` 逐关检查不同窗口下的合成画面 |
 | `npm run desktop:launch` | 验证发布会、同行估算、两条时间线和两次实战结局 |
 | `npm run desktop:guide` | 走完开局指引并检查实际扣费和首次发布暂停。追加 `-- --brands` 遍历阵营与窗口 |
 | `npm run desktop:bench` | 实测投入试算、应用、立项、降级与读档。追加 `-- --gallery` 检查十个展品，`-- --mentor` 验证已签专家回到专项 |
@@ -36,6 +37,7 @@
 | `npm run desktop:campus` | 在独立测试分区加载后期战役，检查楼层变化、镜头、PNG 生成和控件遮挡，先构建 dist |
 | `npm run desktop:pack` | 构建本机桌面包，追加 `-- win32` 可打包 Windows x64 |
 | `npm run art:campus` | 从 Blender 源稿重建园区、校验 GLB 与生成预览，见[资源登记](../../assets/registry/bay.md) |
+| `npm run art:challenges` | 用 Blender 重建[五件关卡模型](../../assets/registry/stories.md#实战挑战)和透明插画 |
 | `npm run art:keynote` | 生成[模型发布会](../../assets/registry/stories.md#模型发布会)的舞台和静态图 |
 | `npm run art:interview` | 生成[面谈角色与场景](../../assets/registry/team.md#三维面谈室)的三维模型和静态图层 |
 | `npm run art:calendar` | 从 Blender 重建日历台钟插图 |

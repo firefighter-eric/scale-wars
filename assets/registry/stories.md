@@ -9,3 +9,9 @@
 `campaign.keynote` · 2026-12-14 自制，v0.22 已采用。舞台、灯架、扬声器、观众、主持人与摄影机由[模型脚本](../source/keynote/build.py)在 Blender 5.2.1 LTS 生成。无外部网格或贴图。签约专家复用[面谈人物](team.md#三维面谈室)，按需载入单个人物。阵营名与数据来自当前战役，现场[屏幕](../../packages/renderer/pressScreen.ts)按玩家选择排版。
 
 运行 `npm run art:keynote` 重建[舞台](../runtime/keynote/stage.glb)与[静态图](../runtime/keynote/keynote-1.webp)。压缩模型 287,628 字节，32,826 个三角形，16 次基础绘制，glTF 校验没有警告或错误。静态图 1072 × 664，69,462 字节。模型与图片可随游戏分发。静态图使用通用屏幕与研发团队代表，不冒充当前受聘人物。旧版发布会插画继续用于竞赛复盘。
+
+## 实战挑战
+
+`campaign.challenges.01–05` · 2026-12-14 自制，v0.23 已采用。由[场景脚本](../source/challenges/build.py)用 Blender 5.2.1 LTS 建模，使用 Cycles 渲染。[季末签约](../runtime/challenges/challenges-1.webp)复用[凯的角色构件](../source/portraits/build.py)。[机房过载](../runtime/challenges/challenges-2.webp)、[混合专家](../runtime/challenges/challenges-3.webp)、[抢占市场](../runtime/challenges/challenges-4.webp)与[最后的发布](../runtime/challenges/challenges-5.webp)均为独立微缩场景。未使用外部网格或纹理，可随本游戏分发。
+
+运行 `npm run art:challenges` 生成五张透明 WebP，每张 904 × 688，总计 245,252 字节。列表、目标与结算共用同一组插画，选关不创建额外的 WebGL 场景。

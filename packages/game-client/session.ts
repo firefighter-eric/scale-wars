@@ -15,12 +15,12 @@ interface State {
   save(slot: Slot): Promise<void>
 }
 
-export async function openSession(platform: Platform) {
-  const archive = await openArchive(platform.storage, platform.legacy)
-  const store = createStore<State>((set, get) => ({
-    game: archive.game,
-    blocked: archive.blocked,
-    manual: archive.manual,
+type Archive = Awaited<ReturnType<typeof openArchive>>
+function matchStore(platform: Platform, game: Game, archive?: Archive) {
+  return createStore<State>((set, get) => ({
+    game,
+    blocked: archive?.blocked ?? false,
+    manual: archive?.manual ?? [],
     dismiss: () => set({ notice: undefined }),
     dispatch: (action) => {
       const current = get().game
@@ -30,16 +30,26 @@ export async function openSession(platform: Platform) {
       if (!['tick', 'allocate'].includes(action.type)) platform.feedback?.()
     },
     replace: (game) => {
+      if (!archive) return
       platform.feedback?.()
       set({ game, blocked: false, notice: undefined })
     },
     async save(slot) {
+      if (!archive) throw new Error('挑战不占用战役存档')
       const { game } = get()
       await archive.write(slot, game)
       platform.feedback?.()
       set(({ manual }) => ({ manual: manual.map((v, i) => (slots[i] === slot ? game : v)) }))
     },
   }))
+}
+// Challenge actions share the same reducer without exposing a campaign archive or autosave path.
+export function practiceSession(platform: Platform, game: Game): Session {
+  return { store: matchStore(platform, game), platform, flush: async () => {} }
+}
+export async function openSession(platform: Platform) {
+  const archive = await openArchive(platform.storage, platform.legacy)
+  const store = matchStore(platform, archive.game, archive)
   const autosave = ({ game, blocked }: State, previous?: State) => {
     if (blocked || (game === previous?.game && !previous.blocked)) return
     void archive.write('auto', game).catch(() => {

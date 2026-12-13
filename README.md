@@ -2,7 +2,7 @@
 
 经营一家前沿 AI 实验室，在模型研发、商业化和同行竞争之间做选择。
 
-**v0.22 · 模型发布会** · 从 2017 年开始，执掌十个真实品牌阵营中的一家，抢先发布 AGI 或守住市场领先。能力、时间、资金和事件均为平行时间线的游戏参数。
+**v0.23 · 实战挑战** · 从 2017 年开始，执掌十个真实品牌阵营中的一家，抢先发布 AGI 或守住市场领先。能力、时间、资金和事件均为平行时间线的游戏参数。
 
 [在线试玩](https://scale-wars.vercel.app/) · [操作说明](design/ui/README.md)
 
@@ -13,6 +13,12 @@
 想听背景音乐，在游戏设置中打开「背景音乐」。日景、夜景和全球地图共用一首[原创配乐](assets/registry/bay.md#海湾来信)，编曲随视图改变。按右侧喇叭可以一键静音。
 
 按 C 或点时间旁的日历查看[未来十二个月](design/systems/race.md#经营日历)，选定停下来的月份。比如一月下单、研究和报价后，选三月核对竞聘，修改意向后再看四月签约结果。
+
+## 先玩一关
+
+按 J 打开[实战挑战](design/systems/challenges.md)，或直接选择一关。点目标可以展开三星条件。原战役会暂停，挑战只保存本机最高星级。
+
+[季末签约](https://scale-wars.vercel.app/?challenge=offer) · [机房过载](https://scale-wars.vercel.app/?challenge=power) · [混合专家](https://scale-wars.vercel.app/?challenge=moe) · [抢占市场](https://scale-wars.vercel.app/?challenge=market) · [最后的发布](https://scale-wars.vercel.app/?challenge=launch)
 
 ## 从 Transformer 开始
 

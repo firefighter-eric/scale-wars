@@ -6,6 +6,7 @@ import sharp from 'sharp'
 const directory = process.argv[2]
 const sizes = {
   cast: 18,
+  challenges: 5,
   prototypes: 10,
   interview: 2,
   keynote: 1,
@@ -19,7 +20,7 @@ const sizes = {
 }
 if (!directory || !Object.hasOwn(sizes, directory))
   throw new Error(
-    '选择 keynote、interview、cast、prototypes、calendar、hall、portraits、disciplines、stories、regions 或 medals',
+    '选择 challenges、keynote、interview、cast、prototypes、calendar、hall、portraits、disciplines、stories、regions 或 medals',
   )
 const kit = directory as keyof typeof sizes
 const count = sizes[kit]

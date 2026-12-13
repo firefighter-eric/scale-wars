@@ -1,3 +1,5 @@
+import type { Challenge } from '../../content/challenges.ts'
+import type { ChallengeResult } from '../simulation/challenges.ts'
 import type { MedalId } from '../../content/medals.ts'
 import type { Theme } from '../../content/score.ts'
 import { Earned } from '../ui/MedalRoom.tsx'
@@ -30,6 +32,8 @@ import {
   Settings2,
   Sun,
   Target,
+  Star,
+  Flag,
   Trophy,
   UsersRound,
   MapPin,
@@ -55,6 +59,8 @@ const dock = [
 ] as const
 
 type Props = PreferencesControl & {
+  challenge?: Challenge
+  result: ChallengeResult | null
   theme: Theme
   setWorld: (value: boolean) => void
   game: Game
@@ -76,6 +82,8 @@ type Props = PreferencesControl & {
   tour: (on: boolean) => void
 }
 export function Hud({
+  challenge,
+  result,
   theme,
   setWorld,
   game,
@@ -149,6 +157,7 @@ export function Hud({
       if (event.code === 'KeyM') show(16)
       if (event.key === '?') show(7)
       if (event.code === 'KeyC') show(17)
+      if (event.code === 'KeyJ') show(18)
       if (event.code === 'Escape') setWorld(false)
       const choice = dock[Number(event.key) - 1]
       if (choice) show(choice[0])
@@ -203,8 +212,8 @@ export function Hud({
             <button
               className="currentLab"
               onClick={newGame}
-              aria-label={'当前实验室 ' + lab.name + '，选择其他实验室'}
-              title="选择其他实验室"
+              aria-label={'当前实验室 ' + lab.name + (challenge ? '，挑战目标' : '，选择其他实验室')}
+              title={challenge ? '挑战目标' : '选择其他实验室'}
             >
               <Logo id={me.id} />
               <strong>{lab.name}</strong>
@@ -286,15 +295,30 @@ export function Hud({
           </div>
         </header>
         <div className="mission glass">
-          <button onClick={() => show(7)} aria-label="竞赛目标">
-            <Target size={17} />
-            <span>AGI 竞赛</span>
-            <b>{me.score}/100</b>
+          <button
+            onClick={() => show(7)}
+            aria-label={challenge ? '挑战进度' : '竞赛目标'}
+            title={challenge ? '查看挑战目标和进度' : '竞赛目标'}
+          >
+            {challenge ? <Flag size={16} /> : <Target size={17} />}
+            <span>{challenge?.name ?? 'AGI 竞赛'}</span>
+            <b>{result ? '剩 ' + result.left + ' 月' : me.score + '/100'}</b>
           </button>
           <button onClick={() => show(13)} aria-label="实验室排名">
             <Trophy size={16} />
             <b>#{rank}</b>
           </button>
+          {!challenge && !world && !watch && (
+            <button
+              className="challengeNav"
+              aria-label="打开实战挑战"
+              title="实战挑战 (J)"
+              onClick={() => show(18)}
+            >
+              <Star size={15} />
+              挑战
+            </button>
+          )}
           {watch && (
             <button
               className={'rivalWatch' + (published ? ' recent' : '')}
@@ -325,7 +349,17 @@ export function Hud({
             </button>
           )}
         </div>
-        {award && prefs.tips && tip?.kind !== 'urgent' && !world && !modal ? (
+        {result && !world && !modal && tip?.kind !== 'urgent' ? (
+          <button
+            className="headsUp glass challengeNote"
+            onClick={() => show(19)}
+            aria-label="查看本关目标"
+          >
+            <Flag size={15} />
+            <span>{result.detail}</span>
+            <ChevronRight size={14} />
+          </button>
+        ) : award && prefs.tips && tip?.kind !== 'urgent' && !world && !modal ? (
           <Earned key={award} id={award} open={() => show(16)} />
         ) : (
           tip &&

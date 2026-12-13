@@ -16,7 +16,6 @@ from studio import studio
 
 temp = source.parents[2] / ".cache" / "art"
 temp.mkdir(exist_ok=True, parents=True)
-bpy.ops.wm.read_factory_settings(use_empty=True)
 live = "--interview" in sys.argv
 tau = 2 * pi
 dark = "291b24"
@@ -615,57 +614,63 @@ roster = [
     (0, "long", "ce8953", "red", "lashes", "suit", "423557", "f59ca5"),
     (4, "crew", "312d37", "round", "beard", "lab", "chalk", "3e4e68"),
 ]
-for i, (tone, style, hair, frames, detail, apparel, shade, rim) in enumerate(roster):
-    skin, blush, lip = skin_palette[tone]
-    with group(("Body" if live else "Person") + str(i)):
-        with locate(
-            0, 0, 0, 0 if live else radians([18, -21, 19, -11, 12, -16][i % 6])
-        ):
-            outfit(apparel, shade, skin, rim)
-            with (
-                group("Head" + str(i), (0, 0, 0.707))
-                if live
-                else locate(0, 0, 0, radians(7 if i % 5 == 2 else -4))
-            ):
-                face(skin, blush, lip, hair, frames, detail, i)
-                haircut(style, hair, i)
-assemble()
-for obj in bpy.context.scene.objects:
-    if obj.name.endswith("_Ceramic"):
-        obj.data.polygons.foreach_set("use_smooth", [True] * len(obj.data.polygons))
-    if live:
-        continue
-    row = int(obj.name.split("_")[0][6:])
-    obj.location.x = (row % 6) * 2.8
-    obj.location.y = (row // 6) * 3
-if live:
-    # Body, head and eyes use separate origins at the neck and blink line. Each
-    # candidate is loaded independently. The original studio plates stay intact.
-    from re import search
 
-    for i in range(len(roster)):
-        for obj in bpy.context.scene.objects:
-            obj.select_set(int(search(r"\d+", obj.name).group()) == i)
-        bpy.ops.export_scene.gltf(
-            filepath=str(temp / ("expert-" + str(i + 1) + "-source.glb")),
-            use_selection=True,
-            export_format="GLB",
-            export_vertex_color="ACTIVE",
-            export_normals=True,
-            export_yup=True,
-            export_animations=False,
-            export_tangents=False,
-            export_extras=False,
-            export_texcoords=False,
+
+if __name__ == "__main__":
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    for i, (tone, style, hair, frames, detail, apparel, shade, rim) in enumerate(
+        roster
+    ):
+        skin, blush, lip = skin_palette[tone]
+        with group(("Body" if live else "Person") + str(i)):
+            with locate(
+                0, 0, 0, 0 if live else radians([18, -21, 19, -11, 12, -16][i % 6])
+            ):
+                outfit(apparel, shade, skin, rim)
+                with (
+                    group("Head" + str(i), (0, 0, 0.707))
+                    if live
+                    else locate(0, 0, 0, radians(7 if i % 5 == 2 else -4))
+                ):
+                    face(skin, blush, lip, hair, frames, detail, i)
+                    haircut(style, hair, i)
+    assemble()
+    for obj in bpy.context.scene.objects:
+        if obj.name.endswith("_Ceramic"):
+            obj.data.polygons.foreach_set("use_smooth", [True] * len(obj.data.polygons))
+        if live:
+            continue
+        row = int(obj.name.split("_")[0][6:])
+        obj.location.x = (row % 6) * 2.8
+        obj.location.y = (row // 6) * 3
+    if live:
+        # Body, head and eyes use separate origins at the neck and blink line. Each
+        # candidate is loaded independently. The original studio plates stay intact.
+        from re import search
+
+        for i in range(len(roster)):
+            for obj in bpy.context.scene.objects:
+                obj.select_set(int(search(r"\d+", obj.name).group()) == i)
+            bpy.ops.export_scene.gltf(
+                filepath=str(temp / ("expert-" + str(i + 1) + "-source.glb")),
+                use_selection=True,
+                export_format="GLB",
+                export_vertex_color="ACTIVE",
+                export_normals=True,
+                export_yup=True,
+                export_animations=False,
+                export_tangents=False,
+                export_extras=False,
+                export_texcoords=False,
+            )
+    else:
+        scene = studio(
+            temp / "portraits", (0, 0, 1.082), (0, -1, 0.141), 2.306, 444, 444, 12
         )
-else:
-    scene = studio(
-        temp / "portraits", (0, 0, 1.082), (0, -1, 0.141), 2.306, 444, 444, 12
-    )
-    for i in range(len(roster)):
-        for obj in scene.objects:
-            if obj.type == "MESH":
-                obj.location = (0, 0, 0)
-                obj.hide_render = obj.name.split("_")[0] != ("Person" + str(i))
-        scene.render.filepath = str(temp / ("portraits-" + str(i + 1) + ".png"))
-        bpy.ops.render.render(write_still=True)
+        for i in range(len(roster)):
+            for obj in scene.objects:
+                if obj.type == "MESH":
+                    obj.location = (0, 0, 0)
+                    obj.hide_render = obj.name.split("_")[0] != ("Person" + str(i))
+            scene.render.filepath = str(temp / ("portraits-" + str(i + 1) + ".png"))
+            bpy.ops.render.render(write_still=True)

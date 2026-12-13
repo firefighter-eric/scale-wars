@@ -1,0 +1,87 @@
+import { victory } from './labs.ts'
+
+// Optional, self-contained campaign problems. All dates are offsets from January 2017.
+export const challenges = [
+  {
+    id: 'offer',
+    name: '季末签约',
+    area: '人才',
+    start: 1,
+    months: 2,
+    art: 1,
+    panel: 2,
+    color: '#ffc080',
+    story: 'Mistral AI 也向凯递了意向。同分时凯会选择对方，而你只剩两个月。',
+    goal: '在本季签下推理工程师凯',
+    hint: '在人才招募中面谈凯，比较双方的匹配分和签约金。填好报价之后还要递交意向，签约前可以修改。',
+    bonuses: [{ kind: 'funding' }, { kind: 'cash', amount: 73 }],
+  },
+  {
+    id: 'power',
+    name: '机房过载',
+    area: '集群',
+    start: 3,
+    months: 6,
+    art: 2,
+    panel: 1,
+    color: '#8ad3ff',
+    story: '五组机柜挤在一起，电力和散热都跟不上。七月会有一笔云厂商的邀约。',
+    goal: '自有 768 张 GPU，平衡或加速模式无降频',
+    hint: '投运预览里检查两种容量。变电站和冷却塔要分别施工，节能可以临时省钱。也可以改变定价和训练比例。',
+    bonuses: [{ kind: 'time', months: 4 }, { kind: 'funding' }],
+  },
+  {
+    id: 'moe',
+    name: '混合专家',
+    area: '科技',
+    start: 21,
+    months: 7,
+    art: 3,
+    panel: 14,
+    color: '#6de8cc',
+    story: '分组查询和 SwiGLU 已经就绪。两项跨领域前置还没完成，下一代架构正在等你。',
+    goal: '研究完成混合专家 MoE',
+    hint: '在科技树中定位 MoE。用实验台试算扩招能否提前完工，再确认配置并规划整条路线。记得留足立项资金。',
+    bonuses: [
+      { kind: 'time', months: 6 },
+      { kind: 'cash', amount: 40 },
+    ],
+  },
+  {
+    id: 'market',
+    name: '抢占市场',
+    area: '运营',
+    start: 52,
+    months: 10,
+    art: 4,
+    panel: 3,
+    color: '#ffd56d',
+    story: '园区已经扩建，靠企业客户攒下了一笔现金。现在要把产品推向大众，同时守住利润。',
+    goal: `连续 ${victory.streak} 个月份额 ≥ ${victory.share}%，现金 ≥ $${victory.cash}M`,
+    hint: '从企业溢价切到标准或低价，对照份额与净收入。争取在发布下一代模型后连续达标。每个月初按实际市场结算。',
+    bonuses: [
+      { kind: 'time', months: 8 },
+      { kind: 'cash', amount: 450 },
+    ],
+  },
+  {
+    id: 'launch',
+    name: '最后的发布',
+    area: '竞赛',
+    start: 63,
+    months: 16,
+    art: 5,
+    panel: 0,
+    color: '#c9adff',
+    story: 'Llama-6 训练完毕。GLM 紧随其后，一次开源就可能把下一代模型的胜负交给对手。',
+    goal: `抢先发布能力达到 ${victory.score} 的模型`,
+    hint: '发布前先看十八个月推演。返回策略并发布后，在研发中心实际调整训练占比，注意推理资源减少带来的现金压力。',
+    bonuses: [
+      { kind: 'time', months: 12 },
+      { kind: 'cash', amount: 25 },
+    ],
+  },
+] as const
+export type Challenge = (typeof challenges)[number]
+export type ChallengeId = Challenge['id']
+export const challengeById = (id: string | null) => challenges.find((c) => c.id === id)
