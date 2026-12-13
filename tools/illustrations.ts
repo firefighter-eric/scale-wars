@@ -4,9 +4,17 @@ import { mkdir } from 'node:fs/promises'
 import sharp from 'sharp'
 
 const directory = process.argv[2]
-const sizes = { hall: 4, portraits: 18, disciplines: 10, stories: 6, regions: 3, medals: 16 }
+const sizes = {
+  calendar: 1,
+  hall: 4,
+  portraits: 18,
+  disciplines: 10,
+  stories: 6,
+  regions: 3,
+  medals: 16,
+}
 if (!directory || !Object.hasOwn(sizes, directory))
-  throw new Error('选择 hall、portraits、disciplines、stories、regions 或 medals')
+  throw new Error('选择 calendar、hall、portraits、disciplines、stories、regions 或 medals')
 const kit = directory as keyof typeof sizes
 const count = sizes[kit]
 if (!process.argv.includes('--export-only')) {

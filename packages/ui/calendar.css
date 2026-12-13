@@ -1,0 +1,508 @@
+dialog:has(.calendar) {
+  width: min(940px, 96vw);
+  max-height: 96dvh;
+}
+.box:has(.calendar) .body {
+  padding: 0;
+}
+.calendar {
+  display: grid;
+  grid-template-columns: 42% 58%;
+  min-height: 425px;
+  height: clamp(470px, 64dvh, 552px);
+}
+.planner,
+.timetable {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  gap: 15px;
+  padding: 22px;
+}
+.planner {
+  background:
+    radial-gradient(ellipse at 70% 8%, #2856718c, transparent 53%),
+    linear-gradient(155deg, #193348, #0d192a);
+  border-right: 1px solid #31475e;
+}
+.plannerNow,
+.plannerTop,
+.eventsTop,
+.eventsTop h3,
+.plannerNow small,
+.plannerTop b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.plannerNow,
+.plannerTop,
+.eventsTop {
+  justify-content: space-between;
+}
+.plannerNow {
+  flex: 1 1 auto;
+  min-height: 69px;
+  position: relative;
+}
+.plannerNow img {
+  width: 51%;
+  height: 115%;
+  position: absolute;
+  right: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 10px #020d19a6);
+}
+.plannerNow small {
+  color: #a9ccdb;
+  font-size: 12px;
+}
+.plannerNow strong {
+  font-size: clamp(27px, 2.8vw, 36px);
+  color: var(--mint);
+  letter-spacing: 0.015em;
+}
+.plannerTop {
+  min-height: 26px;
+}
+.plannerTop b {
+  font-size: 13px;
+}
+.plannerTop b svg {
+  color: var(--mint);
+}
+.plannerTop button,
+.clearDate,
+.quietMonth button {
+  font-size: 12px;
+  color: var(--mint);
+  padding: 6px 9px;
+  gap: 4px;
+  border-radius: 6px;
+  background: #20394c;
+}
+.plannerGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: clamp(47px, 7dvh, 61px);
+  gap: 7px;
+  margin-bottom: auto;
+}
+.plannerGrid button {
+  flex-direction: column;
+  border-radius: 8px;
+  background: #20364b;
+  border: 1px solid #385067;
+  gap: 6px;
+  color: #e2f0ff;
+}
+.plannerGrid button[data-upcoming='false'] {
+  background: #11243a;
+  color: #90a7be;
+  border-color: #2a4156;
+}
+.plannerGrid button span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 6px;
+}
+.plannerGrid button i {
+  height: 5px;
+  width: 5px;
+  background: var(--tone);
+  border-radius: 100%;
+}
+.plannerGrid button b {
+  line-height: 1;
+  font-size: clamp(12px, 1.35vw, 14px);
+}
+.plannerGrid button:hover {
+  border-color: #79aaaf;
+  background: #274757;
+}
+.plannerGrid button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--mint);
+
+  border-color: var(--mint);
+  background: #1d4946;
+  color: var(--mint);
+}
+.plannerAction .main {
+  min-height: 42px;
+  padding: 12px;
+  margin: 0 0 10px;
+  gap: 10px;
+}
+.plannerAction .main span {
+  padding: 0 5px;
+  border-radius: 5px;
+  font-size: 13px;
+  background: #107b6540;
+}
+.plannerAction small,
+.timetable > small {
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #98b2c7;
+}
+.eventsTop {
+  min-height: 30px;
+}
+.eventsTop h3 span {
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--mint);
+  background: #1c3c40;
+}
+.dateRows {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  border-block: 1px solid var(--line);
+}
+.dateRows button[data-kind] {
+  width: 100%;
+  padding: 13px 7px 13px 1px;
+  display: grid;
+  grid-template-columns: 64px 35px minmax(0, 1fr) 15px;
+  text-align: start;
+  gap: 10px;
+  align-items: center;
+  position: relative;
+}
+.dateRows button[data-kind]:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 71px;
+  right: 12px;
+  height: 1px;
+  background: var(--line);
+}
+.dateRows button[data-kind] > svg {
+  color: #8da3c2;
+}
+.dateRows button[data-kind]:hover {
+  background: #1b2c3d;
+}
+.dateRows button[data-kind]:focus-visible,
+.dateRows button[data-kind][data-game-focus] {
+  outline-offset: -2px !important;
+}
+.dateRows time {
+  color: #b0c6d9;
+  line-height: 1;
+  font-size: 13px;
+  font-weight: 700;
+}
+.dateRows time[data-now='true'] {
+  color: var(--mint);
+  padding-inline-start: 7px;
+}
+.eventSymbol {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+  color: var(--tone);
+  border-radius: 11px;
+}
+.eventSummary b {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 14px;
+  line-height: 1.55;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+.eventSummary small {
+  display: block;
+  color: #a1b7cd;
+  line-height: 1.55;
+  margin-top: 1px;
+  font-size: 12px;
+}
+.eventSummary em {
+  color: #ffcf80;
+  background: #4a3a26;
+  font-size: 10px;
+  line-height: 1;
+  padding: 4px 5px;
+  border-radius: 4px;
+  flex: none;
+}
+.quietMonth {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-direction: column;
+  min-height: 125px;
+  height: 100%;
+  color: #99b2cb;
+}
+.clockBar .openCalendar {
+  position: relative;
+}
+.openCalendar svg {
+  width: 18px;
+  color: #c5def2;
+}
+.openCalendar:hover svg,
+.openCalendar[data-scheduled] svg {
+  color: var(--mint);
+}
+.openCalendar[data-scheduled]::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  background: var(--mint);
+  border: 1px solid #0e2c3e;
+  border-radius: 50%;
+}
+.clockBar small.scheduled {
+  color: var(--mint);
+  letter-spacing: 0;
+}
+@media (max-width: 900px), (max-height: 660px) {
+  .planner,
+  .timetable {
+    padding: 15px;
+    gap: 10px;
+  }
+  .plannerGrid {
+    gap: 5px;
+  }
+  .dateRows button[data-kind] {
+    gap: 6px;
+    padding: 10px 5px 10px 1px;
+    grid-template-columns: 57px 32px minmax(0, 1fr) 15px;
+  }
+  .dateRows time {
+    font-size: 12px;
+  }
+  .eventSymbol {
+    width: 31px;
+    height: 31px;
+  }
+  .calendar {
+    height: clamp(401px, 72dvh, 465px);
+    min-height: 0;
+  }
+}
+@media (max-width: 700px), (max-height: 540px) {
+  dialog:has(.calendar) .box header {
+    height: 48px;
+    padding: 5px 14px;
+  }
+  dialog:has(.calendar) .box header h2 {
+    font-size: 17px;
+  }
+}
+@media (max-width: 700px) and (min-height: 541px) {
+  .calendar {
+    display: flex;
+    flex-direction: column;
+    height: calc(91dvh - 60px);
+    min-height: 424px;
+  }
+  .planner,
+  .timetable {
+    padding: 12px 14px;
+    gap: 9px;
+  }
+  .planner {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    border-right: none;
+    border-bottom: 1px solid #354860;
+  }
+  .plannerNow {
+    min-height: 0;
+    gap: 4px;
+    flex: none;
+  }
+  .plannerNow img {
+    display: none;
+  }
+  .plannerNow > div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .plannerNow small {
+    font-size: 0;
+    gap: 0;
+  }
+  .plannerNow strong {
+    font-size: 18px;
+  }
+  .plannerTop {
+    justify-content: flex-end;
+  }
+  .plannerTop b {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .plannerTop b svg {
+    display: none;
+  }
+  .plannerTop button {
+    font-size: 11px;
+    padding: 6px;
+    gap: 1px;
+  }
+  .plannerGrid,
+  .plannerAction {
+    grid-column: span 2;
+  }
+  .plannerGrid {
+    grid-auto-rows: clamp(35px, 5.6dvh, 50px);
+  }
+  .plannerGrid button {
+    gap: 5px;
+  }
+  .plannerGrid button span {
+    height: 5px;
+  }
+  .plannerAction .main {
+    padding: 9px;
+    min-height: 35px;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  .timetable {
+    flex: 1;
+  }
+  .eventsTop h3 {
+    font-size: 14px;
+  }
+  .plannerAction small,
+  .timetable > small {
+    font-size: 11px;
+  }
+  .dateRows button[data-kind] {
+    grid-template-columns: 54px 28px minmax(0, 1fr) 12px;
+  }
+  .eventSummary b {
+    font-size: 13px;
+  }
+  .eventSummary small {
+    font-size: 11px;
+  }
+  .eventSymbol {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+}
+@media (max-height: 660px) and (max-width: 700px) and (min-height: 541px) {
+  .calendar {
+    height: calc(95dvh - 52px);
+  }
+  .planner,
+  .timetable {
+    padding: 9px 11px;
+    gap: 7px;
+  }
+  .plannerAction small,
+  .timetable > small {
+    line-height: 1.25;
+  }
+}
+@media (max-height: 540px) {
+  .calendar {
+    height: calc(95dvh - 52px);
+    min-height: 242px;
+    grid-template-columns: minmax(235px, 43%) 1fr;
+  }
+  .planner,
+  .timetable {
+    padding: 8px 11px;
+    gap: 5px;
+  }
+  .planner {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto 1fr auto;
+    gap: 6px;
+  }
+  .plannerNow,
+  .plannerTop {
+    min-height: 0;
+  }
+  .plannerNow img,
+  .plannerNow small,
+  .plannerTop svg {
+    display: none;
+  }
+  .plannerTop {
+    justify-content: flex-end;
+  }
+  .plannerTop b,
+  .plannerTop button {
+    font-size: 11px;
+  }
+  .plannerTop button {
+    padding: 5px;
+  }
+  .plannerNow strong {
+    font-size: 16px;
+  }
+  .plannerGrid,
+  .plannerAction {
+    grid-column: span 2;
+  }
+  .plannerGrid {
+    grid-auto-rows: clamp(32px, 11.4dvh, 51px);
+    align-self: center;
+    margin-bottom: 0;
+    gap: 4px;
+  }
+  .plannerGrid button {
+    gap: 4px;
+  }
+  .plannerGrid button b {
+    font-size: 11px;
+  }
+  .plannerAction .main {
+    margin-bottom: 4px;
+    padding: 6px 3px;
+    font-size: 13px;
+    min-height: 32px;
+  }
+  .plannerAction small,
+  .timetable > small {
+    font-size: 10.5px;
+    line-height: 1.38;
+  }
+  .eventsTop h3 {
+    font-size: 14px;
+  }
+  .eventSummary b {
+    font-size: 12px;
+  }
+  .eventSummary small {
+    font-size: 11px;
+  }
+  .dateRows button[data-kind] {
+    grid-template-columns: 53px 26px minmax(0, 1fr) 12px;
+  }
+  .eventSymbol {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+}

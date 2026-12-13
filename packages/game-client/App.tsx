@@ -1,5 +1,7 @@
 import { focusDialog, navigation, markFocus } from './navigation.ts'
 import type { Region } from '../../content/regions.ts'
+import { Calendar } from '../ui/Calendar.tsx'
+import { horizon, type CalendarEntry } from '../simulation/calendar.ts'
 import { MedalRoom } from '../ui/MedalRoom.tsx'
 import { Tenders } from '../ui/Tenders.tsx'
 import '../ui/tenders.css'
@@ -52,6 +54,7 @@ const titles = [
   '科技树',
   '区域算力竞价',
   '战役里程碑',
+  '经营日历',
 ]
 function Dialog({ title, children, close }: { title: string; children: ReactNode; close?: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -114,6 +117,8 @@ export function App({ session }: { session: Session }) {
   const [running, run] = useState(false)
   const [touring, tour] = useState(false)
   const [speed, setSpeed] = useState(1)
+  const [until, setUntil] = useState<number | null>(null)
+  const [person, highlight] = useState<string>()
   const [panel, show] = useState(-1)
   const [region, setRegion] = useState<Region>()
   const trade = (selected?: Region) => {
@@ -144,13 +149,32 @@ export function App({ session }: { session: Session }) {
   }
   const close = () => {
     show(-1)
+    highlight(undefined)
     target(undefined)
     recommend(undefined)
   }
-  const oneMonth = () => {
+  const tick = useCallback(() => {
+    const before = session.store.getState().game
+    send({ type: 'tick' })
+    const after = session.store.getState().game
+    if (after.end || (until !== null && after.month >= until)) {
+      run(false)
+      setUntil(null)
+    } else if (prefs.halt && watchTriggered(before, after, watch)) run(false)
+  }, [send, session, until, prefs.halt, watch])
+  const oneMonth = useCallback(() => {
     if (page >= 0) return
     run(false)
-    send({ type: 'tick' })
+    tick()
+  }, [page, tick])
+  const plan = (date: number | null) => {
+    if (date !== null && (date <= game.month || date > horizon(game))) return
+    setUntil(date)
+    run(date !== null)
+    if (date !== null) {
+      close()
+      playCue('start')
+    }
   }
   const study = (id?: string) => {
     target(id)
@@ -158,6 +182,7 @@ export function App({ session }: { session: Session }) {
   }
   const load = (g: Game) => {
     replace(g)
+    setUntil(null)
     run(false)
     setSpeed(1)
     close()
@@ -168,13 +193,9 @@ export function App({ session }: { session: Session }) {
   }
   useEffect(() => {
     if (!active) return
-    const timer = setInterval(() => {
-      const before = session.store.getState().game
-      send({ type: 'tick' })
-      if (prefs.halt && watchTriggered(before, session.store.getState().game, watch)) run(false)
-    }, 2600 / speed)
+    const timer = setInterval(tick, 2600 / speed)
     return () => clearInterval(timer)
-  }, [active, speed, send, session, watch, prefs.halt])
+  }, [active, speed, tick])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (
@@ -205,7 +226,7 @@ export function App({ session }: { session: Session }) {
       window.removeEventListener('keydown', key)
       document.removeEventListener('visibilitychange', pause)
     }
-  }, [page, send, touring])
+  }, [page, oneMonth, touring])
   useEffect(() => {
     if (!notice) return
     if (page === 16 || game.end) return dismiss()
@@ -218,8 +239,33 @@ export function App({ session }: { session: Session }) {
     // Pause once upon entering a month with no cash runway. The player can still advance manually.
     if (atRisk) run(false)
   }, [game.month, atRisk])
+  function visit(entry: CalendarEntry) {
+    switch (entry.kind) {
+      case 'science':
+        return study(entry.tech)
+      case 'lease':
+        return trade()
+      case 'peer':
+        return inspect(entry.lab)
+      case 'team':
+        highlight(entry.person ?? 'market')
+        return show(2)
+      case 'plant':
+        return show(1)
+      case 'model':
+        return show(0)
+      case 'capital':
+        return show(4)
+      case 'finish':
+        return show(13)
+    }
+  }
   function dialogContent() {
     switch (page) {
+      case 17:
+        return (
+          <Calendar game={game} speed={speed} watch={watch} until={until} plan={plan} visit={visit} />
+        )
       case 16:
         return <MedalRoom game={game} go={show} study={study} exit={close} trade={trade} />
       case 15:
@@ -233,7 +279,7 @@ export function App({ session }: { session: Session }) {
       case 1:
         return <Compute prefs={prefs} game={game} trade={() => trade()} send={send} study={study} />
       case 2:
-        return <Talent game={game} send={send} />
+        return <Talent game={game} send={send} initial={person} />
       case 3:
         return <Product game={game} act={action} go={show} />
       case 4:
@@ -328,6 +374,7 @@ export function App({ session }: { session: Session }) {
         running={running}
         run={run}
         speed={speed}
+        until={until}
         setSpeed={setSpeed}
         prefs={prefs}
         change={change}

@@ -9,6 +9,8 @@ import { recruitment } from '../../content/talent.ts'
 import { installed, cluster } from '../simulation/compute.ts'
 import { useEffect } from 'react'
 import {
+  CalendarDays,
+  CalendarClock,
   ArrowUpRight,
   StepForward,
   Lightbulb,
@@ -61,6 +63,7 @@ type Props = PreferencesControl & {
   show: (page: number) => void
   inspect: (id: number) => void
   newGame: () => void
+  until: number | null
   speed: number
   setSpeed: (n: number) => void
   oneMonth: () => void
@@ -81,6 +84,7 @@ export function Hud({
   inspect,
   newGame,
   speed,
+  until,
   setSpeed,
   oneMonth,
   running,
@@ -139,6 +143,7 @@ export function Hud({
         return
       if (event.code === 'KeyG') toggle()
       if (event.code === 'KeyM') show(16)
+      if (event.code === 'KeyC') show(17)
       if (event.code === 'Escape') setWorld(false)
       const choice = dock[Number(event.key) - 1]
       if (choice) show(choice[0])
@@ -190,7 +195,12 @@ export function Hud({
                 SCALE <em>WARS</em>
               </b>
             </div>
-            <button className="currentLab" onClick={newGame} title="选择其他实验室">
+            <button
+              className="currentLab"
+              onClick={newGame}
+              aria-label={'当前实验室 ' + lab.name + '，选择其他实验室'}
+              title="选择其他实验室"
+            >
               <Logo id={me.id} />
               <strong>{lab.name}</strong>
               <ChevronDown size={14} />
@@ -216,7 +226,11 @@ export function Hud({
             >
               <time>
                 {stamp(game.month)}
-                <small>{running && !modal ? '模拟中' : '已暂停'}</small>
+                {until !== null && running && !modal ? (
+                  <small className="scheduled">至 {stamp(until)}</small>
+                ) : (
+                  <small>{running && !modal ? '模拟中' : '已暂停'}</small>
+                )}
               </time>
               <StepForward size={15} />
             </button>
@@ -241,6 +255,15 @@ export function Hud({
                 {s}×
               </button>
             ))}
+            <button
+              className="openCalendar"
+              aria-label="经营日历"
+              data-scheduled={until ?? undefined}
+              title={until !== null ? '计划在 ' + stamp(until) + ' 暂停（C）' : '经营日历（C）'}
+              onClick={() => show(17)}
+            >
+              {until === null ? <CalendarDays /> : <CalendarClock />}
+            </button>
             <button className="setting" aria-label="游戏设置" title="游戏设置" onClick={() => show(8)}>
               <Settings2 />
             </button>

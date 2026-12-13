@@ -1348,6 +1348,18 @@ dialog .box header > button {
     padding: 6px 9px;
   }
 }
+@media (max-width: 354px) and (min-height: 541px) {
+  .currentLab strong {
+    display: none;
+  }
+  .currentLab .logo {
+    width: 21px;
+    height: 21px;
+  }
+  .clockBar .speed {
+    width: 26px;
+  }
+}
 @media (max-width: 355px) {
   .stepMonth svg {
     display: none;
