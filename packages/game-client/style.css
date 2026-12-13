@@ -398,32 +398,3 @@ body {
 main {
   height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
-.saveSlots h3 {
-  margin-bottom: 10px;
-}
-.saveRow {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  border-top: 1px solid var(--line);
-  min-height: 54px;
-}
-.saveRow strong {
-  min-width: 18px;
-  color: var(--muted);
-}
-.saveRow span {
-  flex: 1;
-  font-size: 13px;
-}
-.saveRow small {
-  display: block;
-  color: var(--muted);
-}
-.saveRow button {
-  padding: 0 7px;
-  min-height: 40px;
-  font-size: 13px;
-  gap: 5px;
-  color: var(--mint);
-}

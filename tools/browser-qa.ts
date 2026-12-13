@@ -1,4 +1,6 @@
 // Disposable loopback origin. This script never starts a browser or changes a player's saves.
+import { portable } from '../packages/persistence/portable.ts'
+import { matureCampus } from './campus-fixture.ts'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
@@ -23,6 +25,7 @@ const key = randomUUID()
 const standalone = process.argv.includes('--standalone')
 const root = await readFile(standalone ? 'output/Scale-Wars.html' : 'dist/index.html', 'utf8')
 const qa = await readFile('tools/browser-qa.js', 'utf8')
+const backup = await portable(matureCampus()).blob.text()
 const server = createServer(async (req, res) => {
   const path = req.url?.split('?')[0] ?? ''
   const host = '127.0.0.1:' + (server.address() as AddressInfo).port
@@ -43,12 +46,15 @@ const server = createServer(async (req, res) => {
     return
   }
   try {
+    if (path === '/' + key + '/campaign') {
+      return res.writeHead(200, { 'Content-Type': 'application/json' }).end(backup)
+    }
     if (path === '/') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
       return res.end(
         root.replace(
           '</body>',
-          () => '<script type="module">' + qa.replace('QA_RESULT', key) + '</script></body>',
+          () => '<script type="module">' + qa.replaceAll('QA_RESULT', key) + '</script></body>',
         ),
       )
     }

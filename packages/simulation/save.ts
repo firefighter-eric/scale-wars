@@ -13,6 +13,8 @@ import { events, labs, openings } from '../../content/labs.ts'
 // Read-only legacy key used to migrate browsers from v0.1 and v0.2.
 export const saveKey = 'scale-wars:v1'
 const integer = (max: number, min = 0) => z.int().check(z.minimum(min), z.maximum(max))
+export const maxSaveChars = 1_000_000
+const amount = z.number().check(z.minimum(-1e9), z.maximum(1e9))
 const month = integer(limit)
 const labId = integer(labs.length - 1)
 const label = z.string().check(z.minLength(1), z.maxLength(256))
@@ -56,8 +58,8 @@ const schema = z.object({
         month,
         scores: z.array(integer(1000, 1)).check(z.length(labs.length)),
         shares: z.array(z.number().check(z.minimum(0), z.maximum(100))).check(z.length(labs.length)),
-        cash: z.number().check(z.minimum(0)),
-        net: z.number(),
+        cash: amount.check(z.minimum(0)),
+        net: amount,
         team: integer(100000 + recruitment.slots, 1),
         gpu: integer(blockSize * 8192, blockSize).check(z.refine((n) => n % blockSize === 0)),
         known: integer(byId.size),
@@ -91,7 +93,7 @@ const schema = z.object({
     .array(
       z.object({
         id: labId,
-        cash: z.number(),
+        cash: amount,
         facility: facilitySchema,
         team: integer(100_000, 1),
         leads: z
@@ -108,7 +110,7 @@ const schema = z.object({
         tier: integer(limit),
         score: integer(1000, 1),
         progress: z.number().check(z.minimum(0), z.maximum(100)),
-        appeal: z.number().check(z.positive()),
+        appeal: z.number().check(z.positive(), z.maximum(1e5)),
         funding: integer(3),
         streak: month,
         allocation: integer(100),
@@ -133,8 +135,10 @@ const schema = z.object({
 
 export function restore(raw: string | null): Game {
   if (raw === null) return start()
-  if (raw.length > 1_000_000) throw Error('存档过大')
+  if (raw.length > maxSaveChars) throw Error('存档过大')
   const data = JSON.parse(raw)
+  // Check the roster before expanding any legacy GPU counts into arrays.
+  if (!Array.isArray(data?.labs) || data.labs.length !== labs.length) throw Error('阵营数量不兼容')
   if (data?.version === 1 && Array.isArray(data.labs)) {
     data.version = 2
     data.disclosures = {}
@@ -172,6 +176,11 @@ export function restore(raw: string | null): Game {
     for (const l of data.labs) l.facility.lease = null
   }
   const g: Game = schema.parse(data)
+  if (
+    (!g.end && (g.month === limit || g.labs[g.player]!.cash < 0)) ||
+    (g.event !== null && (g.end || events[g.event]!.month !== g.month))
+  )
+    throw Error('战役进度不兼容')
   if (g.labs.filter((l) => l.facility.lease).length > 1 || !g.labs.every((l) => validLease(g, l)))
     throw Error('区域租约不兼容')
   if (

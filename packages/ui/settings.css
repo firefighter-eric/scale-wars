@@ -1,0 +1,393 @@
+dialog:has(.gameSettings) {
+  width: min(850px, 96vw);
+}
+.gameSettings p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.saveHero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 20px 22px;
+  background:
+    linear-gradient(102deg, #0a2234 6%, #11384cc4 30%, #13344b4a 50%, #0b1f31ee 71%),
+    url('../../assets/runtime/campus.webp') center 52% / cover;
+  border: 1px solid #40718a;
+  border-radius: 13px;
+  font-size: 12px;
+  color: #c0d5e6;
+  overflow-wrap: anywhere;
+}
+.saveHero small {
+  font-size: 12px;
+  color: var(--mint);
+  font-weight: bold;
+}
+.saveHero h3 {
+  font-size: 23px;
+  margin: 6px 0;
+  color: white;
+  text-shadow: 0 2px 8px #031c26;
+}
+.saveHero .logo {
+  height: 26px;
+  width: 26px;
+}
+.gameSettings dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  margin: 0;
+}
+.gameSettings dd {
+  color: var(--ink);
+  font-size: 20px;
+  margin: 3px 0 0;
+  font-weight: bold;
+}
+.saveHero dl {
+  padding: 13px 6px;
+  background: #061626ce;
+  border: 1px solid #aaddff28;
+  border-radius: 10px;
+  min-width: 46%;
+}
+.gameSettings dl > div {
+  padding: 0 9px;
+}
+.gameSettings dl > div + div {
+  border-left: 1px solid #6989ac57;
+}
+.settingsGrid {
+  display: grid;
+  grid-template-columns: 0.44fr 0.56fr;
+  gap: 24px;
+  padding: 23px 0 15px;
+}
+.options {
+  display: flex;
+  flex-direction: column;
+}
+.options > p {
+  margin: 8px 0 9px;
+  min-height: 25px;
+}
+.qualityGroup,
+.transferButtons,
+.gameShortcuts {
+  display: flex;
+  gap: 8px;
+}
+.qualityGroup {
+  margin-top: 12px;
+}
+.gameSettings button {
+  border: 1px solid var(--rule);
+  color: #d2e4f6;
+  border-radius: 8px;
+  min-height: 42px;
+  font-size: 13px;
+}
+.gameSettings button:enabled:hover {
+  background: #234457;
+  border-color: var(--mint);
+}
+.qualityGroup button,
+.transferButtons button,
+.gameShortcuts button {
+  flex: 1;
+}
+.qualityGroup button[aria-pressed='true'],
+.transferButtons .acceptFile {
+  color: var(--mint);
+  background: #16443f;
+  border-color: #61eaba88;
+}
+.options .preferenceSwitch {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  border: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 6px;
+  min-height: 49px;
+}
+.preferenceSwitch svg,
+.localStatus svg {
+  width: 18px;
+}
+.preferenceSwitch span {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+.preferenceSwitch span::after {
+  content: '';
+  display: block;
+  width: 32px;
+  height: 19px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 10px 50%, #cedaed 6px, transparent 7px), #42566d;
+}
+.preferenceSwitch[aria-pressed='true'] span {
+  color: var(--mint);
+}
+.preferenceSwitch[aria-pressed='true'] span::after {
+  background: radial-gradient(circle at 22px 50%, var(--mint) 6px, transparent 7px), #23705d;
+}
+.localStatus {
+  margin-top: auto;
+  display: flex;
+  gap: 9px;
+  font-size: 13px;
+  align-items: flex-start;
+  padding: 14px;
+  background: #10323a;
+  color: var(--mint);
+  border-radius: 9px;
+}
+.localStatus.atRisk {
+  background: #442919;
+  color: #ffc394;
+}
+.localStatus svg {
+  height: 18px;
+}
+.localStatus p {
+  margin-top: 3px;
+}
+.gameSettings .saveSlots {
+  border-left: 1px solid var(--line);
+  padding-left: 24px;
+  min-width: 0;
+}
+.saveSlots h3 {
+  margin-bottom: 10px;
+}
+.saveRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-top: 1px solid var(--line);
+  min-height: 60px;
+}
+.saveRow strong {
+  min-width: 18px;
+  color: #a8bdd2;
+}
+.saveRow span {
+  flex: 1;
+  font-size: 13px;
+}
+.saveRow small {
+  display: block;
+  color: #a0b9d0;
+  font-size: 11px;
+  margin-top: 2px;
+}
+.saveRow button {
+  border-color: transparent;
+  padding: 0 7px;
+  gap: 5px;
+  color: var(--mint);
+}
+.transferButtons {
+  margin-top: 8px;
+}
+.transferButtons svg,
+.gameShortcuts svg {
+  color: var(--mint);
+}
+.saveSlots p[role='status'] {
+  margin-top: 9px;
+  color: #adc8db;
+}
+.gameShortcuts {
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+}
+.gameShortcuts button {
+  border-color: #425675;
+  background: #18283b;
+  font-size: 14px;
+  min-height: 45px;
+}
+.gameVersion {
+  display: flex;
+  justify-content: space-between;
+  color: #9cb4ca;
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 14px;
+  gap: 5px;
+}
+.importPreview {
+  outline: none;
+  scroll-margin-top: 73px;
+}
+.importPreview h3 {
+  color: var(--mint);
+}
+.incoming,
+.incoming b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.incoming {
+  justify-content: space-between;
+  width: 100%;
+  margin: 17px 0 13px;
+  flex-wrap: wrap;
+}
+.incoming b {
+  font-size: 16px;
+}
+.incoming span {
+  font-size: 12px;
+  color: #d4e5f8;
+}
+.importPreview dl {
+  background: #09182b;
+  color: #a6bed7;
+  font-size: 12px;
+  row-gap: 14px;
+  padding: 16px 2px;
+  border-radius: 9px;
+}
+.importPreview dl > div:nth-child(4) {
+  border-left: none;
+}
+.importPreview dd {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.importPreview p {
+  margin: 10px 0;
+  color: #ffd298;
+}
+@media (max-width: 780px) {
+  .settingsGrid {
+    gap: 14px;
+  }
+  .gameSettings .saveSlots {
+    padding-left: 14px;
+  }
+  .saveHero dd {
+    font-size: 16px;
+  }
+}
+@media (max-width: 680px) {
+  .settingsGrid {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 18px;
+    padding-top: 18px;
+  }
+  .gameSettings .saveSlots {
+    padding: 0;
+    border: none;
+  }
+  .saveHero {
+    padding: 15px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    background-position: 58% center;
+  }
+  .saveHero h3 {
+    font-size: 20px;
+    margin: 3px 0;
+  }
+  .saveHero > div {
+    text-shadow:
+      1px 1px 2px #061626,
+      0 0 10px #061626;
+  }
+  .saveHero dl {
+    padding: 9px 2px;
+  }
+  .saveRow {
+    min-height: 53px;
+  }
+  .gameVersion {
+    flex-direction: column;
+  }
+  .gameVersion span {
+    font-size: 11px;
+  }
+  .gameShortcuts button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .localStatus {
+    margin-top: 10px;
+  }
+}
+@media (max-width: 410px) {
+  .gameSettings dl > div {
+    padding: 0 3px;
+  }
+  .saveRow {
+    gap: 2px;
+  }
+  .saveRow button {
+    padding: 0 4px;
+  }
+  .saveRow .logo {
+    display: none;
+  }
+  .saveRow small {
+    font-size: 10px;
+  }
+  .transferButtons button {
+    font-size: 12px;
+  }
+  .saveRow strong {
+    min-width: 15px;
+  }
+  .gameShortcuts button:nth-child(2) {
+    flex: 1.4;
+  }
+}
+
+@media (max-height: 500px) {
+  dialog:has(.gameSettings) {
+    max-height: 96dvh;
+  }
+  dialog:has(.gameSettings) .box header {
+    padding-block: 5px;
+  }
+  .importPreview {
+    scroll-margin-top: 47px;
+  }
+  .importPreview h3 {
+    font-size: 14px;
+    margin-bottom: 5px;
+  }
+  .incoming {
+    margin: 5px 0;
+  }
+  .importPreview dl {
+    padding: 6px 0;
+    row-gap: 6px;
+  }
+  .importPreview dd {
+    font-size: 13px;
+    margin: 0;
+  }
+  .importPreview p {
+    margin: 6px 0;
+    line-height: 1.4;
+  }
+  .importPreview .transferButtons {
+    margin-top: 4px;
+  }
+}

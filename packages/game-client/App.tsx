@@ -16,14 +16,13 @@ import { Research } from '../ui/Research.tsx'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { useStore } from 'zustand'
 import type { Session } from './session.ts'
-import { SaveSlots } from '../ui/SaveSlots.tsx'
-import { BookOpen, RotateCcw, X } from 'lucide-react'
+import { Settings } from './Settings.tsx'
+import '../ui/settings.css'
+import { X } from 'lucide-react'
 import { Hud } from './Hud.tsx'
 import { usePreferences } from './preferences.ts'
 import { playCue } from './sound.ts'
-import { labs } from '../../content/labs.ts'
-import { market, stamp, type Action } from '../simulation/game.ts'
-import { Logo } from '../ui/Logo.tsx'
+import { market, type Action, type Game } from '../simulation/game.ts'
 import '@fontsource/space-grotesk/latin-700.css'
 import './style.css'
 import './hud.css'
@@ -97,8 +96,7 @@ export function App({ session }: { session: Session }) {
   const [suggested, recommend] = useState<number>()
   const watch = prefs.watch === game.player ? null : prefs.watch
   const [pick, select] = useState(game.player)
-  const me = game.labs[game.player]!,
-    lab = labs[game.player]!
+  const me = game.labs[game.player]!
   const stats = market(game),
     finance = stats[me.id]!
   const ready = me.progress >= 100
@@ -129,6 +127,12 @@ export function App({ session }: { session: Session }) {
   const study = (id?: string) => {
     target(id)
     show(14)
+  }
+  const load = (g: Game) => {
+    replace(g)
+    run(false)
+    setSpeed(1)
+    close()
   }
   const newGame = () => {
     select(game.player)
@@ -265,81 +269,21 @@ export function App({ session }: { session: Session }) {
         )
       case 8:
         return (
-          <>
-            <h3>
-              <Logo id={me.id} />
-              {lab.name} · {stamp(game.month)}
-            </h3>
-            <p>{blocked ? '自动存档不可用，当前仅在内存运行。' : '本机已开启自动存档，恢复时暂停。'}</p>
-            <section className="preferences">
-              <h3>园区画质</h3>
-              <div>
-                {(
-                  [
-                    ['high', '精细'],
-                    ['low', '流畅'],
-                    ['static', '静态'],
-                  ] as const
-                ).map(([id, name]) => (
-                  <button
-                    key={id}
-                    aria-pressed={id === prefs.quality}
-                    onClick={() => change({ quality: id })}
-                  >
-                    {name}
-                  </button>
-                ))}
-              </div>
-              <div>
-                <button aria-pressed={prefs.motion} onClick={() => change({ motion: !prefs.motion })}>
-                  场景动画 · {prefs.motion ? '开' : '关'}
-                </button>
-                <button aria-pressed={prefs.sound} onClick={() => change({ sound: !prefs.sound })}>
-                  音效 · {prefs.sound ? '开' : '关'}
-                </button>
-              </div>
-            </section>
-            <SaveSlots
-              manual={manual}
-              save={save}
-              load={(g) => {
-                replace(g)
-                run(false)
-                setSpeed(1)
-                close()
-              }}
-            />
-            <button className="choice" onClick={() => show(7)}>
-              <b>
-                <BookOpen />
-                竞赛指南
-              </b>
-            </button>
-            <button className="choice" onClick={newGame}>
-              <b>
-                <RotateCcw />
-                新游戏 · 更换实验室
-              </b>
-            </button>
-            <p>
-              Scale Wars v{__VERSION__} · {session.platform.name} · 平行时间线 · 种子 {game.seed}
-              。所有能力、事件及经营数据均为虚构模拟，与现实机构无关。
-            </p>
-          </>
-        )
-      case 9:
-        return (
-          <NewGame
-            previous={game}
-            initial={pick}
-            play={(g) => {
-              replace(g)
-              run(false)
-              setSpeed(1)
-              close()
-            }}
+          <Settings
+            game={game}
+            manual={manual}
+            save={save}
+            load={load}
+            blocked={blocked}
+            prefs={prefs}
+            change={change}
+            platform={session.platform.name}
+            guide={() => show(7)}
+            newGame={newGame}
           />
         )
+      case 9:
+        return <NewGame previous={game} initial={pick} play={load} />
       case 10:
       case 11:
         return <TurningPoint game={game} act={action} />

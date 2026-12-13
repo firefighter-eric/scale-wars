@@ -20,6 +20,8 @@
 | `npm run desktop:competition` | 桌面客户端中验证排名、追踪、抢发、地图互动及强制发布时重载 |
 | `npm run desktop:competition -- --map` | 验证 18 种窗口布局中地图标记、标签和缩放控件的点击位置 |
 | `npm run desktop:tenders` | 验证区域机房、地图控件、单次开价、归还、读档与失标后的行动 |
+| `npm run sample` | 按游戏规则生成可导入的 output/Scale-Wars-Campus.json |
+| `npm run desktop:portable` | 从网页共用的文件格式导入桌面战役，验证写出、回读、替换与取消。先构建 dist |
 | `npm run desktop:campus` | 在独立测试分区加载后期战役，检查楼层变化、镜头、PNG 生成和控件遮挡，先构建 dist |
 | `npm run desktop:pack` | 构建本机桌面包，追加 `-- win32` 可打包 Windows x64 |
 | `npm run art:campus` | 从 Blender 源稿重建园区、校验 GLB 与生成预览，见[资源登记](../../assets/registry/bay.md) |
