@@ -55,7 +55,7 @@ test('损坏、超限、错误格式和内容不兼容的文件不进入对局',
   }
   await assert.rejects(readPortable(oversized), /2 MB/)
   for (const changes of [
-    { version: 8 },
+    { version: 9 },
     { event: 0 },
     { month: limit },
     { version: 2, labs: Array(40).fill({ gpu: 1048576 }) },

@@ -8,6 +8,8 @@
 
 [科研内容表](tech.ts)定义节点、前置、分支与模型方案。存档引用稳定节点 ID。level 为 1–6 的图层，lane 为 0–2 的横向位置。只按 needs 确定依赖，跨分支依赖不受层号限制。展示次序由 branchOrder 单独定义。[图谱测试](../tests/atlas.test.ts)检查坐标冲突、前置顺序、模型方案和展品。
 
+[medals.ts](medals.ts) 保存十六项战役目标和图像编号。存档按 ID 识别，门槛单位与 [progress](../packages/simulation/medals.ts) 保持一致。
+
 当前阵营、资金档位、胜利门槛、策略及事件集中在 [labs.ts](labs.ts)，阵营和资金档位索引同时用于存档，调整顺序需迁移。
 
 未来按需创建 `labs/`、`technologies/`、`models/`、`events/`、`scenarios/`、`balance/`、`locales/` 和 `schemas/`。这里的 models 表示游戏内模型条目，不保存真实模型权重。

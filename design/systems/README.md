@@ -4,7 +4,7 @@
 
 [SYS-RESEARCH · 科技树与技术扩散](research.md) · v0.7 已实现十个分支、125 项技术与自动立项。
 
-已实现 [SYS-COMPETITION · 竞赛系统](race.md)。
+已实现 [SYS-COMPETITION · 竞赛系统](race.md)，含[战役里程碑](race.md#战役里程碑)。
 
 每个系统用一个稳定 ID 和一份[系统说明](../../agents/templates/system-design.md)。初期从同一个[续约场景](../game/README.md)检查三个问题。
 

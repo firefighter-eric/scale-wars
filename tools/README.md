@@ -4,6 +4,8 @@
 
 执行 `npm run simulate` 调用[批量模拟](simulate.ts)，输出固定策略统计。[路线模拟](routes.ts)由 `npm run simulate:routes -- 1` 启动。参数 0–3 选择成果策略。按十家实验室、八个种子对各第六阶段技术进行独立首月规划试验，输出到终端，不写入存档。
 
+[桌面展柜检查](desktop-medals.cjs)通过 `npm run desktop:medals` 运行。使用扩建示例档和独立测试存档，检查到货、重载、徽章时间、图片和窄屏操作，截图写入 output/qa。
+
 [租约模拟](simulate-tenders.ts)复用相同行动策略。用 `npm run simulate:tenders` 比较整期签约，用 `npm run simulate:tenders -- --timed` 限制为中后期且能提前发布时择机签约。输出胜负、月份、结余资金和实际成交统计。
 
 按实际需要添加 `simulation/` 批量对局、`assets/` 资源转换、`content/` 内容校验和 `docs/` 文档检查工具。每个工具说明输入、输出、运行命令、失败条件及是否改写源文件。

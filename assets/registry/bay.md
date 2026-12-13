@@ -30,3 +30,9 @@
 2026-12-14 · v0.11，`compute.regions` 为三套自制 Blender 机房。雪山风电、滨海交换、城市通信均为游戏设定，未使用实景图片或第三方模型。自制场景可随游戏分发。地图底图按[原有记录](campus.md)署名。
 
 运行 `npm run art:regions` 可从[建模脚本](../source/regions/build.py)、[灯光](../source/campus/studio.py)和[导出工具](../../tools/illustrations.ts)生成 .cache/art/regions.blend，并重建[三幅透明 WebP](../runtime/regions/)。[地图](../../packages/ui/LeaseMap.tsx)和[竞价面板](../../packages/ui/Tenders.tsx)共用渲染图。
+
+## 战役徽章
+
+2026-12-14 · v0.15，`campaign.medals` 为四组十六枚自制徽章。几何、金属边缘、珐琅色与图案由 [Blender 脚本](../source/medals/build.py)生成，未引用第三方图案、纹理或商标，可随游戏分发。
+
+运行 `npm run art:medals` 生成本地 .cache/art/medals.blend 和[十六张透明图](../runtime/medals/)，每张为 324 × 324 WebP。由[内容表](../../content/medals.ts)的 art 指定编号。[展柜和临时提示](../../packages/ui/MedalRoom.tsx)共用一套素材。

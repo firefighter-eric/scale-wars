@@ -1,5 +1,7 @@
 # 资产登记
 
+[战役徽章](bay.md#战役徽章) · `campaign.medals` 用于展柜和本局提示。
+
 [战役场景](stories.md) · `campaign.plates` 用于经营决策和结算。
 
 [十件科研展品](disciplines.md) · `research.disciplines` 用于科技树。

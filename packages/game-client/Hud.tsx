@@ -1,3 +1,5 @@
+import type { MedalId } from '../../content/medals.ts'
+import { Earned } from '../ui/MedalRoom.tsx'
 import type { Region } from '../../content/regions.ts'
 import { hasReleased, releaseProjection } from '../simulation/competition.ts'
 import { advice, monthsToRelease } from '../simulation/outlook.ts'
@@ -51,6 +53,7 @@ const dock = [
 
 type Props = PreferencesControl & {
   game: Game
+  award?: MedalId
   stats: ReturnType<typeof market>
   show: (page: number) => void
   inspect: (id: number) => void
@@ -67,6 +70,7 @@ type Props = PreferencesControl & {
 }
 export function Hud({
   game,
+  award,
   stats,
   show,
   inspect,
@@ -128,6 +132,7 @@ export function Hud({
       )
         return
       if (event.code === 'KeyG') toggle()
+      if (event.code === 'KeyM') show(16)
       if (event.code === 'Escape') setWorld(false)
       const choice = dock[Number(event.key) - 1]
       if (choice) show(choice[0])
@@ -275,17 +280,24 @@ export function Hud({
             </button>
           )}
         </div>
-        {tip && !world && !modal && (prefs.tips || tip.kind === 'urgent') && (
-          <button
-            key={tip.title}
-            title={tip.detail}
-            className={'headsUp glass ' + tip.kind}
-            onClick={() => show(tip.to)}
-          >
-            {tip.kind === 'urgent' ? <TriangleAlert size={16} /> : <Lightbulb size={16} />}
-            <span>{tip.title}</span>
-            <ChevronRight size={14} />
-          </button>
+        {award && prefs.tips && tip?.kind !== 'urgent' && !world && !modal ? (
+          <Earned key={award} id={award} open={() => show(16)} />
+        ) : (
+          tip &&
+          !world &&
+          !modal &&
+          (prefs.tips || tip.kind === 'urgent') && (
+            <button
+              key={tip.title}
+              title={tip.detail}
+              className={'headsUp glass ' + tip.kind}
+              onClick={() => show(tip.to)}
+            >
+              {tip.kind === 'urgent' ? <TriangleAlert size={16} /> : <Lightbulb size={16} />}
+              <span>{tip.title}</span>
+              <ChevronRight size={14} />
+            </button>
+          )
         )}
         <div className="toolRail glass">
           {!world && (

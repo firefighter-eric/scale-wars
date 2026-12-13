@@ -224,6 +224,21 @@ try {
       '导入覆盖手动档',
     )
     await click('关闭')
+    await click('竞赛目标')
+    await click('战役里程碑')
+    await wait(
+      () =>
+        document.querySelectorAll('[data-earned="true"]').length >= 8 &&
+        document.querySelectorAll('.medalRow img').length === 16 &&
+        [...document.querySelectorAll('.medalRoom img')].every((img) => img.naturalWidth > 0),
+      '展柜未载入',
+    )
+    await click('千卡阵列')
+    await wait(
+      () => document.querySelector('.prizeArt b')?.textContent.includes('2021.03'),
+      '里程碑日期有误',
+    )
+    await click('关闭')
     if (errors.length) throw Error(errors.join(','))
     const info = [
       innerWidth,
@@ -236,6 +251,7 @@ try {
       '集群预订与退款',
       '人才竞聘',
       '指南与训练预演',
+      '里程碑与图鉴',
       '单月推进',
       '排名、追踪与抢发预演',
       '区域租约开标与机房到账',

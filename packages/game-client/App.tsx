@@ -1,5 +1,6 @@
 import { focusDialog, navigation, markFocus } from './navigation.ts'
 import type { Region } from '../../content/regions.ts'
+import { MedalRoom } from '../ui/MedalRoom.tsx'
 import { Tenders } from '../ui/Tenders.tsx'
 import '../ui/tenders.css'
 import { Recap } from '../ui/Recap.tsx'
@@ -49,6 +50,7 @@ const titles = [
   '竞赛情报',
   '科技树',
   '区域算力竞价',
+  '战役里程碑',
 ]
 function Dialog({ title, children, close }: { title: string; children: ReactNode; close?: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -88,7 +90,16 @@ function Dialog({ title, children, close }: { title: string; children: ReactNode
   )
 }
 export function App({ session }: { session: Session }) {
-  const { game, blocked, manual, save, replace, dispatch: send } = useStore(session.store)
+  const {
+    game,
+    blocked,
+    manual,
+    save,
+    replace,
+    notice,
+    dismiss,
+    dispatch: send,
+  } = useStore(session.store)
   useEffect(navigation, [])
   const { prefs, change } = usePreferences()
   const [running, run] = useState(false)
@@ -187,6 +198,13 @@ export function App({ session }: { session: Session }) {
       document.removeEventListener('visibilitychange', pause)
     }
   }, [page, send, touring])
+  useEffect(() => {
+    if (!notice) return
+    if (page === 16 || game.end) return dismiss()
+    if (page >= 0 || touring) return
+    const timer = window.setTimeout(dismiss, 5400)
+    return () => window.clearTimeout(timer)
+  }, [notice, page, game.end, touring, dismiss])
   const atRisk = me.cash + finance.net < 0
   useEffect(() => {
     // Pause once upon entering a month with no cash runway. The player can still advance manually.
@@ -194,6 +212,8 @@ export function App({ session }: { session: Session }) {
   }, [game.month, atRisk])
   function dialogContent() {
     switch (page) {
+      case 16:
+        return <MedalRoom game={game} go={show} study={study} exit={close} trade={trade} />
       case 15:
         return (
           <Tenders
@@ -297,7 +317,7 @@ export function App({ session }: { session: Session }) {
       case 11:
         return <TurningPoint game={game} act={action} />
       case 12:
-        return <Recap game={game} newGame={newGame} slots={() => show(8)} />
+        return <Recap game={game} newGame={newGame} slots={() => show(8)} medals={() => show(16)} />
     }
   }
   return (
@@ -312,6 +332,7 @@ export function App({ session }: { session: Session }) {
       }}
     >
       <Hud
+        award={notice?.id}
         trade={trade}
         touring={touring}
         tour={tour}

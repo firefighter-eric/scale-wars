@@ -1,4 +1,4 @@
-import { Archive, ChartNoAxesCombined, RotateCcw, Trophy } from 'lucide-react'
+import { Award, Archive, ChartNoAxesCombined, RotateCcw, Trophy } from 'lucide-react'
 import { labs, openings } from '../../content/labs.ts'
 import { closestPeer, recorded } from '../simulation/recap.ts'
 import { money, stamp, type Game } from '../simulation/game.ts'
@@ -6,7 +6,17 @@ import { forecast } from '../simulation/outlook.ts'
 import { Illustration, Ribbon, Field, percent, tone } from './DecisionKit.tsx'
 import { CampaignChart } from './CampaignChart.tsx'
 
-export function Recap({ game, newGame, slots }: { game: Game; newGame: () => void; slots: () => void }) {
+export function Recap({
+  game,
+  newGame,
+  slots,
+  medals,
+}: {
+  game: Game
+  newGame: () => void
+  slots: () => void
+  medals: () => void
+}) {
   const me = game.labs[game.player]!
   const end = game.end!
   const win = end.winner === me.id
@@ -50,6 +60,10 @@ export function Recap({ game, newGame, slots }: { game: Game; newGame: () => voi
         <h3>
           <ChartNoAxesCombined />
           战役复盘
+          <button className="finalAwards" aria-label="战役里程碑" onClick={medals}>
+            <Award size={16} />
+            徽章 {game.awards.length}
+          </button>
         </h3>
         <CampaignChart game={game} opponent={peer} />
         <div className="recapNote">
