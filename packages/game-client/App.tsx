@@ -23,7 +23,9 @@ import { useStore } from 'zustand'
 import type { Session } from './session.ts'
 import { Settings } from './Settings.tsx'
 import '../ui/settings.css'
-import { X } from 'lucide-react'
+import { X, CheckCircle2, ArrowLeft } from 'lucide-react'
+import { agenda } from '../simulation/outlook.ts'
+import type { OpeningFocus, Exercise } from '../simulation/opening.ts'
 import { Hud } from './Hud.tsx'
 import { usePreferences } from './preferences.ts'
 import { outcome } from './instruments.ts'
@@ -58,7 +60,17 @@ const titles = [
   '战役里程碑',
   '经营日历',
 ]
-function Dialog({ title, children, close }: { title: string; children: ReactNode; close?: () => void }) {
+function Dialog({
+  title,
+  children,
+  close,
+  guide,
+}: {
+  title: string
+  children: ReactNode
+  close?: () => void
+  guide?: ReactNode
+}) {
   const ref = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
     const dialog = ref.current!
@@ -86,8 +98,9 @@ function Dialog({ title, children, close }: { title: string; children: ReactNode
       <div className="box">
         <header>
           <h2>{title}</h2>
+          {guide}
           {close && (
-            <button aria-label="关闭" onClick={close}>
+            <button aria-label="关闭" className="dismissPanel" onClick={close}>
               <X />
             </button>
           )}
@@ -121,7 +134,22 @@ export function App({ session }: { session: Session }) {
   const [speed, setSpeed] = useState(1)
   const [until, setUntil] = useState<number | null>(null)
   const [person, highlight] = useState<string>()
-  const [panel, show] = useState(-1)
+  const [panel, setPanel] = useState(-1)
+  const [route, changeRoute] = useState<OpeningFocus>('science')
+  const [exercise, teach] = useState<{ index: number; step: Exercise }>()
+  const [hold, setHold] = useState(false)
+  const show = useCallback((page: number) => {
+    teach(undefined)
+    setPanel(page)
+  }, [])
+  const practice = (index: number, step: Exercise) => {
+    run(false)
+    target(step.tech)
+    highlight(step.person)
+    recommend(step.allocation)
+    teach({ index, step })
+    setPanel(step.to)
+  }
   const [region, setRegion] = useState<Region>()
   const trade = (selected?: Region) => {
     setRegion(selected)
@@ -145,7 +173,12 @@ export function App({ session }: { session: Session }) {
   }
   const action = (a: Action) => {
     send(a)
-    show(-1)
+    if (a.type === 'release' && hold) {
+      run(false)
+      setHold(false)
+    }
+    show(exercise ? 7 : -1)
+    highlight(undefined)
     target(undefined)
     recommend(undefined)
   }
@@ -171,6 +204,7 @@ export function App({ session }: { session: Session }) {
   }, [page, tick])
   const plan = (date: number | null) => {
     if (date !== null && (date <= game.month || date > horizon(game))) return
+    setHold(false)
     setUntil(date)
     run(date !== null)
     if (date !== null) {
@@ -184,6 +218,8 @@ export function App({ session }: { session: Session }) {
   }
   const load = (g: Game) => {
     replace(g)
+    setHold(false)
+    changeRoute('science')
     setUntil(null)
     run(false)
     setSpeed(1)
@@ -281,7 +317,15 @@ export function App({ session }: { session: Session }) {
       case 1:
         return <Compute prefs={prefs} game={game} trade={() => trade()} send={send} study={study} />
       case 2:
-        return <Talent game={game} send={send} initial={person} prefs={prefs} />
+        return (
+          <Talent
+            game={game}
+            send={send}
+            initial={person}
+            initialPremium={exercise?.step.premium}
+            prefs={prefs}
+          />
+        )
       case 3:
         return <Product game={game} act={action} go={show} />
       case 4:
@@ -318,7 +362,12 @@ export function App({ session }: { session: Session }) {
             enabled={prefs.tips}
             toggle={() => change({ tips: !prefs.tips })}
             go={show}
-            resume={() => {
+            route={route}
+            changeRoute={changeRoute}
+            practice={practice}
+            scheduled={until !== null}
+            resume={(pauseOnRelease) => {
+              setHold(pauseOnRelease)
               close()
               run(true)
             }}
@@ -349,6 +398,26 @@ export function App({ session }: { session: Session }) {
         return <Recap game={game} newGame={newGame} slots={() => show(8)} medals={() => show(16)} />
     }
   }
+  const practiced = exercise && agenda(game)[exercise.index]!.done
+  const backToGuide = () => {
+    target(undefined)
+    highlight(undefined)
+    recommend(undefined)
+    show(7)
+  }
+  const guide = exercise && (
+    <button
+      className="lesson"
+      aria-label="返回开局指南"
+      title="返回开局指南"
+      onClick={backToGuide}
+      data-complete={practiced}
+    >
+      {practiced ? <CheckCircle2 size={16} /> : <ArrowLeft size={16} />}
+      {practiced ? '已完成 · 返回指南' : '开局指南 ' + (exercise.index + 1) + '/4'}
+      {!practiced && <small>{exercise.step.hint}</small>}
+    </button>
+  )
   return (
     <main
       data-night={prefs.night}
@@ -377,6 +446,7 @@ export function App({ session }: { session: Session }) {
         run={run}
         speed={speed}
         until={until}
+        hold={hold}
         setSpeed={setSpeed}
         prefs={prefs}
         change={change}
@@ -384,7 +454,7 @@ export function App({ session }: { session: Session }) {
       />
       {blocked && <div className="warn">本机存档不可用，当前仅在内存运行</div>}
       {page >= 0 && (
-        <Dialog key={page} title={titles[page]!} close={panel >= 0 ? close : undefined}>
+        <Dialog key={page} title={titles[page]!} close={panel >= 0 ? close : undefined} guide={guide}>
           {dialogContent()}
         </Dialog>
       )}

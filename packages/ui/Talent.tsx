@@ -321,8 +321,9 @@ export function Talent({
   game,
   send,
   initial,
+  initialPremium,
   prefs,
-}: Props & { initial?: string; prefs: ScenePreferences }) {
+}: Props & { initial?: string; initialPremium?: number; prefs: ScenePreferences }) {
   const me = game.labs[game.player]!
   const bidding = myBid(game)
   const due = me.leads.find((c) => c.left <= rules.renewWindow)
@@ -342,7 +343,7 @@ export function Talent({
   const months = deadline(game.month)
   const expand = talentCost(me)
   const [meeting, talk] = useState(false)
-  const [draft, write] = useState<number>()
+  const [draft, write] = useState<number | undefined>(initialPremium)
   const switchList = (team: boolean) => {
     if (team !== inside) write(undefined)
     showTeam(team)

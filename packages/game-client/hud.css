@@ -596,7 +596,7 @@ dialog[open] {
     transform: translateY(9px) scale(0.985);
   }
 }
-dialog .box header > button {
+dialog .box header > .dismissPanel {
   width: 36px;
   height: 36px;
   border-radius: 9px;
@@ -1419,5 +1419,108 @@ dialog .box header > button {
   }
   .anchor i {
     height: 9px;
+  }
+}
+
+.headsUp.start b {
+  color: var(--mint);
+  padding-inline: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.clockBar .cycleSpeed {
+  display: none;
+  color: var(--mint);
+  background: #1b4648;
+}
+.currentLab strong {
+  line-height: 1.12;
+}
+@media (max-width: 1000px) {
+  .currentLab strong {
+    white-space: normal;
+    overflow: visible;
+    max-width: 84px;
+    text-align: left;
+    flex: none;
+  }
+}
+@media (max-width: 470px) and (min-height: 541px), (max-width: 675px) and (max-height: 540px) {
+  .clockBar .speed {
+    display: none;
+  }
+  .clockBar .cycleSpeed {
+    display: flex;
+    width: 36px;
+    height: 32px;
+    font-size: 14px;
+    margin-right: 2px;
+  }
+  .clockBar .play {
+    width: 35px;
+  }
+}
+@media (max-width: 470px) and (min-height: 541px) {
+  .currentLab strong {
+    display: block;
+  }
+  .currentLab {
+    gap: 5px;
+  }
+  .currentLab .logo {
+    width: 21px;
+    height: 21px;
+  }
+  .clockBar button:not(.stepMonth) {
+    min-width: 32px;
+  }
+  .identity {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 392px) and (min-height: 541px) {
+  .currentLab {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .currentLab svg {
+    width: 12px;
+  }
+  .currentLab .logo {
+    width: 19px;
+    height: 19px;
+  }
+  .currentLab strong {
+    max-width: 71px;
+  }
+  .identity {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 379px) and (min-height: 541px) {
+  .currentLab svg {
+    display: none;
+  }
+  .clockBar .stepMonth svg {
+    display: none;
+  }
+  .clockBar {
+    padding-inline: 5px 3px;
+    gap: 1px;
+  }
+  .clockBar button:not(.stepMonth) {
+    min-width: 29px;
+  }
+  .currentLab {
+    font-size: 12.5px;
+  }
+}
+@media (max-width: 344px) and (min-height: 541px) {
+  .currentLab strong {
+    font-size: 12px;
+    max-width: 60px;
+  }
+  .currentLab .logo {
+    width: 17px;
+    height: 17px;
   }
 }
