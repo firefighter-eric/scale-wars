@@ -8,6 +8,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -25,6 +26,10 @@ import {
   Telescope,
   UsersRound,
 } from 'lucide-react'
+import { posterPoint, placePins } from './pins.ts'
+import nightPoster from '../../assets/runtime/campus-night.webp'
+import tallPoster from '../../assets/runtime/campus-tall.webp'
+import nightTallPoster from '../../assets/runtime/campus-night-tall.webp'
 import { initialRig, zoomAt } from './rig.ts'
 import type { SceneProps } from './Scene.tsx'
 import type { Lab } from '../simulation/game.ts'
@@ -84,6 +89,14 @@ export function CampusStage({
   toggleNight,
 }: Props) {
   const [ready, set] = useState(false)
+  const [visible, visibleNow] = useState(!document.hidden)
+  const frame = useRef<HTMLDivElement>(null)
+  const repaint = useRef<(() => void) | null>(null)
+  useEffect(() => {
+    const changed = () => visibleNow(!document.hidden)
+    document.addEventListener('visibilitychange', changed)
+    return () => document.removeEventListener('visibilitychange', changed)
+  }, [])
   const [failed, fail] = useState(() => quality !== 'static' && !supports3D())
   const rig = useRef(initialRig()).current
   const previous = useRef(initialRig())
@@ -103,10 +116,34 @@ export function CampusStage({
   const fallback = useCallback(() => fail(true), [])
   const dynamic = quality !== 'static' && !failed
   const status = !dynamic ? 'poster' : ready ? 'live' : 'loading'
+  useLayoutEffect(() => {
+    const el = frame.current
+    if (status !== 'poster' || !el) return
+    const place = () => {
+      const w = el.clientWidth,
+        h = el.clientHeight
+      placePins(pins, w, h, 1, (_, i) => posterPoint(i, w, h))
+    }
+    place()
+    const observer = new ResizeObserver(place)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [status, pins])
+  const initialNight = useRef(night)
+  const showNight = status === 'live' ? initialNight.current : night
+  function rotate(step: number) {
+    rig.azimuth += step
+    repaint.current?.()
+  }
+  function scale(factor: number) {
+    zoomAt(rig, factor)
+    repaint.current?.()
+  }
   function visit(value: number) {
     const count = anchors.length + 1
     const index = (value + count) % count
     Object.assign(rig, viewpoint(index, growth, rig.azimuth))
+    repaint.current?.()
     select(index)
   }
   function enter() {
@@ -122,6 +159,7 @@ export function CampusStage({
     Object.assign(rig, previous.current, {
       azimuth: rotation + Math.round((rig.azimuth - rotation) / turn) * turn,
     })
+    repaint.current?.()
     tour(false)
     hide(false)
   }
@@ -140,23 +178,32 @@ export function CampusStage({
         if (e.code === 'ArrowRight') visit(slide + 1)
         if (e.code === 'KeyH' && !e.repeat) hide(!clean)
       }
-      if (e.code === 'KeyQ') rig.azimuth -= 0.24
-      if (e.code === 'KeyE') rig.azimuth += 0.24
+      if (e.code === 'KeyQ') rotate(-0.24)
+      if (e.code === 'KeyE') rotate(0.24)
       if (e.code === 'Home') reset()
-      if (e.code === 'Equal') zoomAt(rig, 1.15)
-      if (e.code === 'Minus') zoomAt(rig, 0.87)
+      if (e.code === 'Equal') scale(1.15)
+      if (e.code === 'Minus') scale(0.87)
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [dynamic, rig, active, status, touring, slide, clean, growth])
   return (
     <div
+      ref={frame}
       className="campusStage"
       data-render={status}
       data-growth={[growth.gallery, growth.survey, growth.deck, growth.library].join('-')}
       data-construction={growth.order}
     >
-      <img className="campusPoster" src={poster} alt="海湾实验室园区" draggable={false} />
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcSet={showNight ? nightTallPoster : tallPoster} />
+        <img
+          className="campusPoster"
+          src={showNight ? nightPoster : poster}
+          alt="海湾实验室园区"
+          draggable={false}
+        />
+      </picture>
       {dynamic && (
         <SceneError fail={fallback}>
           <Suspense fallback={null}>
@@ -173,7 +220,9 @@ export function CampusStage({
                 buildings={anchors}
                 night={night}
                 motion={motion}
-                active={active || !ready}
+                active={active && visible}
+                warming={!ready && visible}
+                repaint={repaint}
                 quality={quality}
               />
             </div>
@@ -181,7 +230,7 @@ export function CampusStage({
         </SceneError>
       )}
       {!touring && <div className="lens" />}
-      <div className="pins" hidden={touring || !labels || status !== 'live'}>
+      <div className="pins" hidden={touring || !labels || status === 'loading'}>
         {anchors.map(({ id, title, color }, i) => {
           const Icon = icons[i]!
           return (
@@ -237,24 +286,16 @@ export function CampusStage({
         ))}
       {status === 'live' && !touring && (
         <div className="cameraControls glass">
-          <button
-            aria-label="向左旋转"
-            title="向左旋转 (Q)"
-            onClick={() => (rig.azimuth -= Math.PI / 4)}
-          >
+          <button aria-label="向左旋转" title="向左旋转 (Q)" onClick={() => rotate(-Math.PI / 4)}>
             <RotateCcw />
           </button>
-          <button
-            aria-label="向右旋转"
-            title="向右旋转 (E)"
-            onClick={() => (rig.azimuth += Math.PI / 4)}
-          >
+          <button aria-label="向右旋转" title="向右旋转 (E)" onClick={() => rotate(Math.PI / 4)}>
             <RotateCw />
           </button>
-          <button aria-label="放大园区" onClick={() => zoomAt(rig, 1.25)}>
+          <button aria-label="放大园区" onClick={() => scale(1.25)}>
             <Plus />
           </button>
-          <button aria-label="缩小园区" onClick={() => zoomAt(rig, 0.8)}>
+          <button aria-label="缩小园区" onClick={() => scale(0.8)}>
             <Minus />
           </button>
           <button aria-label="镜头复位" title="镜头复位 (Home)" onClick={reset}>

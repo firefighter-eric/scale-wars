@@ -24,7 +24,7 @@ export function zoomAt(rig: Rig, factor: number, dx = 0, dy = 0, scale = 1) {
   }
 }
 
-export function bindRig(el: HTMLElement, rig: Rig) {
+export function bindRig(el: HTMLElement, rig: Rig, repaint: () => void) {
   const touches = new Map<number, [number, number]>()
   let pinch = 0
   const span = () => {
@@ -44,6 +44,7 @@ export function bindRig(el: HTMLElement, rig: Rig) {
       const length = span()
       if (pinch > 1) zoomAt(rig, length / pinch)
       pinch = length
+      repaint()
       return
     }
     const dx = e.clientX - prev[0],
@@ -54,6 +55,7 @@ export function bindRig(el: HTMLElement, rig: Rig) {
       rig.azimuth -= dx * 0.006
       rig.pitch = clamp(rig.pitch + dy * 0.003, 0.372, 1.06)
     }
+    repaint()
   }
   function release(e: PointerEvent) {
     touches.delete(e.pointerId)
@@ -71,6 +73,7 @@ export function bindRig(el: HTMLElement, rig: Rig) {
       e.clientY - bounds.y - bounds.height / 2,
       fit(bounds.width, bounds.height),
     )
+    repaint()
   }
   const context = (e: MouseEvent) => e.preventDefault()
   el.addEventListener('contextmenu', context)

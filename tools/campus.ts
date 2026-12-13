@@ -98,6 +98,11 @@ for (const extension of actual.listExtensionsUsed()) {
 }
 await verify(await io.writeBinary(shipped))
 console.log('GLB', (await stat(output)).size, 'bytes')
+for (const name of ['campus-night', 'campus-tall', 'campus-night-tall']) {
+  await sharp('.cache/art/' + name + '.png')
+    .webp({ quality: 88 })
+    .toFile('assets/runtime/' + name + '.webp')
+}
 await sharp('.cache/art/review.png').webp({ quality: 89 }).toFile('assets/runtime/campus.webp')
 
 await sharp(await readFile('.cache/art/shore.raw'), { raw: { width: 768, height: 768, channels: 1 } })

@@ -288,7 +288,7 @@ export function Hud({
           </button>
         )}
         <div className="toolRail glass">
-          {prefs.quality !== 'static' && !world && (
+          {!world && (
             <>
               <button
                 onClick={() => change({ night: !prefs.night })}

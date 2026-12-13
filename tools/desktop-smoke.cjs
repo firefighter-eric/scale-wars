@@ -48,6 +48,11 @@ module.exports = async (win, origin) => {
   await delay(800)
   await shot('desktop')
   assert.equal(await js("document.querySelector('.campusStage')?.dataset.render"), 'live')
+  if (process.argv.includes('--render')) {
+    await require('./desktop-render.cjs')({ win, click, js, until, shot })
+    assert.deepEqual(errors, [])
+    return
+  }
   if (process.argv.includes('--portable')) {
     await require('./desktop-portable.cjs')({ win, click, js, until, shot })
     assert.deepEqual(errors, [])

@@ -6,6 +6,7 @@
 | --- | --- |
 | campus.bay | [建模脚本](../source/campus/build.py)和[后处理](../../tools/campus.ts)生成 [GLB](../runtime/campus.glb)，供园区与镜头交互使用 |
 | campus.poster | 同一工程的 Cycles 正交渲染导出为 [WebP](../runtime/campus.webp)，加载中或关闭 3D 时显示，不代表动态机柜数量 |
+| campus.posterVariants | v0.13 自制，沿用上述 Blender 工程。横屏[夜景](../runtime/campus-night.webp)和竖屏[日景](../runtime/campus-tall.webp)、[夜景](../runtime/campus-night-tall.webp)，支持离线使用。材质、补光和构图仅用于静态图 |
 | campus.shore | [海岸轮廓](../source/campus/coast.py)计算[水深纹理](../runtime/shore.png)，用于着色器中的浅海与泡沫 |
 | hud.dock | [矢量绘制](../../packages/ui/DockArt.tsx)，六个经营入口 |
 | audio.ui | [Web Audio 合成](../../packages/game-client/sound.ts)，首次交互启用，设置中可关闭 |
