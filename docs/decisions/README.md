@@ -1,0 +1,7 @@
+# 架构决策记录（ADR）
+
+目前没有已接受的技术决策。候选项见[工程说明](../engineering/README.md)。
+
+跨模块边界、持久化格式、运行平台或主要依赖发生长期变化时，复制[决策模板](../../agents/templates/architecture-decision.md)，以 `NNNN-short-title.md` 命名，在此索引登记编号、状态和链接。
+
+提案可接受或拒绝。后续变更追加新记录，旧记录标为 Superseded 并链接替代项。同步更新[当前架构](../architecture/README.md)与工程说明。普通兼容补丁只需记录验证结果。
