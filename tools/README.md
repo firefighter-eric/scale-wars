@@ -4,6 +4,8 @@
 
 执行 `npm run simulate` 调用[批量模拟](simulate.ts)，输出固定策略统计。[路线模拟](routes.ts)由 `npm run simulate:routes -- 1` 启动。参数 0–3 选择成果策略。按十家实验室、八个种子对各第六阶段技术进行独立首月规划试验，输出到终端，不写入存档。
 
+[发布会检查](desktop-launch.cjs)用 `npm run desktop:launch` 运行。生成[发布抉择存档](launch-fixture.ts)，分别以商业和开源策略实际操作到结算，比较两种结果。
+
 [开局检查](desktop-guide.cjs)用 `npm run desktop:guide` 运行。追加 `-- --brands` 让十个品牌分别经过多种尺寸，检查名称、时钟和资源热区。
 
 [实验台检查](desktop-bench.cjs)使用 `npm run desktop:bench`。追加 `-- --gallery` 遍历十个分支，保存组装与拆解两种视图。追加 `-- --mentor` 签约林澜、转带教、从实验台调回专项。

@@ -1,0 +1,857 @@
+dialog:has(.releaseReview) {
+  width: min(1044px, 96vw);
+}
+.releaseReview {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.07fr);
+}
+.releaseReview .decisionStage {
+  justify-content: space-between;
+}
+.releaseReview .decisionStats {
+  margin-top: 0;
+}
+.keynote {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.keynoteFrame {
+  position: relative;
+  height: clamp(238px, 34dvh, 315px);
+  overflow: hidden;
+}
+.stageCanvas,
+.keynoteFrame .storyArt {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  object-fit: contain;
+  transition: opacity 0.24s;
+  filter: drop-shadow(0 11px 6px #0004);
+}
+.stageCanvas,
+.keynote[data-render='live'] .storyArt {
+  opacity: 0;
+}
+.keynote[data-render='live'] .stageCanvas {
+  opacity: 1;
+}
+.stageCanvas {
+  pointer-events: none;
+}
+/* Fit the last frame inside its new bounds while the WebGL backbuffer catches up on resize. */
+.stageCanvas canvas {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+}
+.stageCaption,
+.stageCaption button,
+.launchTools,
+.impactHead,
+.impactHead button,
+.impactNote > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.stageCaption {
+  justify-content: center;
+  font-size: 12px;
+  color: #a9c3dc;
+  min-height: 36px;
+  gap: 12px;
+}
+.stageCaption button,
+.impactHead button {
+  border-radius: 7px;
+  border: 1px solid #466079;
+  background: #182e44;
+  padding: 6px 10px;
+  color: #d6eefb;
+  min-height: 31px;
+  font-size: 13px;
+}
+.postRank {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--mint);
+}
+.launchTools {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.launchTools h3 {
+  margin: 0;
+}
+.impactButton {
+  border: 1px solid #386982;
+  color: #91d7ff;
+  background: #182e46;
+  border-radius: 7px;
+  padding: 9px 10px;
+  font-size: 13px;
+  font-weight: 650;
+  gap: 6px;
+}
+.impactButton.urgent {
+  color: #ffcb82;
+  border-color: #9b6750;
+  background: #3a2b29;
+}
+.releaseImpact {
+  display: grid;
+  gap: 11px;
+}
+.impactTabs,
+.futureAllocation,
+.forkClock {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.impactTabs {
+  margin-left: auto;
+}
+.impactTabs button,
+.futureAllocation button,
+.forkClock button {
+  background: #13273c;
+  color: #b8d1e7;
+  border: 1px solid #354f6b;
+  border-radius: 7px;
+  padding: 7px 9px;
+  font-size: 13px;
+  min-height: 32px;
+}
+.impactTabs button[aria-pressed='true'],
+.futureAllocation button[aria-pressed='true'] {
+  color: var(--mint);
+  background: #15423f;
+  border-color: #368d82;
+}
+.trial {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.futureAllocation {
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.futureAllocation span {
+  margin-right: auto;
+}
+.forkClock {
+  justify-content: space-between;
+  background: #0b1727;
+  border-radius: 9px;
+  padding: 4px;
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+}
+.forkClock button {
+  width: 38px;
+  padding: 6px;
+}
+.forkClock b {
+  color: var(--mint);
+  font-size: 13px;
+  margin-left: 9px;
+}
+.forkTimeline {
+  --label: 36px;
+  position: relative;
+  font-size: 12px;
+  margin: 0 2px;
+  font-weight: 600;
+}
+.trialTrack,
+.fork {
+  --policy: #88cdff;
+}
+.trialTrack[data-policy='open'],
+.fork[data-policy='open'] {
+  --policy: #c1a3ff;
+}
+.trialTrack {
+  display: grid;
+  grid-template-columns: var(--label) 1fr;
+  align-items: center;
+  color: var(--policy);
+  line-height: 20px;
+}
+.trialTrack > div {
+  margin-inline: 7.5px;
+}
+.trialTrack > div > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 2px;
+  background: #374961;
+}
+.trialTrack i {
+  height: 5px;
+  width: 5px;
+  border-radius: 50%;
+  background: #657d93;
+  margin-inline: -2.5px;
+}
+.trialTrack i[data-news='true'],
+.trialTrack i[data-end='true'] {
+  width: 8px;
+  height: 8px;
+  margin-inline: -4px;
+  background: var(--policy);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--policy) 32%, transparent);
+}
+.trialTrack i[data-end='true'] {
+  transform: rotate(45deg);
+  border-radius: 1px;
+}
+.fork > div > b {
+  color: var(--policy);
+}
+.forkTimeline input[type='range'] {
+  position: absolute;
+  inset: 0 0 0 var(--label);
+  width: calc(100% - var(--label));
+  height: 40px;
+  background: transparent;
+  cursor: ew-resize;
+  margin: 0;
+  padding: 0;
+}
+.forkTimeline input::-webkit-slider-thumb {
+  height: 36px;
+  width: 15px;
+  border: 1.5px solid #e5faef;
+  background: #ffffff15;
+  border-radius: 6px;
+  box-shadow: 0 0 0 3px #9cf6d014;
+}
+.forkTimeline input::-moz-range-thumb {
+  height: 36px;
+  width: 15px;
+  box-sizing: border-box;
+  border: 1.5px solid #e5faef;
+  background: #ffffff15;
+  border-radius: 6px;
+  box-shadow: 0 0 0 3px #9cf6d014;
+}
+.forkTimeline input::-moz-range-track {
+  background: transparent;
+}
+.forkClock span {
+  white-space: nowrap;
+}
+.forkPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.fork {
+  --outcome: #9fceff;
+  padding: 13px;
+  border: 1px solid #2c435d;
+  background: linear-gradient(165deg, #132840, #0b1829 65%);
+  border-radius: 10px;
+  min-height: 217px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.fork[data-result='won'] {
+  --outcome: var(--mint);
+  border-color: #316c63;
+  background: linear-gradient(166deg, #143c3c, #0b1829 64%);
+}
+.fork[data-result='lost'] {
+  --outcome: #ffb18d;
+  border-color: #674538;
+  background: linear-gradient(166deg, #392728, #0b1829 64%);
+}
+.fork > div,
+.fork > strong,
+.fork li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.fork > div {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.fork > strong {
+  font-size: 16px;
+  color: var(--outcome);
+  margin: 9px 0;
+}
+.fork > strong svg {
+  flex: none;
+}
+.fork small,
+.fork dt,
+.fork h4 {
+  font-size: 12px;
+  font-weight: 500;
+  color: #aec3d7;
+}
+.fork dl {
+  display: flex;
+  gap: 4px;
+  justify-content: space-between;
+  margin: 12px 0;
+  padding: 10px 0;
+  border-block: 1px solid #748aa638;
+}
+.fork dd {
+  margin: 4px 0 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.fork ul,
+.fork h4 {
+  margin: 0;
+  padding: 0;
+}
+.fork li {
+  align-items: start;
+  line-height: 1.55;
+  margin-top: 5px;
+  color: #cfe7fa;
+  font-size: 12px;
+}
+.fork .logo {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin-top: 2px;
+}
+.trial .fork p {
+  font-size: 12px;
+  color: var(--outcome);
+  margin-top: 6px;
+}
+.releaseImpact p {
+  line-height: 1.5;
+  font-size: 13px;
+}
+.impactRows {
+  border: 1px solid #2f4258;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0b192a;
+}
+.impactColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, 74px) 68px;
+  padding: 8px 11px;
+  align-items: center;
+  gap: 4px;
+  text-align: right;
+  font-size: 12px;
+  width: 100%;
+}
+div.impactColumns {
+  font-size: 12px;
+  color: #a4bed9;
+  background: #1a2b3f;
+}
+.impactColumns > :first-child {
+  text-align: left;
+}
+button.impactColumns {
+  border-top: 1px solid #27384b;
+  min-height: 38px;
+  font-size: 13px;
+}
+.impactColumns b,
+.impactColumns strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.impactColumns .logo {
+  width: 17px;
+  height: 17px;
+}
+.impactColumns strong {
+  font-size: 12px;
+  justify-content: end;
+  color: #91a7bc;
+  gap: 2px;
+}
+.impactColumns[data-gain='true'] strong {
+  color: #ffc374;
+}
+.impactColumns[data-gain='true'] span:nth-child(3) {
+  color: #83e4e0;
+}
+.impactColumns[data-threat='true'] strong {
+  color: #ff967f;
+}
+button.impactColumns[aria-pressed='true'] {
+  background: #1c3d48;
+  box-shadow: inset 3px 0 var(--mint);
+}
+.impactNote {
+  border-radius: 8px;
+  padding: 11px;
+  display: grid;
+  gap: 6px;
+  background: #1a2d42;
+  color: #d9edff;
+}
+.impactNote > div {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.impactNote small,
+.releaseImpact .impactRule {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #b7ccdf;
+}
+.impactNote[data-urgent='true'] {
+  background: #412926;
+}
+.impactNote[data-urgent='true'] small {
+  color: #ffccb0;
+}
+@media (max-width: 920px) {
+  .impactColumns {
+    grid-template-columns: minmax(0, 1fr) repeat(2, 60px) 57px;
+    padding-inline: 7px;
+    gap: 2px;
+  }
+  .impactColumns b {
+    font-size: 12px;
+  }
+  button.impactColumns {
+    font-size: 12px;
+  }
+  .impactColumns .logo {
+    width: 14px;
+    height: 14px;
+  }
+}
+@media (max-width: 680px) {
+  .releaseReview .ribbon {
+    padding: 14px var(--pad) 0;
+    max-width: none;
+    min-height: auto;
+    align-items: start;
+  }
+  .releaseReview .ribbon h2 {
+    margin-bottom: 0;
+  }
+  .releaseReview .decisionStage {
+    gap: 4px;
+  }
+  .keynoteFrame {
+    height: clamp(143px, 24dvh, 220px);
+  }
+  .releaseReview .decisionStats {
+    padding-block: 4px 9px;
+    gap: 3px;
+  }
+  .stageCaption {
+    min-height: 33px;
+  }
+  .releaseReview .abilityChange {
+    font-size: 12px;
+    gap: 8px;
+  }
+  .releaseReview .abilityChange b {
+    font-size: 19px;
+  }
+  .releaseReview .abilityChange strong {
+    font-size: 24px;
+  }
+  .releaseReview .decisionStats p {
+    font-size: 12px;
+  }
+  .releaseReview .decisionDesk {
+    gap: 10px;
+  }
+  .releaseReview .turningChoice {
+    padding: 12px;
+  }
+  .releaseReview .turningChoice .outcome {
+    gap: 3px;
+    padding-top: 6px;
+  }
+  .launchTools h3 {
+    font-size: 14px;
+  }
+  .impactButton {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .impactRows button {
+    min-height: 41px;
+  }
+  .releaseImpact {
+    gap: 8px;
+  }
+  .impactHead {
+    position: sticky;
+    top: 52px;
+    z-index: 1;
+    background: #101c2d;
+    padding-block: 5px;
+  }
+}
+@media (max-width: 370px) {
+  .impactColumns {
+    grid-template-columns: minmax(0, 1fr) repeat(2, 52px) 46px;
+    padding-inline: 5px;
+    gap: 1px;
+  }
+  div.impactColumns,
+  .impactColumns strong {
+    font-size: 11px;
+  }
+  .impactColumns b {
+    font-size: 11.5px;
+    gap: 3px;
+  }
+  .impactColumns .logo {
+    width: 13px;
+    height: 13px;
+  }
+  .impactColumns strong svg {
+    display: none;
+  }
+  .impactButton {
+    padding: 7px 5px;
+    gap: 4px;
+  }
+}
+@media (max-height: 540px) {
+  .keynoteFrame {
+    height: 201px;
+  }
+  .releaseReview .decisionStats {
+    padding-bottom: 12px;
+  }
+  .releaseReview:has(.releaseImpact) .decisionStage {
+    justify-content: flex-start;
+  }
+  .impactHead {
+    position: sticky;
+    top: 46px;
+    z-index: 1;
+    background: #101c2d;
+    padding-block: 6px;
+  }
+}
+@media (max-height: 540px) and (max-width: 680px) {
+  .releaseReview .decisionStage {
+    position: relative;
+    display: grid;
+    grid-template-columns: 46% 54%;
+    gap: 0;
+  }
+  .releaseReview .ribbon {
+    grid-row: 1;
+    grid-column: 1;
+    min-height: 0;
+  }
+  .releaseReview .ribbon h2 {
+    font-size: 16px;
+  }
+  .keynote {
+    grid-row: 1/3;
+    grid-column: 2;
+  }
+  .keynoteFrame {
+    height: 128px;
+  }
+  .releaseReview .decisionStats {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .postRank {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .releaseReview:has(.releaseImpact) .decisionStage {
+    display: none;
+  }
+  .releaseImpact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .impactNote {
+    padding: 8px 10px;
+  }
+  .impactNote > div {
+    font-size: 12px;
+  }
+}
+@media (max-width: 680px) and (min-height: 541px) {
+  .releaseReview:has(.releaseImpact) .decisionDesk {
+    padding-block: 7px 12px;
+  }
+  .impactHead {
+    top: 49px;
+  }
+}
+@media (max-width: 680px) and (max-height: 670px) {
+  .impactRows button {
+    min-height: 33px;
+    padding-block: 5px;
+  }
+  .releaseImpact {
+    gap: 6px;
+  }
+  .impactNote {
+    padding: 6px 8px;
+    gap: 3px;
+  }
+  .impactNote small,
+  .releaseImpact p,
+  .releaseImpact .impactRule {
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+}
+@media (min-width: 515px) and (max-height: 540px) {
+  .releaseReview:has(.releaseImpact) .decisionStage {
+    display: none;
+  }
+  .releaseReview:has(.releaseImpact) {
+    grid-template-columns: 1fr;
+  }
+  .releaseImpact {
+    display: grid;
+    grid-template-columns: minmax(0, 1.54fr) minmax(0, 1fr);
+    gap: 7px 13px;
+  }
+  .releaseImpact .impactHead {
+    position: static;
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .impactRows {
+    grid-column: 1;
+    grid-row: 1/6;
+    max-height: calc(94dvh - 70px);
+    align-self: start;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  div.impactColumns {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  .releaseImpact > p,
+  .releaseImpact .impactNote {
+    grid-column: 2;
+  }
+  .releaseReview:has(.releaseImpact) .decisionDesk {
+    padding: 9px 12px;
+  }
+  .impactHead {
+    flex-wrap: wrap;
+  }
+  .impactHead .impactTabs {
+    margin-left: 0;
+  }
+  .impactNote > div {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .impactNote {
+    gap: 3px;
+    padding: 6px;
+  }
+  .impactHead button {
+    padding: 5px 6px;
+  }
+  .releaseImpact p,
+  .releaseImpact .impactRule,
+  .releaseImpact .impactNote small {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .impactColumns {
+    grid-template-columns: minmax(0, 1fr) repeat(2, 55px) 48px;
+    padding-inline: 6px;
+  }
+}
+
+@media (max-width: 960px) {
+  .impactHead button,
+  .futureAllocation button {
+    font-size: 12px;
+    padding: 6px 7px;
+    gap: 3px;
+  }
+  .fork {
+    padding: 10px;
+  }
+  .fork dd {
+    font-size: 13px;
+  }
+  .fork > strong {
+    font-size: 15px;
+  }
+  .forkPair {
+    gap: 7px;
+  }
+}
+@media (max-width: 760px) and (min-width: 681px), (max-width: 380px) {
+  .impactHead button,
+  .futureAllocation button {
+    padding: 6px 5px;
+    font-size: 12px;
+  }
+  .impactHead,
+  .impactTabs,
+  .futureAllocation {
+    gap: 3px;
+  }
+  .fork {
+    padding: 8px;
+  }
+  .forkPair {
+    gap: 6px;
+  }
+  .fork dd {
+    font-size: 12px;
+  }
+}
+@media (max-width: 870px) and (min-width: 681px), (max-width: 430px) {
+  .fork dl {
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 0;
+    margin: 8px 0;
+  }
+  .fork dl > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .fork dd {
+    margin: 0;
+  }
+  .fork > strong {
+    font-size: 14px;
+  }
+  .fork > div {
+    gap: 2px;
+    flex-direction: column;
+    align-items: start;
+  }
+  .fork li {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .fork .logo {
+    width: 13px;
+    height: 13px;
+  }
+  .trial {
+    gap: 7px;
+  }
+}
+@media (min-width: 515px) and (max-height: 540px) {
+  .releaseImpact[data-trial='true'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .releaseImpact[data-trial='true'] .impactHead {
+    grid-column: 1;
+    justify-content: space-between;
+  }
+  .trial {
+    grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr);
+    gap: 5px 14px;
+    align-content: start;
+    grid-template-rows: repeat(4, max-content) 1fr;
+    align-items: start;
+  }
+  .forkTimeline {
+    grid-column: 1;
+  }
+  .forkPair {
+    grid-column: 2;
+    grid-row: 1/6;
+    align-self: stretch;
+  }
+  .fork {
+    padding: 8px;
+    min-height: 175px;
+  }
+  .fork > strong {
+    margin: 5px 0;
+    font-size: 14px;
+  }
+  .fork dl {
+    padding: 5px 0;
+    margin: 6px 0;
+  }
+  .fork dd {
+    font-size: 12px;
+  }
+  .futureAllocation {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .futureAllocation button {
+    font-size: 12px;
+    padding: 6px 4px;
+  }
+  .trial .impactRule {
+    grid-column: 1;
+  }
+}
+@media (min-width: 515px) and (max-width: 680px) and (max-height: 540px) {
+  .fork dl {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .fork dl > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .fork dd {
+    margin: 0;
+  }
+  .fork li {
+    font-size: 11.5px;
+    gap: 3px;
+  }
+  .forkClock {
+    gap: 2px;
+    padding: 3px;
+    font-size: 12px;
+  }
+  .forkClock button {
+    width: 29px;
+    padding: 4px;
+  }
+  .forkClock b {
+    font-size: 11px;
+    margin-left: 5px;
+  }
+  .forkTimeline {
+    --label: 29px;
+  }
+  .futureAllocation span {
+    width: 100%;
+  }
+  .futureAllocation {
+    justify-content: space-between;
+  }
+}

@@ -6,11 +6,7 @@ import { MathUtils, PCFShadowMap, type OrthographicCamera } from 'three'
 import office from '../../assets/runtime/interview/office.glb?url'
 import { assembleInterview } from './interviewModel.ts'
 
-const cast = import.meta.glob<string>('../../assets/runtime/cast/expert-*.glb', {
-  query: '?url',
-  eager: true,
-  import: 'default',
-})
+import { expertFile } from './cast.ts'
 
 type Props = {
   art: number
@@ -24,7 +20,7 @@ type Props = {
 }
 
 function Meeting({ art, look, cue, animate, detailed, onReady, onFailure }: Props) {
-  const file = cast['../../assets/runtime/cast/expert-' + art + '.glb']!
+  const file = expertFile(art)
   const room = useGLTF(office, false, false, (loader) => loader.setMeshoptDecoder(MeshoptDecoder))
   const person = useGLTF(file, false, false, (loader) => loader.setMeshoptDecoder(MeshoptDecoder))
   const display = useMemo(() => assembleInterview(room.scene, person.scene, art), [room, person, art])

@@ -8,6 +8,7 @@ const sizes = {
   cast: 18,
   prototypes: 10,
   interview: 2,
+  keynote: 1,
   calendar: 1,
   hall: 4,
   portraits: 18,
@@ -18,7 +19,7 @@ const sizes = {
 }
 if (!directory || !Object.hasOwn(sizes, directory))
   throw new Error(
-    '选择 interview、cast、prototypes、calendar、hall、portraits、disciplines、stories、regions 或 medals',
+    '选择 keynote、interview、cast、prototypes、calendar、hall、portraits、disciplines、stories、regions 或 medals',
   )
 const kit = directory as keyof typeof sizes
 const count = sizes[kit]
@@ -42,6 +43,10 @@ if (!process.argv.includes('--export-only')) {
   )
 }
 await mkdir('assets/runtime/' + kit, { recursive: true })
+if (kit === 'keynote') {
+  const { packModel } = await import('./glb.ts')
+  await packModel('.cache/art/keynote-source.glb', 'assets/runtime/keynote/stage.glb')
+}
 if (kit === 'interview') {
   const { packModel } = await import('./glb.ts')
   await packModel('.cache/art/interview-source.glb', 'assets/runtime/interview/office.glb')
