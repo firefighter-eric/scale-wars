@@ -1,6 +1,6 @@
 {
   "name": "scale-wars",
-  "version": "0.23.0",
+  "version": "0.24.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -17,9 +17,11 @@
     "standalone": "node tools/standalone.ts",
     "desktop:run": "npm run build && electron apps/desktop",
     "desktop:test": "electron apps/desktop --scale-wars-test",
+    "desktop:dist": "npm run build && node tools/distribution.ts",
     "desktop:pack": "npm run build && node tools/desktop.ts",
     "qa:web": "node tools/browser-qa.ts",
     "icons": "node tools/icons.ts",
+    "art:fonts": "node tools/fonts.ts",
     "art:campus": "node tools/campus.ts --build",
     "art:calendar": "node tools/illustrations.ts calendar",
     "art:hall": "node tools/illustrations.ts hall",
@@ -71,6 +73,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@electron/asar": "^4.3.4",
     "@electron/packager": "^20.3.1",
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",
