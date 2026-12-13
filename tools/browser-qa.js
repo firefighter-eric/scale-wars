@@ -55,9 +55,20 @@ try {
     await click('保存到 I')
     await wait(() => has('写入存档'), '手动存档失败')
     await click('关闭')
-    await click('开始模拟')
-    await wait(() => has('2017.02'), '时钟未前进')
-    await click('暂停')
+    await click('经营日历')
+    await wait(() => document.querySelector('.plannerNow img')?.naturalWidth, '日历加载失败')
+    await wait(
+      () => document.querySelector('.dateRows')?.textContent.includes('季度竞聘截止'),
+      '日历漏掉签约',
+    )
+    await click('2017.02')
+    await wait(() => document.querySelector('.quietMonth'), '日历未按月筛选')
+    await click('1×推进至 2017.02')
+    await wait(() => document.querySelector('.stepMonth')?.textContent.includes('2017.02'), '时钟未前进')
+    await wait(
+      () => !!button('开始模拟') && !document.querySelector('.openCalendar[data-scheduled]'),
+      '到月未暂停',
+    )
     await delay(350)
     sessionStorage.setItem('phase', 'restore')
     location.reload()

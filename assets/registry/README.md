@@ -2,6 +2,8 @@
 
 [海湾来信](bay.md#海湾来信) · `audio.bay` 为可选背景音乐，`audio.ui` 为事件与交互反馈。
 
+[日历台钟](bay.md#日历台钟) · `campaign.calendar` 用于经营日历。
+
 [战役徽章](bay.md#战役徽章) · `campaign.medals` 用于展柜和本局提示。
 
 [战役场景](stories.md) · `campaign.plates` 用于经营决策和结算。

@@ -302,15 +302,19 @@ function Assignment({ game, p, c, send }: Props & { p: Expert; c: Contract }) {
   )
 }
 
-export function Talent({ game, send }: Props) {
+export function Talent({ game, send, initial }: Props & { initial?: string }) {
   const me = game.labs[game.player]!
   const bidding = myBid(game)
   const due = me.leads.find((c) => c.left <= rules.renewWindow)
   const onboarded = me.leads.find((c) => c.months === 0)
   const [inside, showTeam] = useState(
-    ((!!due || !!onboarded) && !bidding) || me.leads.length === rules.slots,
+    initial
+      ? me.leads.some((c) => c.id === initial)
+      : ((!!due || !!onboarded) && !bidding) || me.leads.length === rules.slots,
   )
-  const [focus, select] = useState(bidding?.id ?? onboarded?.id ?? due?.id)
+  const [focus, select] = useState(
+    initial && initial !== 'market' ? initial : (bidding?.id ?? onboarded?.id ?? due?.id),
+  )
   const list = inside ? me.leads.map((c) => c.id) : game.hiring.pool
   const chosen = focus && list.includes(focus) ? focus : list[0]
   const person = chosen ? expert(chosen) : null

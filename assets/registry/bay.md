@@ -15,6 +15,10 @@
 
 以米为绘制单位，Blender Z 向上，glTF Y 向上。模型包含可独立切换的 Bank0 至 Bank3、风机 Rotor、冷却风扇 Chiller、通勤车 Shuttle 与其他独立节点。量化只影响网格，父级锚点保持不变。压缩前、解码后均经 glTF Validator 检查。自动预算以模型检查脚本及[资产测试](../../tests/renderer.test.ts)为准。
 
+## 日历台钟
+
+2026-12-14 · v0.18，自制 `campaign.calendar`。纸页、支架、装订环和指针钟均由[模型脚本](../source/calendar/build.py)生成，无外部模型或图片。执行 `npm run art:calendar` 可重建 .cache/art/calendar-1.blend 和[透明插图](../runtime/calendar/calendar-1.webp)。用于日历标题区，可随游戏分发。
+
 ## 机房剖面
 
 2026-12-14 · `compute.hall` 已用于算力中心。自制机房、冷却器、工程师与管线，可随游戏分发，未使用第三方模型或图像。参见[场景源稿](../source/hall/build.py)、[灯光与相机](../source/campus/studio.py)及[导出脚本](../../tools/illustrations.ts)。
