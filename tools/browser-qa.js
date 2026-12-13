@@ -163,6 +163,30 @@ try {
       '对比趋势未就绪',
     )
     await click('关闭')
+    await click('全球地图')
+    await click('区域租约图层')
+    await wait(
+      () =>
+        document.querySelectorAll('.leasePin').length === 3 &&
+        [...document.querySelectorAll('.leasePin img')].every((img) => img.naturalWidth > 0),
+      '机房图层缺少资产',
+    )
+    await click('区域 · 圣保罗')
+    await wait(() => has('中标预演') && has('5 个月'), '区域租期有误')
+    document.querySelector('.tenderAmounts button:last-child').click()
+    await delay(100)
+    document.querySelector('.tenderActions .main').click()
+    await wait(() => document.querySelector('.backBid'), '未确认报价')
+    document.querySelector('.tenderActions .main').click()
+    await wait(() => has('已接入区域算力'), '区域算力未到账')
+    await click('关闭')
+    await click('返回总部')
+    await click('算力中心')
+    await wait(
+      () => document.querySelector('.toTenders')?.textContent.includes('圣保罗'),
+      '区域合同未显示在算力中心',
+    )
+    await click('关闭')
     if (errors.length) throw Error(errors.join(','))
     const info = [
       innerWidth,
@@ -177,6 +201,7 @@ try {
       '指南与训练预演',
       '单月推进',
       '排名、追踪与抢发预演',
+      '区域租约开标与机房到账',
     ].join(' / ')
     document.title = '✓ 试玩通过 · Scale Wars'
     await submit('PASS ' + info)

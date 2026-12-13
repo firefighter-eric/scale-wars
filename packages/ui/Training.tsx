@@ -225,7 +225,7 @@ export function Training({ game, act, study, suggested }: Props) {
             <p>
               {suggested !== undefined
                 ? '从情报面板带入预演。确认前不会更改配置。'
-                : '调整占比保留本代进度。预测按当前团队、设备和同行策略计算。'}
+                : '调整占比保留本代进度。预测计入租约到期，假定当前团队和自有设备不变。'}
             </p>
           )}
           <button

@@ -17,4 +17,6 @@
 - 将模拟与显示分离，尝试在无界面环境运行整局。输入相同的规则版本、内容版本、种子与操作序列，比较关键节点状态。
 - [存档](../decisions/0004-versioned-campaign.md)记录版本及可恢复的模拟状态。加载旧存档时验证兼容性，无法迁移时保留原始文件。
 
+[市场与训练公式](../../packages/simulation/economy.ts)同时用于月结、经营预演和[区域竞价](../../packages/simulation/tenders.ts)。地区的容量与期限在[租赁规则](../../packages/simulation/leases.ts)中统一计算。估价与中标预演不读取密封报价。
+
 [会话](../../packages/game-client/session.ts)以同一套指令驱动网页和桌面，平台适配负责本地存储，预留 iOS 接口。每次启动载入并校验自动档。旧 localStorage 只读迁入，手动存档位相互独立。恢复后暂停，未提供云同步。

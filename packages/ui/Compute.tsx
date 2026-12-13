@@ -1,6 +1,9 @@
+import { activeLease, availableAt } from '../simulation/tenders.ts'
+import { regions } from '../../content/regions.ts'
 import { researchLoad } from '../simulation/effects.ts'
 import { useState, type CSSProperties } from 'react'
 import {
+  Globe2,
   ArrowRight,
   Boxes,
   ChevronLeft,
@@ -15,8 +18,9 @@ import {
   Snowflake,
   Zap,
 } from 'lucide-react'
-import { type Action, type Game, market, money, rate, stamp } from '../simulation/game.ts'
+import { type Action, type Game, market, money, rate, stamp, limit } from '../simulation/game.ts'
 import {
+  afterRentals,
   cluster,
   hasAccess,
   installed,
@@ -59,8 +63,9 @@ type Props = {
   send: (action: Action) => void
   study: (id: string) => void
   onPurchase: () => void
+  trade: () => void
 }
-export function Compute({ game, send, study, onPurchase }: Props) {
+export function Compute({ game, send, study, onPurchase, trade: openLeases }: Props) {
   const me = game.labs[game.player]!
   const f = me.facility
   const pages = Math.ceil(f.racks.length / 4)
@@ -75,12 +80,17 @@ export function Compute({ game, send, study, onPurchase }: Props) {
   const replace = f.order ? f.order.replace : chip ? swap : null
   const { order: quote, issue } = proposal(game, me, item, replace)
   const order = f.order ?? quote
-  const after = projectLab(me, order)
+  const after = afterRentals(projectLab(me, order), order.left)
   const cloudEnds = f.cloud > 0 && order.left >= f.cloud
-  if (cloudEnds) after.facility.cloud = 0
+  const leaseEnds = f.lease && order.left >= f.lease.left
+  const regional = activeLease(game)
+  const avail = availableAt(game.month)
   const projected = cluster(after)
   const current = market(game)[me.id]!
-  const next = market({ ...game, labs: game.labs.map((l) => (l === me ? after : l)) })[me.id]!
+  const next = market({
+    ...game,
+    labs: game.labs.map((l) => (l === me ? after : afterRentals(l, order.left))),
+  })[me.id]!
   const cloud = (
     <div className="cloudRent">
       <Cloud />
@@ -224,6 +234,23 @@ export function Compute({ game, send, study, onPurchase }: Props) {
               'linear-gradient(90deg,#55e8bf ' + me.allocation + '%,#9f96fd ' + me.allocation + '%)',
           }}
         />
+        <button className="toTenders" aria-label="区域算力竞价" onClick={openLeases}>
+          <Globe2 size={19} />
+          <b>区域算力竞价</b>
+          <span>
+            {regional
+              ? (regional.owner === game.player ? regions[regional.lease.region].name : '对手承租') +
+                ' · 剩 ' +
+                regional.lease.left +
+                ' 个月'
+              : avail >= limit
+                ? '本局已截止'
+                : avail === game.month
+                  ? '选择三处机房之一'
+                  : stamp(avail) + ' 开放'}
+          </span>
+          <ChevronRight size={17} />
+        </button>
         <div className="roomNote">
           {me.project ? '科研占用 ' + researchLoad(me) + '% 可用算力。' : ''}
           {f.cloud ? '云算力剩 ' + f.cloud + ' 个月。' : ''}等效卡以 V100 为基准，所有数值为游戏设定。
@@ -359,6 +386,7 @@ export function Compute({ game, send, study, onPurchase }: Props) {
               ? warning(projected.bottleneck) + ' · 预计降至 ' + pct(projected.ratio) + '。'
               : ''}
             {cloudEnds && '届时云租约已到期。'}
+            {leaseEnds && '届时区域租约已到期。'}
             {locked
               ? '研究「' + name(chips[item].early) + '」可提前采购。'
               : chip && replace === null && !f.order

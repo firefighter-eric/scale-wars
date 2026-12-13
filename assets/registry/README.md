@@ -6,6 +6,8 @@
 
 [十八位专家肖像](team.md) · `people.portraits` 用于招募与团队管理。
 
+[区域租约](bay.md) · `compute.regions` 用于全球地图及竞价面板。
+
 [机房剖面](bay.md) · `compute.hall` 提供四种装机图。
 
 [海湾园区、经营图标和音效](bay.md) · [首版场景、地图、字体及图标](campus.md)

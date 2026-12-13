@@ -1,3 +1,4 @@
+import { regions } from '../../content/regions.ts'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ArrowLeft,
@@ -464,6 +465,11 @@ function Duel({
         <Detail name="硬件">
           {installed(lab)} GPU · {Math.round(cluster(lab).training)} 张等效训练卡
         </Detail>
+        {lab.facility.lease && (
+          <Detail name="区域租约">
+            {regions[lab.facility.lease.region].name} · 剩 {lab.facility.lease.left} 个月
+          </Detail>
+        )}
         <Detail name="市场">
           {prices[lab.price]!.title} · 连续达标 {lab.streak} 个月
         </Detail>
@@ -476,7 +482,7 @@ function Duel({
         )}
       </div>
       <p className="estimateInfo">
-        按当前训练速度估算。同月完成时对手先发布。项目完工、设备和开源会改变时间。
+        估算已计入租约到期。同月对手先发布。科研、设备交付和开源会改变时间。
       </p>
     </div>
   )

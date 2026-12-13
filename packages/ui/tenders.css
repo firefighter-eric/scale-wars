@@ -1,0 +1,666 @@
+/* The exchange shares a visual language with the operating desk, island and map. */
+.machineRoom .toTenders {
+  min-height: 39px;
+  margin: 0 0 7px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid #2c576c;
+  background: linear-gradient(95deg, #1b3951, #0e293e);
+  color: #92ddff;
+  font-size: 13px;
+}
+.toTenders span {
+  margin-left: auto;
+  font-size: 12px;
+  color: #dbedff;
+}
+.toTenders:hover {
+  border-color: var(--mint);
+}
+.leaseLayer {
+  position: absolute;
+  top: calc(var(--gap) + var(--top) + 12px);
+  right: calc(var(--gap) + 53px);
+  z-index: 1;
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+.leaseLayer svg {
+  color: #8cdfff;
+}
+.leaseLayer small {
+  color: var(--mint);
+  font-size: 12px;
+}
+.leasePin {
+  position: absolute;
+  left: var(--u);
+  top: var(--v);
+  transform: translate(-50%, -50%) scale(var(--scale));
+  background: linear-gradient(180deg, #1f3e55b0, #0c2135fa);
+  color: #f4fbff;
+  border-radius: 14px;
+  box-shadow:
+    0 10px 28px #020c1f99,
+    0 0 20px color-mix(in srgb, var(--accent) 17%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 64%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: clamp(100px, 13vw, 168px);
+  padding: 6px 11px 10px;
+  font-size: 15px;
+  transition: background 0.2s;
+}
+.leasePin img {
+  width: clamp(88px, min(11.4vw, 16vh), 163px);
+  margin-top: -19px;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 4px #04122277);
+}
+.leasePin small {
+  font-size: 12px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.leasePin:disabled {
+  opacity: 0.54;
+}
+.leasePin:hover:not(:disabled),
+.leasePin.held {
+  background: linear-gradient(180deg, #244c6cde, #142545);
+  border-color: var(--accent);
+}
+.leasePin.held strong::before {
+  content: '';
+  display: inline-block;
+  background: var(--accent);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+@media (max-height: 730px), (max-width: 960px) {
+  .leasePin {
+    min-width: 97px;
+    padding: 5px 8px 9px;
+    gap: 2px;
+    font-size: 13px;
+  }
+  .leasePin small {
+    font-size: 11px;
+  }
+  .leasePin img {
+    width: 99px;
+    margin-top: -14px;
+  }
+}
+@media (max-width: 830px) {
+  .leaseLayer {
+    top: calc(var(--gap) + var(--top) + 9px);
+    min-height: 34px;
+    right: calc(var(--gap) + 49px);
+    font-size: 12px;
+    gap: 6px;
+    padding: 5px 7px;
+  }
+  .leaseLayer small {
+    display: none;
+  }
+}
+@media (max-width: 500px) {
+  .leasePin {
+    font-size: 13px;
+  }
+  .leasePin img {
+    width: 85px;
+  }
+}
+@media (max-width: 390px) {
+  .leaseLayer span {
+    display: none;
+  }
+  .leaseLayer {
+    width: 35px;
+  }
+  .machineRoom .toTenders {
+    font-size: 12px;
+    padding: 5px;
+    gap: 4px;
+  }
+  .toTenders span {
+    font-size: 11px;
+  }
+}
+@media (max-height: 665px) and (max-width: 830px) {
+  .leasePin img {
+    width: 66px;
+  }
+  .leasePin {
+    padding: 5px;
+    gap: 1px;
+  }
+}
+@media (max-height: 540px) {
+  .leaseLayer {
+    top: calc(var(--gap) + var(--top) + 6px);
+    min-height: 30px;
+    right: var(--gap);
+    padding: 5px 7px;
+  }
+  .leaseLayer span,
+  .leaseLayer small {
+    display: none;
+  }
+  .leasePin {
+    min-width: 100px;
+    gap: 2px;
+    padding: 5px 6px;
+    font-size: 12px;
+  }
+  .leasePin img {
+    width: 68px;
+    margin-top: -12px;
+  }
+}
+dialog:has(.tenderDesk) {
+  width: min(955px, 96vw);
+  max-height: 95dvh;
+}
+dialog:has(.tenderDesk) .body {
+  padding: 0;
+}
+dialog:has(.tenderDesk) .box header {
+  padding: 12px 20px;
+}
+.tenderDesk {
+  font-variant-numeric: tabular-nums;
+  --pad: clamp(16px, 2vw, 24px);
+  background: #0d1b2c;
+}
+.tenderDesk button {
+  outline-offset: -2px;
+}
+.stations,
+.siteTitle,
+.capacityList,
+.tenderAmounts,
+.tenderActions,
+.alternative,
+.results > div,
+.tenderEstimate > div,
+.tenderEstimate strong,
+.bidder,
+.bidCaption,
+.bidHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tenderDesk
+  :is(
+    .siteTitle,
+    .tenderEstimate,
+    .bidCaption,
+    .bidHeader,
+    .awardLabel,
+    .bidder,
+    .tenderAmounts,
+    .tenderActions,
+    .alternative,
+    .results
+  )
+  > * {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.stations {
+  gap: 0;
+  padding: 0 15px;
+  border-bottom: 1px solid var(--line);
+}
+.stations button {
+  min-height: 54px;
+  flex: 1;
+  color: #c2d3e9;
+  box-shadow: inset 0 -2px 0 transparent;
+}
+.stations button[aria-pressed='true'] {
+  color: var(--accent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+  background: linear-gradient(0deg, color-mix(in srgb, var(--accent) 11%, transparent), transparent);
+}
+.stations small {
+  font-size: 12px;
+}
+.contractGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 47fr) minmax(0, 53fr);
+}
+.regionDisplay {
+  padding: var(--pad);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background:
+    radial-gradient(
+      ellipse at 40% 26%,
+      color-mix(in srgb, var(--accent) 17%, transparent),
+      transparent 65%
+    ),
+    repeating-linear-gradient(30deg, transparent 0 39px, #c3f4ff05 40px),
+    repeating-linear-gradient(-30deg, transparent 0 39px, #c3f4ff05 40px),
+    linear-gradient(160deg, #172e45, #0f1e31 72%);
+  border-right: 1px solid var(--line);
+}
+.siteTitle,
+.tenderEstimate > div,
+.tenderEstimate strong,
+.bidCaption,
+.bidHeader {
+  justify-content: space-between;
+}
+.siteTitle {
+  width: 100%;
+  font-weight: bold;
+  color: #deefff;
+}
+.siteTitle span {
+  color: var(--accent);
+}
+.regionalArt {
+  display: block;
+  width: 100%;
+  max-height: 268px;
+  object-fit: contain;
+  margin: auto 0;
+  filter: drop-shadow(0 17px 13px #010e2388);
+}
+.regionDisplay h2 {
+  letter-spacing: 0.04em;
+}
+.tenderDesk p,
+.bidNote {
+  color: #b1c6de;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.regionDisplay p {
+  text-align: center;
+  margin: 7px 0;
+}
+.regionDisplay p:last-child {
+  margin: 7px 0 0;
+  color: #92a9c1;
+}
+.capacityList {
+  width: 100%;
+  margin: 7px 0;
+}
+.capacityList div {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 47px;
+  padding: 6px;
+  background: #0c1a2da3;
+  color: #d9e7fa;
+  font-size: 13px;
+  border: 1px solid #9fbad832;
+  border-radius: 10px;
+}
+.capacityList strong {
+  font-size: 18px;
+  margin-left: 4px;
+}
+.capacityList svg {
+  width: 16px;
+  color: var(--accent);
+}
+.bidCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: var(--pad);
+}
+.bidHeader h3 svg {
+  color: var(--accent);
+}
+.bidHeader small {
+  color: #d3e0ef;
+  font-size: 14px;
+  font-weight: 600;
+}
+.bidder {
+  background: #182b40;
+  border-radius: 11px;
+  padding: 12px 14px;
+  gap: 12px;
+}
+.bidder .logo,
+.bidder > svg {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+.bidder > div {
+  flex-direction: column;
+  align-items: flex-start !important;
+  gap: 3px !important;
+}
+.bidder > div:last-child {
+  margin-left: auto;
+  align-items: flex-end !important;
+  font-size: 16px;
+}
+.bidder small,
+.bidCaption,
+.tenderEstimate small {
+  font-size: 12px;
+  color: #afc4db;
+  font-weight: 400;
+}
+.bidder b {
+  color: var(--accent);
+}
+.tenderAmounts button {
+  flex: 1;
+  min-height: 41px;
+  border-radius: 9px;
+  border: 1px solid #37516b;
+  color: #c7d9ee;
+  font-weight: 700;
+}
+.tenderAmounts button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+.bidCaption {
+  margin-top: -5px;
+}
+.bidCaption strong {
+  color: var(--accent);
+}
+.tenderEstimate {
+  background: #0a1624;
+  border: 1px solid #273c53;
+  border-radius: 12px;
+  padding: 12px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tenderEstimate strong {
+  font-size: 14px;
+}
+.tenderEstimate > div {
+  font-size: 13px;
+  color: #a9bfd7;
+}
+.tenderEstimate > div > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tenderEstimate > div:last-child {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.tenderEstimate b {
+  color: #edf6ff;
+}
+.tenderEstimate .down {
+  color: #ffb299;
+  font-weight: bold;
+}
+.tenderEstimate .up {
+  color: #71f1ca;
+  font-weight: bold;
+}
+.bidCard .main {
+  margin: 0;
+  padding: 12px;
+  font-size: 14px;
+  min-height: 45px;
+}
+.bidCard .backBid,
+.alternative button {
+  color: #c6d8ed;
+  border: 1px solid #38516d;
+  border-radius: 9px;
+  min-height: 44px;
+  padding: 5px 14px;
+  white-space: nowrap;
+}
+.tenderActions {
+  margin-top: auto;
+}
+.bidNote {
+  text-align: center;
+  margin-top: -5px;
+}
+.bidCard p em {
+  color: #ffb299;
+  font-weight: bold;
+}
+.resultCard,
+.closedDesk {
+  justify-content: center;
+}
+.resultCard .awardLabel,
+.closedDesk > svg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: bold;
+  color: var(--accent);
+}
+.resultCard h2 {
+  font-size: 26px;
+}
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.results > div {
+  padding: 13px 15px;
+  min-height: 50px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: #1c2d42;
+}
+.results > div.succeeded {
+  border-color: #55eac750;
+  background: #113834;
+  color: var(--mint);
+}
+.results .logo {
+  width: 21px;
+  height: 21px;
+}
+.results b {
+  margin-left: auto;
+}
+.alternative button {
+  flex: 1;
+  font-size: 13px;
+  padding: 6px 9px;
+}
+@media (max-height: 740px) and (min-width: 781px) {
+  .tenderDesk {
+    --pad: 14px;
+  }
+  .stations button {
+    min-height: 42px;
+  }
+  .bidCard {
+    gap: 9px;
+  }
+  .regionalArt {
+    max-height: 220px;
+  }
+  .bidder,
+  .tenderEstimate {
+    padding: 9px 12px;
+  }
+  .tenderEstimate {
+    gap: 6px;
+  }
+  .tenderDesk p {
+    line-height: 1.46;
+  }
+  .regionDisplay p:last-child {
+    margin-top: 2px;
+  }
+  .capacityList div {
+    min-height: 40px;
+  }
+}
+@media (max-width: 780px) {
+  .tenderDesk {
+    --pad: 15px;
+  }
+  .contractGrid {
+    display: block;
+  }
+  .regionDisplay {
+    border: none;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    gap: 7px 12px;
+    grid-template-columns: minmax(105px, 38%) 1fr;
+  }
+  .siteTitle {
+    grid-column: 1/-1;
+    font-size: 13px;
+  }
+  .regionalArt {
+    grid-row: 2/5;
+    width: 100%;
+    max-height: 170px;
+  }
+  .regionDisplay h2 {
+    font-size: 16px;
+  }
+  .regionDisplay p {
+    margin: 0;
+    text-align: left;
+  }
+  .regionDisplay p:last-child {
+    grid-column: 1/-1;
+  }
+  .capacityList {
+    margin: 0;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .capacityList div {
+    padding: 3px 6px;
+    min-height: 31px;
+    font-size: 12px;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .capacityList strong {
+    font-size: 14px;
+  }
+  .stations {
+    padding: 0;
+  }
+  .stations button {
+    min-height: 48px;
+    font-size: 13px;
+  }
+  .stations small,
+  .capacityList svg {
+    display: none;
+  }
+  .bidCard {
+    gap: 10px;
+  }
+}
+@media (max-width: 470px) {
+  .regionDisplay,
+  .bidCard {
+    --pad: 12px;
+  }
+  .regionDisplay {
+    gap: 6px 9px;
+  }
+  .regionDisplay p {
+    font-size: 11px;
+  }
+  .regionDisplay h2 {
+    font-size: 15px;
+    letter-spacing: 0;
+  }
+  .bidder,
+  .tenderEstimate,
+  .results > div {
+    padding: 10px;
+  }
+  .bidder {
+    gap: 8px;
+  }
+  .bidder b,
+  .bidder strong {
+    font-size: 13px;
+  }
+  .bidder .logo {
+    width: 20px;
+    height: 20px;
+  }
+  .bidCaption,
+  .bidder small,
+  .bidNote {
+    font-size: 11px;
+  }
+  .tenderAmounts {
+    gap: 5px;
+  }
+  .tenderAmounts button {
+    min-height: 39px;
+    font-size: 13px;
+  }
+  .tenderEstimate {
+    gap: 6px;
+  }
+  .tenderEstimate > div {
+    font-size: 12px;
+  }
+  .stations button {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .results strong {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 366px) {
+  .regionDisplay {
+    grid-template-columns: 94px minmax(0, 1fr);
+  }
+  .capacityList div {
+    padding: 3px;
+    gap: 2px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .capacityList strong {
+    margin-left: 0;
+    font-size: 13px;
+  }
+}
+.resultCard[data-won='false'] .awardLabel {
+  color: #ffbe82;
+}

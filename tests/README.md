@@ -8,6 +8,8 @@
 
 [园区测试](campus.test.ts)解码真实模型，检查叠层与吊车净空。运行 `npm run desktop:campus` 复测实际巡览与导出。
 
+[区域竞价](tenders.test.ts)检查预估、报价、到期、对手预算、图像和迁移。可用 `npm run desktop:tenders` 验证地图与合同，`npm run simulate:tenders` 比较策略。
+
 当前使用 [Node 测试](game.test.ts) 和 [Chrome 试玩](playtest.md)。运行 `npm run check` 和 `npm run simulate`。后续可按下列职责拆分。
 
 | 位置 | 要验证的问题 |

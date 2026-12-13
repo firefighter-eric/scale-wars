@@ -1,8 +1,9 @@
-import { availability } from './effects.ts'
+import { regions } from '../../content/regions.ts'
+import { award, charge, type TenderAction } from './tenders.ts'
+import { market, rate, gain } from './economy.ts'
+export { market, rate, gain, burn } from './economy.ts'
 import {
-  wages,
   staff,
-  contribution,
   hiring,
   manageTalent,
   peopleMonth,
@@ -82,7 +83,7 @@ export type LedgerEntry = Readonly<{
 }>
 export type NewsKind = 'release' | 'fleet' | 'talent' | 'science' | 'economy'
 export type Game = {
-  version: 6
+  version: 7
   opening: number
   history: readonly LedgerEntry[]
   hiring: Hiring
@@ -102,6 +103,7 @@ export type Action =
   | { type: 'unschedule' }
   | { type: 'research'; id: string; policy: number }
   | { type: 'plan'; value: number }
+  | TenderAction
   | ComputeAction
   | TalentAction
   | { type: 'tick' | 'team' | 'fund' }
@@ -123,7 +125,7 @@ export function start(player = 0, seed = 42, opening = 1): Game {
   )
     throw Error('无法识别开局参数')
   const game: Game = {
-    version: 6,
+    version: 7,
     opening,
     history: [],
     hiring: hiring(seed, 0),
@@ -160,51 +162,7 @@ export function start(player = 0, seed = 42, opening = 1): Game {
 
 export const talentCost = (l: Lab) =>
   Math.round((l.id === 6 ? 60 : 120) * (1 - bonus(l, 'recruit') / 100)) / 10
-export const rate = (l: Lab) =>
-  (7.8 *
-    Math.sqrt((cluster(l).training * l.allocation) / 17920) *
-    Math.pow((staff(l) / 24) * (l.id === 1 ? 1.25 : 1), 0.45) *
-    (l.id === 5 ? 1.14 : 1) *
-    tracks[l.track]!.speed *
-    blueprint(l).speed *
-    (1 + bonus(l, 'speed') / 100) *
-    (1 + contribution(l, 'speed') / 100) *
-    availability(l)) /
-  (1 + l.tier * 0.19)
-export const gain = (l: Lab) =>
-  Math.round(tracks[l.track]!.gain * (l.id === 0 ? 1.1 : 1)) +
-  bonus(l, 'gain') +
-  bonus(l, (['dense', 'reason', 'small'] as const)[l.track]!) +
-  blueprint(l).gain
-export const burn = (l: Lab) => (l.id === 9 ? 0.5 : 1) + wages(l) + cluster(l).cost
 export const model = (l: Lab, next = false) => labs[l.id]!.line + '-' + (l.tier + (next ? 1 : 0))
-
-export function market(g: Game) {
-  const weights = g.labs.map((l) =>
-    l.cash < 0
-      ? 0
-      : Math.pow(l.score, 1.45) *
-        Math.pow(l.appeal, competition.appealExponent) *
-        (1 + bonus(l, 'demand') / 100) *
-        (1 + contribution(l, 'demand') / 100) *
-        prices[l.price]!.demand *
-        Math.pow(cluster(l).serviceUsed, competition.serviceExponent),
-  )
-  const total = weights.reduce((a, b) => a + b, 0) || 1
-  return g.labs.map((l, i) => {
-    const share = weights[i]! / total
-    const income =
-      share *
-      (37 + g.month * 0.65) *
-      prices[l.price]!.price *
-      (l.id === 4 ? 1.15 : 1) *
-      (1 - l.funding * financing.cut) *
-      (1 + bonus(l, 'revenue') / 100) *
-      (1 + contribution(l, 'revenue') / 100) *
-      (l.price === 2 ? 1 + bonus(l, 'enterprise') / 100 : 1)
-    return { share: share * 100, income, net: income - burn(l) }
-  })
-}
 
 // Immediate post-payment cash flow, holding all other decisions and demand constant.
 export function researchBudget(g: Game, next?: { tech: { id: string }; cost: number; months: number }) {
@@ -322,6 +280,14 @@ function advance(g: Game) {
         l.id,
         'science',
       )
+  }
+  // The lease expires after its final settlement, even if its owner has dropped out.
+  for (const l of g.labs) {
+    const lease = l.facility.lease
+    if (lease && --lease.left === 0) {
+      l.facility.lease = null
+      report(g, labs[l.id]!.name + ' · ' + regions[lease.region].name + ' 算力租约到期', l.id, 'fleet')
+    }
   }
   if (me.cash < 0) {
     g.end = { winner: -1, reason: '现金耗尽，实验室停止运营' }
@@ -456,6 +422,35 @@ export function step(state: Game, action: Action): Game {
         report(g, '6 位研究员加入团队', l.id, 'talent')
       }
       break
+    case 'tender': {
+      const result = award(g, action)
+      if (!result) return state
+      const { owner, lease } = result
+      const bids =
+        lease.counter === null
+          ? '直接签约'
+          : '我方 ' +
+            money(lease.offer) +
+            ' · ' +
+            labs[lease.opponent!]!.name +
+            ' ' +
+            money(lease.counter)
+      report(
+        g,
+        regions[lease.region].name +
+          ' · ' +
+          bids +
+          ' · ' +
+          labs[owner]!.name +
+          ' 获得 ' +
+          lease.left +
+          ' 个月算力，支付 ' +
+          money(charge(lease)),
+        owner,
+        'fleet',
+      )
+      break
+    }
     case 'order':
       if (placeOrder(g, l, action.item, action.replace))
         report(g, nameOf(action.item) + ' · 工程启动', l.id, 'fleet')

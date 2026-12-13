@@ -1,3 +1,4 @@
+import { capacity as regional, type Lease } from './leases.ts'
 import { contribution } from './talent.ts'
 import {
   blockSize,
@@ -22,6 +23,7 @@ export type Facility = {
   mode: number
   order: Order | null
   cloud: number
+  lease: Lease | null
 }
 export type ComputeAction =
   | { type: 'order'; item: Build; replace?: number }
@@ -37,6 +39,7 @@ export function facility(count = 2): Facility {
     mode: 1,
     order: null,
     cloud: 0,
+    lease: null,
   }
 }
 export const installed = (l: Lab) => l.facility.racks.length * blockSize
@@ -71,9 +74,10 @@ export function cluster(l: Lab) {
   const cost =
     (bill * (0.32 + 0.68 * mode.bill * ratio * load) + f.power * 0.095 + f.cooling * 0.08) *
     (1 - bonus(l, 'upkeep') / 100)
-  const training = train * performance + (f.cloud > 0 ? rental.train : 0)
+  const external = f.lease ? regional(f.lease.region, f.lease.signed) : undefined
+  const training = train * performance + (f.cloud > 0 ? rental.train : 0) + (external?.train ?? 0)
   const service =
-    (serve * performance + (f.cloud > 0 ? rental.serve : 0)) *
+    (serve * performance + (f.cloud > 0 ? rental.serve : 0) + (external?.serve ?? 0)) *
     (1 + contribution(l, 'serving') / 100) *
     (1 + bonus(l, 'serve') / 100)
   const available = availability(l)
@@ -150,6 +154,19 @@ export function projectLab(l: Lab, order: Order) {
   const f = { ...l.facility, racks: [...l.facility.racks] }
   commission(f, order)
   return { ...l, facility: f }
+}
+// Keep power, demand, staffing and construction fixed while projecting guaranteed rental expiries.
+export function afterRentals(l: Lab, months: number): Lab {
+  const f = l.facility
+  if (!f.cloud && !f.lease) return l
+  return {
+    ...l,
+    facility: {
+      ...f,
+      cloud: Math.max(0, f.cloud - months),
+      lease: f.lease && f.lease.left > months ? { ...f.lease, left: f.lease.left - months } : null,
+    },
+  }
 }
 export function runFacility(l: Lab) {
   const f = l.facility
