@@ -1,7 +1,7 @@
 import { expert, myBid, deadline, terms } from '../packages/simulation/talent.ts'
 import { installed, suggestBuild } from '../packages/simulation/compute.ts'
 import { recommend } from '../packages/simulation/research.ts'
-import { start, step, type Action } from '../packages/simulation/game.ts'
+import { start, step, type Game, type Action } from '../packages/simulation/game.ts'
 import { labs } from '../content/labs.ts'
 
 export function simulate(
@@ -10,6 +10,7 @@ export function simulate(
   strategy: 'tech' | 'market' | 'baseline',
   goal?: string,
   policy = 1,
+  opportunity?: (game: Game) => Action | undefined,
 ) {
   let g = start(player, seed)
   const act = (a: Action) => {
@@ -28,6 +29,8 @@ export function simulate(
     }
   }
   for (let n = 0; n < 300 && !g.end; n++) {
+    const lease = opportunity?.(g)
+    if (lease) act(lease)
     const l = g.labs[player]!
     const target = recommend(l, strategy === 'tech' ? 2 : 3)
     const build =

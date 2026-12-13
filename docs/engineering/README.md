@@ -8,6 +8,7 @@
 | `npm run dev -- --host 127.0.0.1` | 启动本地试玩 |
 | `npm run check` | Node 测试、类型检查和生产构建 |
 | `npm run simulate` | 用固定策略与种子比较对局 |
+| `npm run simulate:tenders` | 比较两种路线、三个区域与三档报价。加 `-- --timed` 限制为中后期有望提前发布的时机 |
 | `npm run simulate:routes -- 1` | 比较第六阶段目标。以 0、1、2、3 分别指定保密、论文、开源、授权 |
 | `npm run format` | 格式化源码 |
 | `npm run standalone` | 将脚本、样式、地图、图像和字体打包进单个 HTML |
@@ -18,12 +19,14 @@
 | `npm run desktop:campaign` | 在桌面版操作真实界面，完整打完两局，验证两类结局与复盘。先构建 dist |
 | `npm run desktop:competition` | 桌面客户端中验证排名、追踪、抢发、地图互动及强制发布时重载 |
 | `npm run desktop:competition -- --map` | 验证 18 种窗口布局中地图标记、标签和缩放控件的点击位置 |
+| `npm run desktop:tenders` | 验证区域机房、地图控件、单次开价、归还、读档与失标后的行动 |
 | `npm run desktop:campus` | 在独立测试分区加载后期战役，检查楼层变化、镜头、PNG 生成和控件遮挡，先构建 dist |
 | `npm run desktop:pack` | 构建本机桌面包，追加 `-- win32` 可打包 Windows x64 |
 | `npm run art:campus` | 从 Blender 源稿重建园区、校验 GLB 与生成预览，见[资源登记](../../assets/registry/bay.md) |
 | `npm run art:hall` | 用 Blender 和 Sharp 生成四种装机状态的透明机房渲染 |
 | `npm run art:portraits` | 渲染并转换[专家肖像](../../assets/registry/team.md) |
 | `npm run art:disciplines` | 渲染[十个分支展品](../../assets/registry/disciplines.md) |
+| `npm run art:regions` | 渲染[三处区域机房](../../assets/registry/bay.md) |
 | `npm run art:stories` | 重建[六幅战役场景](../../assets/registry/stories.md) |
 | `npm run icons` | 从原创矢量标记重新导出桌面图标 |
 

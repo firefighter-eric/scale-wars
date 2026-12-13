@@ -1,3 +1,5 @@
+import { regionIds, terms } from '../../content/regions.ts'
+import { validLease } from './tenders.ts'
 import { hiring } from './talent.ts'
 import { expertById, recruitment } from '../../content/talent.ts'
 import { chips, upgrades, blockSize, maxLevel, rental } from '../../content/compute.ts'
@@ -24,6 +26,16 @@ const facilitySchema = z.object({
   legacyKW: integer(500000),
   mode: integer(2),
   cloud: integer(rental.months),
+  lease: z.nullable(
+    z.object({
+      region: z.enum(regionIds),
+      signed: month,
+      left: integer(terms.period, 1),
+      opponent: z.nullable(labId),
+      offer: integer(100, 1),
+      counter: z.nullable(integer(100, 1)),
+    }),
+  ),
   order: z.nullable(
     z.object({
       item: z.union([chip, z.enum(Object.keys(upgrades) as (keyof typeof upgrades)[])]),
@@ -36,7 +48,7 @@ const facilitySchema = z.object({
 })
 const candidate = z.string().check(z.refine((id) => expertById.has(id)))
 const schema = z.object({
-  version: z.literal(6),
+  version: z.literal(7),
   opening: integer(openings.length - 1),
   history: z
     .array(
@@ -155,7 +167,13 @@ export function restore(raw: string | null): Game {
     data.opening = 1
     data.history = []
   }
+  if (data?.version === 6 && Array.isArray(data.labs)) {
+    data.version = 7
+    for (const l of data.labs) l.facility.lease = null
+  }
   const g: Game = schema.parse(data)
+  if (g.labs.filter((l) => l.facility.lease).length > 1 || !g.labs.every((l) => validLease(g, l)))
+    throw Error('区域租约不兼容')
   if (
     g.history.some((entry, i) => {
       const total = entry.shares.reduce((n, s) => n + s, 0)

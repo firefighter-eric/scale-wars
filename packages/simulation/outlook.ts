@@ -2,14 +2,26 @@
 import { financing, labs, victory } from '../../content/labs.ts'
 import { recruitment } from '../../content/talent.ts'
 import { byId } from '../../content/tech.ts'
-import { cluster, installed, nameOf } from './compute.ts'
+import { afterRentals, cluster, installed, nameOf } from './compute.ts'
 import { contenders, deadline, expert, myBid, staff } from './talent.ts'
 import { market, step, gain, rate, type Action, type Game, type Lab } from './game.ts'
 
 export function monthsToRelease(l: Lab) {
   if (l.progress >= 100) return 0
-  const speed = rate(l)
-  return speed > 0 ? Math.ceil((100 - l.progress) / speed) : Infinity
+  let elapsed = 0
+  let remaining = 100 - l.progress
+  let current = l
+  while (current.facility.cloud || current.facility.lease) {
+    const f = current.facility
+    const span = Math.min(f.cloud || Infinity, f.lease?.left ?? Infinity)
+    const speed = rate(current)
+    if (speed * span >= remaining) return elapsed + Math.ceil(remaining / speed)
+    remaining -= span * speed
+    elapsed += span
+    current = afterRentals(current, span)
+  }
+  const speed = rate(current)
+  return speed > 0 ? elapsed + Math.ceil(remaining / speed) : Infinity
 }
 export function runway(cash: number, net: number) {
   return cash < 0 ? 0 : net < 0 ? Math.floor(cash / -net) : Infinity
@@ -52,6 +64,7 @@ export function agenda(g: Game) {
         installed(l) > 256 ||
         !!l.facility.order ||
         l.facility.cloud > 0 ||
+        !!l.facility.lease ||
         l.facility.cooling + l.facility.power > 0,
       detail: l.facility.order
         ? nameOf(l.facility.order.item) + ' · ' + l.facility.order.left + ' 个月后投运'

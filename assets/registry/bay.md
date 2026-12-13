@@ -23,3 +23,9 @@
 ## 园区扩建
 
 2026-12-14 · v0.10，`campus.bay` 增加[同源网格](../source/campus/expansion.py)。Gallery 为总部斜撑层，Library 为木格栅层，Survey 为圆形科研层，BladeDeck 为机房层。每个只存一套几何，第二层在运行时共享。另有抛物面天线 Dish、塔吊 Construction、吊臂 Jib、吊索 Cables 与货箱 Delivery。预览图按开局规格隐藏扩建和施工构件。通过[装配与驱动](../../packages/renderer/model.ts)在读档时恢复。
+
+## 区域租约
+
+2026-12-14 · v0.11，`compute.regions` 为三套自制 Blender 机房。雪山风电、滨海交换、城市通信均为游戏设定，未使用实景图片或第三方模型。自制场景可随游戏分发。地图底图按[原有记录](campus.md)署名。
+
+运行 `npm run art:regions` 可从[建模脚本](../source/regions/build.py)、[灯光](../source/campus/studio.py)和[导出工具](../../tools/illustrations.ts)生成 .cache/art/regions.blend，并重建[三幅透明 WebP](../runtime/regions/)。[地图](../../packages/ui/LeaseMap.tsx)和[竞价面板](../../packages/ui/Tenders.tsx)共用渲染图。

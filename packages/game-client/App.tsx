@@ -1,3 +1,6 @@
+import type { Region } from '../../content/regions.ts'
+import { Tenders } from '../ui/Tenders.tsx'
+import '../ui/tenders.css'
 import { Recap } from '../ui/Recap.tsx'
 import { Training } from '../ui/Training.tsx'
 import { Product, Capital } from '../ui/Operations.tsx'
@@ -44,6 +47,7 @@ const titles = [
   '竞赛结算',
   '竞赛情报',
   '科技树',
+  '区域算力竞价',
 ]
 function Dialog({ title, children, close }: { title: string; children: ReactNode; close?: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -83,6 +87,11 @@ export function App({ session }: { session: Session }) {
   const [touring, tour] = useState(false)
   const [speed, setSpeed] = useState(1)
   const [panel, show] = useState(-1)
+  const [region, setRegion] = useState<Region>()
+  const trade = (selected?: Region) => {
+    setRegion(selected)
+    show(15)
+  }
   const [targetTech, target] = useState<string>()
   const [other, focus] = useState(0)
   const [suggested, recommend] = useState<number>()
@@ -172,6 +181,20 @@ export function App({ session }: { session: Session }) {
   }, [game.month, atRisk])
   function dialogContent() {
     switch (page) {
+      case 15:
+        return (
+          <Tenders
+            game={game}
+            initial={region}
+            go={show}
+            inspect={inspect}
+            study={study}
+            send={(a) => {
+              send(a)
+              if (prefs.sound) playCue('purchase')
+            }}
+          />
+        )
       case 14:
         return <Research game={game} act={action} initial={targetTech} />
       case 0:
@@ -180,6 +203,7 @@ export function App({ session }: { session: Session }) {
         return (
           <Compute
             game={game}
+            trade={() => trade()}
             send={send}
             study={study}
             onPurchase={() => {
@@ -335,6 +359,7 @@ export function App({ session }: { session: Session }) {
       }}
     >
       <Hud
+        trade={trade}
         touring={touring}
         tour={tour}
         game={game}

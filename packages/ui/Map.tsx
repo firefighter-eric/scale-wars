@@ -1,3 +1,5 @@
+import { LeaseLayer, LeaseMap } from './LeaseMap.tsx'
+import type { Region } from '../../content/regions.ts'
 import { useRef, useEffect, useState, memo, type CSSProperties } from 'react'
 import { geoEquirectangular, geoPath } from 'd3-geo'
 import { feature, mesh } from 'topojson-client'
@@ -188,8 +190,8 @@ const compactPins = [
 ] as const
 const landscapePins = [
   [10, 47],
-  [27, 26],
-  [32, 46],
+  [27.5, 24],
+  [34, 47],
   [47, 15],
   [90, 30],
   [68, 56],
@@ -204,12 +206,14 @@ function positions() {
   return window.innerWidth <= 620 ? compactPins : defaultPins
 }
 export function World({
+  trade,
   watch,
   game,
   inspect,
   shares,
 }: {
   game: Game
+  trade: (region: Region) => void
   watch: number | null
   inspect: (id: number) => void
   shares: number[]
@@ -220,6 +224,7 @@ export function World({
     window.addEventListener('resize', update)
     return () => window.removeEventListener('resize', update)
   }, [])
+  const [lease, leases] = useState(false)
   const [mode, setMode] = useState(0)
   const [menu, showMenu] = useState(false)
   const [scale, zoom] = useState(1)
@@ -269,73 +274,92 @@ export function World({
         }}
       >
         <Geography />
-        <svg className="routes" viewBox="0 0 1200 720" preserveAspectRatio="none" fill="none">
-          {connections.map((d, i) => {
-            const active = routes[i]!.includes(focus)
-            return (
-              <g key={d}>
+        {lease ? (
+          <LeaseMap game={game} scale={scale} trade={trade} cities={cities} />
+        ) : (
+          <>
+            <svg className="routes" viewBox="0 0 1200 720" preserveAspectRatio="none" fill="none">
+              {connections.map((d, i) => {
+                const active = routes[i]!.includes(focus)
+                return (
+                  <g key={d}>
+                    <path
+                      d={d}
+                      stroke={active ? '#49eac0' : '#6abaff'}
+                      strokeWidth={active ? 1.6 : 1.1}
+                      strokeDasharray="5 5"
+                      opacity={active ? 0.78 : 0.45}
+                    />
+                    <circle
+                      className="packet"
+                      r={active ? 3.2 : 2}
+                      fill={active ? '#86ffe3' : '#a2d5ff'}
+                    >
+                      <animateMotion
+                        path={d}
+                        dur={5 + (i % 6) + 's'}
+                        begin={-i * 1.3 + 's'}
+                        repeatCount="indefinite"
+                      />
+                    </circle>
+                  </g>
+                )
+              })}
+              {labs.map((l, i) => (
                 <path
-                  d={d}
-                  stroke={active ? '#49eac0' : '#6abaff'}
-                  strokeWidth={active ? 1.6 : 1.1}
-                  strokeDasharray="5 5"
-                  opacity={active ? 0.78 : 0.45}
+                  key={i}
+                  d={`M${cities[l.hub]!.join(' ')} L${pins[i]![0] * 12} ${pins[i]![1] * 7.2}`}
+                  stroke={l.color}
+                  strokeWidth="1.35"
+                  opacity=".8"
                 />
-                <circle className="packet" r={active ? 3.2 : 2} fill={active ? '#86ffe3' : '#a2d5ff'}>
-                  <animateMotion
-                    path={d}
-                    dur={5 + (i % 6) + 's'}
-                    begin={-i * 1.3 + 's'}
-                    repeatCount="indefinite"
-                  />
-                </circle>
-              </g>
-            )
-          })}
-          {labs.map((l, i) => (
-            <path
-              key={i}
-              d={`M${cities[l.hub]!.join(' ')} L${pins[i]![0] * 12} ${pins[i]![1] * 7.2}`}
-              stroke={l.color}
-              strokeWidth="1.35"
-              opacity=".8"
-            />
-          ))}
-          {cities.map(([cx, cy], i) => (
-            <g key={i} fill={focus === i ? '#52ffd2' : '#83ceff'}>
-              <circle cx={cx} cy={cy} r={i < 5 ? 10 : 6} opacity=".22" />
-              <circle className="node" cx={cx} cy={cy} r={i < 5 ? 4 : 2.4} />
-            </g>
-          ))}
-        </svg>
-        {labs.map((l, i) => (
-          <button
-            key={i}
-            aria-label={'地图 · ' + l.name}
-            className={
-              'marker ' + (i === game.player ? 'mine' : '') + (game.labs[i]!.cash < 0 ? ' out' : '')
-            }
-            style={
-              {
-                left: pins[i]![0] + '%',
-                top: pins[i]![1] + '%',
-                '--tone': l.color,
-                transform: 'translate(-50%,-50%) scale(' + 1 / scale + ')',
-              } as CSSProperties
-            }
-            onClick={() => inspect(i)}
-          >
-            <span>
-              <Logo id={i} />
-              {watch === i && <Star className="watchedStar" size={15} fill="#ffcf7a" />}
-            </span>
-            <strong>
-              {l.name}
-              {mode > 0 && <em>{tag(i)}</em>}
-            </strong>
-          </button>
-        ))}
+              ))}
+              {cities.map(([cx, cy], i) => (
+                <g key={i} fill={focus === i ? '#52ffd2' : '#83ceff'}>
+                  <circle cx={cx} cy={cy} r={i < 5 ? 10 : 6} opacity=".22" />
+                  <circle className="node" cx={cx} cy={cy} r={i < 5 ? 4 : 2.4} />
+                </g>
+              ))}
+            </svg>
+            {labs.map((l, i) => (
+              <button
+                key={i}
+                aria-label={'地图 · ' + l.name}
+                className={
+                  'marker ' + (i === game.player ? 'mine' : '') + (game.labs[i]!.cash < 0 ? ' out' : '')
+                }
+                style={
+                  {
+                    left: pins[i]![0] + '%',
+                    top: pins[i]![1] + '%',
+                    '--tone': l.color,
+                    transform: 'translate(-50%,-50%) scale(' + 1 / scale + ')',
+                  } as CSSProperties
+                }
+                onClick={() => inspect(i)}
+              >
+                <span>
+                  <Logo id={i} />
+                  {watch === i && <Star className="watchedStar" size={15} fill="#ffcf7a" />}
+                </span>
+                <strong>
+                  {l.name}
+                  {mode > 0 && <em>{tag(i)}</em>}
+                </strong>
+              </button>
+            ))}
+          </>
+        )}
       </div>
+      <LeaseLayer
+        game={game}
+        on={lease}
+        change={() => {
+          leases(!lease)
+          showMenu(false)
+          adjust(1)
+        }}
+      />
       <div className="layers">
         <button
           className="glass"
@@ -344,7 +368,7 @@ export function World({
           onClick={() => showMenu(!menu)}
         >
           <Layers3 size={16} />
-          {modes[mode]}
+          {lease ? '区域租约' : modes[mode]}
           <ChevronDown size={14} />
         </button>
         {menu && (
@@ -353,12 +377,13 @@ export function World({
               <button
                 key={label}
                 onClick={() => {
+                  leases(false)
                   setMode(i)
                   showMenu(false)
                 }}
               >
                 {label}
-                {mode === i && <Check size={14} />}
+                {!lease && mode === i && <Check size={14} />}
               </button>
             ))}
           </div>

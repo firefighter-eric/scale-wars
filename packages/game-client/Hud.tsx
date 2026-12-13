@@ -1,5 +1,6 @@
+import type { Region } from '../../content/regions.ts'
 import { hasReleased, releaseProjection } from '../simulation/competition.ts'
-import { advice } from '../simulation/outlook.ts'
+import { advice, monthsToRelease } from '../simulation/outlook.ts'
 import { myBid, staff, contenders, deadline } from '../simulation/talent.ts'
 import { recruitment } from '../../content/talent.ts'
 import { installed, cluster } from '../simulation/compute.ts'
@@ -59,6 +60,7 @@ type Props = PreferencesControl & {
   oneMonth: () => void
   running: boolean
   run: (v: boolean) => void
+  trade: (region?: Region) => void
   modal: boolean
   touring: boolean
   tour: (on: boolean) => void
@@ -77,6 +79,7 @@ export function Hud({
   prefs,
   change,
   modal,
+  trade,
   touring,
   tour,
 }: Props) {
@@ -85,7 +88,7 @@ export function Hud({
   const lab = labs[game.player]!
   const finance = stats[game.player]!
   const rank = 1 + game.labs.filter((l) => l.cash >= 0 && l.score > me.score).length
-  const left = rate(me) > 0 ? Math.ceil((100 - me.progress) / rate(me)) : null
+  const left = rate(me) > 0 ? monthsToRelease(me) : null
   const resources = [
     { label: '现金储备', value: money(me.cash), Icon: CircleDollarSign, p: 4 },
     {
@@ -156,6 +159,7 @@ export function Hud({
         </div>
         {world && (
           <World
+            trade={trade}
             watch={watch?.id ?? null}
             key={game.seed}
             game={game}
