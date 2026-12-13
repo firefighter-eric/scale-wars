@@ -1,6 +1,6 @@
 # 架构决策记录（ADR）
 
-目前没有已接受的技术决策。候选项见[工程说明](../engineering/README.md)。
+[ADR-0001 · 首版采用独立模拟和单机 Web 界面](0001-web-simulation.md) · v0.1 已采用。
 
 跨模块边界、持久化格式、运行平台或主要依赖发生长期变化时，复制[决策模板](../../agents/templates/architecture-decision.md)，以 `NNNN-short-title.md` 命名，在此索引登记编号、状态和链接。
 

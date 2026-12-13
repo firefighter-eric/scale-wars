@@ -1,6 +1,6 @@
 # 验证策略
 
-当前仅有文档。检查相对链接、目录职责、设计状态和提交差异。游戏实现后按风险增加下列验证。
+当前使用 [Node 测试](game.test.ts) 和 [Chrome 试玩](playtest.md)。运行 `npm run check` 和 `npm run simulate`。后续可按下列职责拆分。
 
 | 位置 | 要验证的问题 |
 | --- | --- |

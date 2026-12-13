@@ -1,0 +1,54 @@
+import { recommend } from '../src/simulation/research.ts'
+import { start, step, type Action } from '../src/simulation/game.ts'
+import { labs } from '../content/labs.ts'
+
+export function simulate(player: number, seed: number, strategy: 'tech' | 'market' | 'baseline') {
+  let g = start(player, seed)
+  const act = (a: Action) => {
+    g = step(g, a)
+  }
+  if (strategy !== 'baseline') {
+    act({ type: 'gpu' })
+    act({ type: 'allocate', value: strategy === 'tech' ? 70 : 45 })
+    if (strategy === 'market') {
+      act({ type: 'track', value: 2 })
+      act({ type: 'price', value: 0 })
+    }
+  }
+  for (let n = 0; n < 300 && !g.end; n++) {
+    const l = g.labs[player]!
+    const target = recommend(l, strategy === 'tech' ? 2 : 3)
+    if (g.event !== null)
+      act({
+        type: 'choose',
+        value: strategy === 'tech' && l.cash >= 15 ? [1, 1, 0, 1, 0][g.event]! : g.event === 2 ? 1 : 0,
+      })
+    else if (l.progress >= 100)
+      act({ type: 'release', open: strategy === 'market' || (strategy === 'tech' && l.tier === 0) })
+    else if (strategy === 'tech' && l.tier === 1 && l.track !== 1 && l.id === 1)
+      act({ type: 'track', value: 1 })
+    else if (strategy !== 'baseline' && target && !l.project && l.cash > 35 && l.known.length < 7)
+      act({ type: 'research', id: target.id, policy: strategy === 'tech' ? 1 : 2 })
+    else if (strategy !== 'baseline' && l.cash < 10 && l.funding < 3) act({ type: 'fund' })
+    else if (strategy === 'market' && l.cash > 105 && l.gpu < 1024) act({ type: 'gpu' })
+    else if (strategy === 'tech' && l.cash > 47 && l.team < 42) act({ type: 'team' })
+    else if (strategy === 'tech' && l.cash > 68 && l.gpu < 768) act({ type: 'gpu' })
+    else act({ type: 'tick' })
+  }
+  if (!g.end) throw new Error('对局没有结束')
+  return g
+}
+
+if (import.meta.main) {
+  const table = labs.map(({ name }, i) => {
+    const row: Record<string, string | number> = { name }
+    for (const strategy of ['baseline', 'market', 'tech'] as const) {
+      const games = Array.from({ length: 38 }, (_, s) => simulate(i, s, strategy))
+      row[strategy] = games.filter((g) => g.end?.winner === i).length
+      row[strategy + 'Months'] = Math.round(games.reduce((n, g) => n + g.month, 0) / games.length)
+    }
+    return row
+  })
+  console.log('每个阵营、每种策略各跑 38 个种子。表中为胜局数和平均月数。')
+  console.table(table)
+}

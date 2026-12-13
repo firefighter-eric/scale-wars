@@ -1,5 +1,7 @@
 # 游戏设计
 
+[首版玩法与后续构想](game/season-one.md)
+
 从[一局游戏](game/README.md)开始。机制拆到[系统设计](systems/README.md)，界面行为放入[交互设计](ui/README.md)，视觉目标放入[美术方向](art/README.md)。首次形成独立经济模型、叙事或原型时，分别使用 `economy/`、`narrative/`、`prototypes/`。
 
 ## 状态

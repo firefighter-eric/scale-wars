@@ -1,0 +1,331 @@
+import { byId, policies, plans } from '../../content/tech.ts'
+import {
+  type Research,
+  type Disclosure,
+  emptyResearch,
+  progressResearch,
+  begin,
+  bonus,
+  blueprint,
+  opponentResearch,
+  availablePlans,
+} from './research.ts'
+import { labs, events, prices, tracks } from '../../content/labs.ts'
+
+export const limit = 120
+export const stamp = (month: number) =>
+  `${2017 + Math.floor(month / 12)}.${String((month % 12) + 1).padStart(2, '0')}`
+export const money = (n: number) => (n < 0 ? '−' : '') + '$' + Math.abs(n).toFixed(1) + 'M'
+export type Lab = Research & {
+  id: number
+  cash: number
+  gpu: number
+  team: number
+  score: number
+  progress: number
+  allocation: number
+  tier: number
+  track: number
+  price: number
+  appeal: number
+  funding: number
+  streak: number
+}
+export type Game = {
+  version: 2
+  disclosures: Disclosure
+  month: number
+  player: number
+  seed: number
+  labs: Lab[]
+  news: { month: number; text: string; id: number }[]
+  event: number | null
+  end: { winner: number; reason: string } | null
+}
+export type Action =
+  | { type: 'research'; id: string; policy: number }
+  | { type: 'plan'; value: number }
+  | { type: 'tick' | 'gpu' | 'team' | 'fund' }
+  | { type: 'allocate' | 'price' | 'track' | 'choose'; value: number }
+  | { type: 'release'; open: boolean }
+
+function report(g: Game, text: string, id = g.player) {
+  g.news.unshift({ month: g.month, text, id })
+  if (g.news.length > 100) g.news.pop()
+}
+
+export function start(player = 0, seed = 42): Game {
+  const game: Game = {
+    version: 2,
+    disclosures: {},
+    month: 0,
+    player,
+    seed,
+    event: null,
+    end: null,
+    labs: labs.map(({ skill }, id) => ({
+      ...emptyResearch(),
+      id,
+      cash: 80,
+      score: skill,
+      team: id === 3 ? 30 : 24,
+      gpu: 256,
+      progress: id === player ? 36 : 12 + ((seed + id * 17) % 38),
+      allocation: 70,
+      tier: 0,
+      track: 0,
+      price: 1,
+      appeal: id === 7 ? 1.3 : 1,
+      funding: 0,
+      streak: 0,
+    })),
+    news: [],
+  }
+  report(game, '全球 AI 竞赛开启，十家实验室入场', -1)
+  report(game, '首轮融资到账，初始资金 $80M')
+  report(game, `${labs[player]!.line}-1 启动预训练`)
+  return game
+}
+
+export const capacityCost = (l: Lab) =>
+  Math.round((l.id === 2 ? 14 : 20) * (1 - bonus(l, 'cost') / 100) * 10) / 10
+export const talentCost = (l: Lab) => (l.id === 6 ? 6 : 12)
+export const operatingGPU = (l: Lab) => l.gpu * (l.project ? 0.8 : 1)
+export const rate = (l: Lab) =>
+  (7.8 *
+    Math.sqrt((l.gpu * l.allocation) / 17920) *
+    Math.pow((l.team / 24) * (l.id === 1 ? 1.25 : 1), 0.45) *
+    (l.id === 5 ? 1.14 : 1) *
+    tracks[l.track]!.speed *
+    blueprint(l).speed *
+    (1 + bonus(l, 'speed') / 100) *
+    (l.project ? 0.8 : 1)) /
+  (1 + l.tier * 0.19)
+export const gain = (l: Lab) =>
+  Math.round(tracks[l.track]!.gain * (l.id === 0 ? 1.1 : 1)) +
+  bonus(l, 'gain') +
+  bonus(l, (['dense', 'reason', 'small'] as const)[l.track]!) +
+  blueprint(l).gain
+export const burn = (l: Lab) => (l.id === 9 ? 0.5 : 1) + l.team * 0.07 + (l.gpu / 128) * 0.6
+export const model = (l: Lab, next = false) => labs[l.id]!.line + '-' + (l.tier + (next ? 1 : 0))
+
+export function market(g: Game) {
+  const weights = g.labs.map((l) =>
+    l.cash < 0
+      ? 0
+      : Math.pow(l.score, 1.45) *
+        l.appeal *
+        (1 + bonus(l, 'demand') / 100) *
+        prices[l.price]!.demand *
+        Math.pow((operatingGPU(l) * (100 - l.allocation)) / 100, 0.78),
+  )
+  const total = weights.reduce((a, b) => a + b, 0) || 1
+  return g.labs.map((l, i) => {
+    const share = weights[i]! / total
+    const income =
+      share *
+      (37 + g.month * 0.65) *
+      prices[l.price]!.price *
+      (l.id === 4 ? 1.15 : 1) *
+      (1 - l.funding * 0.12) *
+      (1 + bonus(l, 'revenue') / 100)
+    return { share: share * 100, income, net: income - burn(l) }
+  })
+}
+
+function release(g: Game, l: Lab, open: boolean) {
+  if (l.progress < 100) return
+  l.score += gain(l)
+  l.tier++
+  l.progress = 0
+  if (l.track === 2) l.appeal += 0.2
+  if (open) {
+    l.appeal += l.id === 8 ? 0.9 : 0.45
+    for (const rival of g.labs) {
+      if (rival.cash >= 0 && rival.score < l.score) rival.progress = Math.min(100, rival.progress + 16)
+    }
+  } else l.cash += 8
+  report(g, `${labs[l.id]!.name} ${open ? '开源' : '发布'} ${model(l)} · 能力 ${l.score}`, l.id)
+  if (l.score >= 100) g.end = { winner: l.id, reason: '率先发布 AGI 模型' }
+}
+
+// Rivals use their own runway, the shared market and their chosen specialization.
+function rival(g: Game, l: Lab, pressure: boolean) {
+  if (l.progress >= 100) release(g, l, ([5, 8, 4].includes(l.id) || pressure) && l.cash > 24)
+  if (l.cash < 12 && l.funding < 3) {
+    l.funding++
+    l.cash += 35
+  }
+  const invest = (g.month + l.id * 2) % 11 === 0
+  if (invest && l.cash > 44) {
+    if ([1, 3, 6].includes(l.id) || l.gpu > l.team * 12) {
+      l.cash -= talentCost(l)
+      l.team += 6
+    } else {
+      l.cash -= capacityCost(l)
+      l.gpu += 128
+    }
+  }
+  if (l.progress === 0) l.track = [3, 1].includes(l.id) ? 1 : [4, 7].includes(l.id) ? 2 : 0
+  l.allocation = l.cash < 24 ? 35 : l.cash > 68 ? 75 : 60
+  l.price = l.cash < 18 ? 2 : pressure || [7, 4].includes(l.id) ? 0 : 1
+  opponentResearch(g, l, pressure)
+  if (l.progress === 0) l.plan = -1
+  if (pressure) l.allocation = Math.min(l.allocation, 55)
+}
+
+function checkMarket(g: Game) {
+  const leader = g.labs.find((l) => l.cash >= 80 && l.streak >= 6)
+  if (leader) g.end = { winner: leader.id, reason: '连续 6 个月占据 40% 市场且持有 $80M' }
+}
+
+function advance(g: Game) {
+  const me = g.labs[g.player]!
+  if (me.progress >= 100) return
+  const data = market(g)
+  g.month++
+  for (const l of g.labs) {
+    if (l.cash < 0) continue
+    l.streak = data[l.id]!.share >= 40 ? l.streak + 1 : 0
+    l.cash += data[l.id]!.net
+    if (l.cash < 0) {
+      report(g, labs[l.id]!.name + ' 资金耗尽，退出竞赛', l.id)
+      continue
+    }
+    l.progress = Math.min(100, l.progress + rate(l))
+    const project = l.project
+    const mode = progressResearch(g, l)
+    if (project && mode !== undefined && (l.id === g.player || mode > 0))
+      report(
+        g,
+        labs[l.id]!.name + ' · ' + byId.get(project.id)!.name + ' · ' + (policies[mode] ?? '研究完成'),
+        l.id,
+      )
+  }
+  if (me.cash < 0) {
+    g.end = { winner: -1, reason: '现金耗尽，实验室停止运营' }
+    return
+  }
+  const threat = data.findIndex((m) => m.share >= 30)
+  if (threat >= 0 && g.month % 6 === 0)
+    report(g, labs[threat]!.name + ' 份额达到 30%，同行发起价格战', threat)
+  for (const l of g.labs) {
+    if (l.id !== g.player && l.cash >= 0) rival(g, l, threat >= 0 && threat !== l.id)
+    if (g.end) return
+  }
+  checkMarket(g)
+  if (g.end) return
+  if (g.month >= limit) {
+    const leader = g.labs
+      .filter((l) => l.cash >= 0)
+      .sort((a, b) => b.score - a.score || b.cash - a.cash)[0]!
+    g.end = { winner: leader.id, reason: '十年期满，已发布模型能力领先（同分比较现金）' }
+    return
+  }
+  if (me.progress >= 100) report(g, model(me, true) + ' 训练完成，等待发布')
+  const index = events.findIndex((e) => e.month === g.month)
+  if (index !== -1) g.event = index
+}
+
+export function step(state: Game, action: Action): Game {
+  if (state.end || (state.event !== null && action.type !== 'choose')) return state
+  const g = structuredClone(state)
+  const l = g.labs[g.player]!
+  switch (action.type) {
+    case 'research': {
+      const t = byId.get(action.id)
+      if (t && !l.project) {
+        begin(g, l, t, action.policy)
+        if (l.project) report(g, '立项 · ' + t.name)
+      }
+      break
+    }
+    case 'plan': {
+      const p = plans[action.value]
+      if (
+        l.progress < 100 &&
+        l.plan !== action.value &&
+        (action.value === -1 || (p && availablePlans(l).includes(p)))
+      ) {
+        const old = blueprint(l)
+        l.plan = action.value
+        if (old !== blueprint(l)) l.progress = 0
+      }
+      break
+    }
+    case 'tick':
+      advance(g)
+      break
+    case 'allocate':
+      if (Number.isInteger(action.value) && action.value >= 0 && action.value <= 100)
+        l.allocation = action.value
+      break
+    case 'track':
+      if (tracks[action.value] && l.track !== action.value && l.progress < 100) {
+        l.progress = 0
+        l.track = action.value
+        report(g, '切换至' + tracks[l.track]!.title + '，重新训练')
+      }
+      break
+    case 'price':
+      if (prices[action.value]) l.price = action.value
+      break
+    case 'release':
+      release(g, l, action.open)
+      break
+    case 'team':
+      if (l.cash >= talentCost(l)) {
+        l.cash -= talentCost(l)
+        l.team += 6
+        report(g, '6 位研究员加入团队')
+      }
+      break
+    case 'gpu':
+      if (l.cash >= capacityCost(l)) {
+        l.cash -= capacityCost(l)
+        l.gpu += 128
+        report(g, '新增 128 张 GPU')
+      }
+      break
+    case 'fund':
+      if (l.funding < 3) {
+        l.cash += 35
+        l.funding++
+        report(g, '新一轮融资到账 $35M')
+      }
+      break
+    case 'choose': {
+      if (g.event === null || ![0, 1].includes(action.value)) break
+      const second = action.value === 1
+      if (g.event === 2 && !second && l.cash < 12) break
+      switch (g.event) {
+        case 0:
+          if (second) l.gpu += 128
+          else l.cash += 18
+          break
+        case 1:
+          if (!second) l.appeal += 0.6
+          l.progress = Math.max(0, Math.min(100, l.progress + (second ? 20 : -18)))
+          break
+        case 2:
+          if (second) l.progress = Math.min(100, l.progress + 15)
+          else {
+            l.cash -= 12
+            l.team += 12
+          }
+          break
+        case 3:
+          if (second) l.team += 6
+          else l.appeal += 0.8
+          break
+        case 4:
+          if (second) l.gpu += 256
+          else l.cash += 25
+          break
+      }
+      report(g, events[g.event]!.choices[action.value]!)
+      g.event = null
+    }
+  }
+  return g
+}
