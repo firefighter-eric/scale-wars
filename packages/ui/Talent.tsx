@@ -1,4 +1,7 @@
-import { useState, type CSSProperties } from 'react'
+import { focusPanel } from './focus.ts'
+import { Interview } from './Interview.tsx'
+import type { ScenePreferences } from '../renderer/SceneGuard.tsx'
+import { useState, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import {
   ArrowRight,
   BadgeCheck,
@@ -8,6 +11,7 @@ import {
   Coins,
   GraduationCap,
   Handshake,
+  MessageCircle,
   Minus,
   Plus,
   UsersRound,
@@ -67,11 +71,16 @@ function power(p: Expert, months = 0) {
   return professions[p.role].stat + (p.role === 'power' ? ' −' : ' +') + output(p, months) + '%'
 }
 type Props = { game: Game; send: (a: Action) => void }
-function RecordCard({ p, contract }: { p: Expert; contract?: Contract }) {
+function RecordCard({ p, contract, meet }: { p: Expert; contract?: Contract; meet: () => void }) {
   const nature = professions[p.role]
   return (
     <div className="staffIdentity" style={tint(p)}>
-      <Portrait profile={p} />
+      <button className="meetButton" aria-label={'面谈 ' + p.name} onClick={meet}>
+        <Portrait profile={p} />
+        <span>
+          <MessageCircle size={14} /> 面谈
+        </span>
+      </button>
       <div>
         <small>
           {nature.label} · {levels[p.level].label}
@@ -106,11 +115,17 @@ function Performance({ game, after }: { game: Game; after: Lab }) {
     </div>
   )
 }
-function Auction({ game, p, send }: Props & { p: Expert }) {
+function Auction({
+  game,
+  p,
+  send,
+  meet,
+  premium,
+  setPremium,
+}: Props & { p: Expert; meet: () => void; premium: number; setPremium: (value: number) => void }) {
   const me = game.labs[game.player]!
   const current = myBid(game)
   const mine = current?.id === p.id
-  const [premium, set] = useState(mine ? current.premium : 0)
   const offer = { id: p.id, lab: me.id, premium }
   const { leads, ranking, issue, cost, due } = terms(game, offer)
   const level = levels[p.level]
@@ -120,7 +135,7 @@ function Auction({ game, p, send }: Props & { p: Expert }) {
   const title = mine ? '调整报价' : current ? '改投' + p.name : '递交意向'
   return (
     <>
-      <RecordCard p={p} />
+      <RecordCard p={p} meet={meet} />
       <div className="salaryLine">
         <span>
           <CalendarClock />
@@ -138,14 +153,14 @@ function Auction({ game, p, send }: Props & { p: Expert }) {
         <div>
           <span>签约金 {me.id === 6 ? '· 补贴一半' : ''}</span>
           <div className="stepper">
-            <button aria-label="减少签约金" disabled={!premium} onClick={() => set(premium - 1)}>
+            <button aria-label="减少签约金" disabled={!premium} onClick={() => setPremium(premium - 1)}>
               <Minus />
             </button>
             <b>{money(level.bonus + premium)}</b>
             <button
               aria-label="增加签约金"
               disabled={premium >= rules.maxPremium}
-              onClick={() => set(premium + 1)}
+              onClick={() => setPremium(premium + 1)}
             >
               <Plus />
             </button>
@@ -182,7 +197,7 @@ function Auction({ game, p, send }: Props & { p: Expert }) {
             className="withdraw"
             onClick={() => {
               send({ type: 'withdraw' })
-              set(0)
+              setPremium(0)
             }}
           >
             撤回对{expert(current.id).name}的报价
@@ -213,7 +228,7 @@ function Auction({ game, p, send }: Props & { p: Expert }) {
   )
 }
 
-function Assignment({ game, p, c, send }: Props & { p: Expert; c: Contract }) {
+function Assignment({ game, p, c, send, meet }: Props & { p: Expert; c: Contract; meet: () => void }) {
   const me = game.labs[game.player]!
   const cost = renewFee(me, c.id)
   const level = levels[p.level]
@@ -222,7 +237,7 @@ function Assignment({ game, p, c, send }: Props & { p: Expert; c: Contract }) {
   const due = c.left <= rules.renewWindow
   return (
     <>
-      <RecordCard p={p} contract={c} />
+      <RecordCard p={p} contract={c} meet={meet} />
       <div className="salaryLine">
         <span>
           已入职 <b>{c.months} 个月</b>
@@ -302,7 +317,12 @@ function Assignment({ game, p, c, send }: Props & { p: Expert; c: Contract }) {
   )
 }
 
-export function Talent({ game, send, initial }: Props & { initial?: string }) {
+export function Talent({
+  game,
+  send,
+  initial,
+  prefs,
+}: Props & { initial?: string; prefs: ScenePreferences }) {
   const me = game.labs[game.player]!
   const bidding = myBid(game)
   const due = me.leads.find((c) => c.left <= rules.renewWindow)
@@ -321,14 +341,61 @@ export function Talent({ game, send, initial }: Props & { initial?: string }) {
   const active = me.leads.find((c) => c.id === chosen)
   const months = deadline(game.month)
   const expand = talentCost(me)
+  const [meeting, talk] = useState(false)
+  const [draft, write] = useState<number>()
+  const switchList = (team: boolean) => {
+    if (team !== inside) write(undefined)
+    showTeam(team)
+  }
+  const choose = (id: string) => {
+    if (chosen !== id) write(undefined)
+    select(id)
+  }
+  const focusOnChange = useRef<string | null>(null)
+  useLayoutEffect(() => {
+    const selector = focusOnChange.current
+    if (!selector) return
+    focusOnChange.current = null
+    const el = document.querySelector<HTMLButtonElement>('dialog .people ' + selector)
+    if (!el) return
+    el.closest('dialog')?.scrollTo(0, 0)
+    focusPanel(el)
+  }, [meeting])
+  const meet = () => {
+    if (!person) return
+    focusOnChange.current = '.meetingTabs [aria-pressed=true]'
+    talk(true)
+  }
+  const returnTo = (selector = '.meetButton') => {
+    focusOnChange.current = selector
+    talk(false)
+  }
+  if (meeting && person)
+    return (
+      <Interview
+        game={game}
+        p={person}
+        prefs={prefs}
+        portrait={<Portrait profile={person} />}
+        back={() => returnTo()}
+        fill={(premium) => {
+          write(premium)
+          returnTo('.bidActions .main:enabled, .bidActions:has(.main:disabled) .withdraw')
+        }}
+        switchJob={() => {
+          send({ type: 'assignment', id: person.id })
+          returnTo('.jobs [aria-pressed=true]')
+        }}
+      />
+    )
   return (
     <div className="people">
       <div className="peopleMenu">
         <div className="controlStrip">
-          <button aria-pressed={!inside} onClick={() => showTeam(false)}>
+          <button aria-pressed={!inside} onClick={() => switchList(false)}>
             招募市场
           </button>
-          <button aria-pressed={inside} onClick={() => showTeam(true)}>
+          <button aria-pressed={inside} onClick={() => switchList(true)}>
             我的专家 {me.leads.length}/{rules.slots}
           </button>
         </div>
@@ -363,7 +430,7 @@ export function Talent({ game, send, initial }: Props & { initial?: string }) {
             return (
               <button
                 key={id}
-                onClick={() => select(id)}
+                onClick={() => choose(id)}
                 style={tint(p)}
                 aria-pressed={chosen === id}
                 aria-label={'查看专家 ' + p.name}
@@ -381,7 +448,7 @@ export function Talent({ game, send, initial }: Props & { initial?: string }) {
             )
           })}
           {inside && me.leads.length < rules.slots && (
-            <button className="openSlot" onClick={() => showTeam(false)}>
+            <button className="openSlot" onClick={() => switchList(false)}>
               <UserPlus />
               <span>
                 空余 {rules.slots - me.leads.length} 个席位<small>前往招募市场</small>
@@ -392,16 +459,24 @@ export function Talent({ game, send, initial }: Props & { initial?: string }) {
         <section className="profile">
           {person ? (
             active ? (
-              <Assignment key={person.id} game={game} p={person} c={active} send={send} />
+              <Assignment key={person.id} game={game} p={person} c={active} send={send} meet={meet} />
             ) : (
-              <Auction key={person.id} game={game} p={person} send={send} />
+              <Auction
+                key={person.id}
+                game={game}
+                p={person}
+                send={send}
+                meet={meet}
+                premium={draft ?? (bidding?.id === person.id ? bidding.premium : 0)}
+                setPremium={write}
+              />
             )
           ) : (
             <div className="vacancy">
               <UsersRound size={46} />
               <h3>还没有签约专家</h3>
               <p>选择一位候选人递交意向，推进到下季度后查看签约结果。聘用后可以切换专项和带教。</p>
-              <button className="main" onClick={() => showTeam(false)}>
+              <button className="main" onClick={() => switchList(false)}>
                 选择候选人
               </button>
             </div>

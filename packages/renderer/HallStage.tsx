@@ -1,9 +1,8 @@
-import { lazy, Suspense, useCallback, useRef, useState, useEffect, type CSSProperties } from 'react'
+import { lazy, Suspense, type CSSProperties } from 'react'
 import { Maximize2, Minimize2, Eye, RotateCcw } from 'lucide-react'
-import { SceneError, supports3D } from './SceneGuard.tsx'
+import { SceneError, usePanelScene, type ScenePreferences } from './SceneGuard.tsx'
 import { rackX, outline, projectHall, type Room } from './hall.ts'
 import type { Upgrade } from '../../content/compute.ts'
-import type { PreferencesControl } from '../game-client/preferences.ts'
 
 const Stage = lazy(() => import('./HallScene.tsx'))
 const plates = import.meta.glob<string>('../../assets/runtime/hall/hall-*.webp', {
@@ -13,7 +12,7 @@ const plates = import.meta.glob<string>('../../assets/runtime/hall/hall-*.webp',
 })
 type Props = {
   room: Room
-  prefs: Pick<PreferencesControl['prefs'], 'quality' | 'night' | 'motion'>
+  prefs: ScenePreferences
   expand: () => void
   compare: () => void
   large: boolean
@@ -111,28 +110,7 @@ function TouchLayer({ room, onRack, onUtility, live }: Props & { live: boolean }
 }
 export function HallStage(props: Props) {
   const { room, prefs, compare, expand, large, canPreview } = props
-  const [failed, fail] = useState(() => prefs.quality !== 'static' && !supports3D())
-  const [loaded, setReady] = useState(false)
-  const [visible, setVisible] = useState(!document.hidden)
-  const [inView, intersect] = useState(true)
-  const frame = useRef<HTMLDivElement>(null)
-  const ready = useCallback(() => setReady(true), [])
-  const fallback = useCallback(() => fail(true), [])
-  const dynamic = prefs.quality !== 'static' && !failed
-  const live = dynamic && loaded
-  useEffect(() => {
-    const change = () => setVisible(!document.hidden)
-    document.addEventListener('visibilitychange', change)
-    const observer =
-      typeof IntersectionObserver === 'function'
-        ? new IntersectionObserver((entries) => intersect(!!entries[0]?.isIntersecting))
-        : null
-    observer?.observe(frame.current!)
-    return () => {
-      observer?.disconnect()
-      document.removeEventListener('visibilitychange', change)
-    }
-  }, [])
+  const { ready, fallback, frame, dynamic, live, animate } = usePanelScene(prefs)
   return (
     <div
       className="rackStage"
@@ -159,7 +137,7 @@ export function HallStage(props: Props) {
                 <Stage
                   room={room}
                   night={prefs.night}
-                  animate={prefs.motion && visible && inView}
+                  animate={animate}
                   detailed={prefs.quality === 'high'}
                   onReady={ready}
                   onFailure={fallback}

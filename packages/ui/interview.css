@@ -1,0 +1,562 @@
+.staffIdentity::before {
+  pointer-events: none;
+}
+.meetButton {
+  align-self: flex-end;
+  position: relative;
+  flex: none;
+  border-radius: 10px;
+}
+.meetButton > span:last-child {
+  position: absolute;
+  bottom: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  color: var(--tone);
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--tone) 61%, transparent);
+  background: #0c1f2fef;
+  box-shadow: 0 3px 9px #1118;
+}
+.meetButton:hover > span:last-child {
+  background: var(--tone);
+  color: #0b2033;
+}
+.meeting {
+  display: grid;
+  grid-template-columns: 46% 54%;
+}
+.meetingRoom,
+.meetingNotes {
+  min-width: 0;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+.meetingRoom {
+  background: radial-gradient(ellipse at top, color-mix(in srgb, var(--tone) 22%, #15263b), #0d1b2b 99%);
+  border-right: 1px solid #314359;
+}
+.meetingHeader,
+.employeeTitle,
+.meetingLead,
+.meetingHeader span,
+.speaking,
+.meetingStatus,
+.meetingInfo div,
+.meetingTabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.meetingHeader,
+.employeeTitle,
+.meetingLead,
+.meetingInfo div {
+  justify-content: space-between;
+}
+.meetingHeader button {
+  padding: 6px 12px;
+  color: #c3d5ea;
+  font-weight: 600;
+  font-size: 13px;
+  border: 1px solid #547089;
+  border-radius: 8px;
+  background: #1e3448;
+}
+.meetingHeader span {
+  color: var(--tone);
+  font-size: 13px;
+}
+.meetingView {
+  position: relative;
+  aspect-ratio: 844/648;
+  border-radius: 14px;
+  overflow: hidden;
+  width: 100%;
+  isolation: isolate;
+  background: #12283b;
+  box-shadow: 0 12px 26px #0715246b;
+  user-select: none;
+}
+.meetingView::after {
+  position: absolute;
+  content: '';
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px #e0f6ff2a,
+    inset 0 0 55px #11244742;
+  pointer-events: none;
+}
+.meetingStill,
+.meetingCanvas,
+.meetingStill > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.meetingStill {
+  pointer-events: none;
+}
+.meetingView[data-night='true'] .meetingStill {
+  filter: brightness(0.81) saturate(0.84);
+}
+.meetingStill .portrait {
+  position: absolute;
+  box-shadow: none;
+  left: 22.6777%;
+  top: 9.16%;
+  width: 54.64455%;
+  background: none;
+  overflow: visible;
+}
+.meetingCanvas {
+  opacity: 0;
+}
+.meetingView[data-render='live'] .meetingCanvas {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  main[data-motion='true'] .meetingCanvas {
+    transition: opacity 0.25s ease;
+  }
+}
+.speaking {
+  flex: 1;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 4px;
+}
+.speaking svg {
+  color: var(--tone);
+  margin-top: 2px;
+}
+.body .speaking p {
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.8;
+  margin: 0;
+  color: #e8f6ff;
+}
+.employeeTitle h2 {
+  font-size: 23px;
+  line-height: 1.35;
+  flex-wrap: wrap;
+}
+.employeeTitle small {
+  color: #b2c6dc;
+  font-size: 13px;
+  font-weight: 500;
+}
+.employeeTitle span,
+.employeeTitle svg {
+  font-size: 13px;
+  color: var(--tone);
+  font-weight: 600;
+}
+.employeeTitle span {
+  display: block;
+  margin-top: 4px;
+}
+.meetingTabs {
+  padding: 4px;
+  gap: 3px;
+  background: #091724;
+  border: 1px solid #263f56;
+  border-radius: 10px;
+}
+.meetingTabs button {
+  padding: 8px 5px;
+  flex: 1;
+  font-weight: 600;
+  color: #abc0d1;
+  font-size: 13px;
+  border-radius: 6px;
+}
+.meetingTabs button[aria-pressed='true'] {
+  background: #253f54;
+  color: var(--tone);
+}
+.meetingTabs button:hover {
+  background: #264159;
+}
+.meetingAnswer {
+  flex: 1;
+}
+.meetingLead {
+  margin-bottom: 12px;
+}
+.meetingLead h3 {
+  font-size: 15px;
+}
+.meetingLead b {
+  font-size: 16px;
+  color: var(--tone);
+}
+.affinity {
+  display: flex;
+  gap: 5px;
+  margin: 8px auto 14px;
+}
+.affinity i {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: #2c4155;
+}
+.affinity i[data-on='true'] {
+  background: var(--tone);
+}
+.meetingInfo,
+.contestants,
+.jobPreview {
+  padding: 0 13px;
+  background: #172a3e;
+  border: 1px solid #2a425c;
+  border-radius: 10px;
+}
+.meetingInfo > div,
+.contestants > div,
+.jobPreview > div {
+  min-height: 37px;
+  padding: 7px 0;
+  color: #adc4d8;
+  font-size: 13px;
+}
+.meetingInfo > div + div,
+.contestants > div + div,
+.jobPreview > div + div {
+  border-top: 1px solid #2d4257;
+}
+.meetingInfo b,
+.contestants b,
+.jobPreview b {
+  font-size: 14px;
+  color: white;
+  white-space: nowrap;
+}
+.contestants > div,
+.jobPreview > div {
+  display: grid;
+  gap: 5px;
+  align-items: center;
+  text-align: right;
+  grid-template-columns: minmax(0, 1fr) 15% 15% 17%;
+}
+.contestants > div span:first-child,
+.jobPreview > div span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.contestants .trialBid span,
+.contestants .trialBid b,
+.jobPreview > div:first-child b {
+  color: var(--tone);
+}
+.jobPreview > div {
+  grid-template-columns: minmax(0, 1.2fr) 28% 28%;
+}
+.jobPreview b {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+.jobPreview svg {
+  width: 16px;
+  height: 16px;
+}
+.body .meetingAnswer p {
+  color: #b4c7db;
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.meetingStatus {
+  color: var(--tone);
+  font-size: 13px;
+}
+.meetingActions {
+  margin-top: auto;
+}
+.meetingActions .main {
+  padding: 13px 7px;
+  margin-top: 8px;
+}
+.meetingActions small {
+  display: block;
+  font-size: 12px;
+  color: #a9c0d4;
+}
+@media (max-height: 740px), (max-width: 930px) {
+  .meetingRoom,
+  .meetingNotes {
+    padding: 16px;
+    gap: 12px;
+  }
+  .meetingAnswer > div > div {
+    min-height: 32px;
+    padding: 6px 0;
+  }
+  .body .speaking p {
+    font-size: 14px;
+  }
+  .employeeTitle h2 {
+    font-size: 20px;
+  }
+  .meetingHeader > span {
+    font-size: 12px;
+  }
+  .meetingInfo b,
+  .contestants b,
+  .jobPreview b {
+    font-size: 13px;
+  }
+  .body .meetingAnswer p,
+  .meetingStatus,
+  .meetingInfo > div,
+  .contestants > div,
+  .jobPreview > div {
+    font-size: 12px;
+  }
+  .meetingActions .main {
+    padding: 11px 6px;
+  }
+}
+@media (max-width: 700px) and (min-height: 541px) {
+  .meeting {
+    display: flex;
+    flex-direction: column;
+  }
+  .meetingRoom {
+    border-bottom: 1px solid #334a61;
+    border-right: 0;
+  }
+  .meetingView {
+    max-width: min(318px, 31dvh);
+    margin: 0 auto;
+  }
+  .meetingRoom,
+  .meetingNotes {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .speaking {
+    gap: 7px;
+    padding: 0;
+  }
+  .speaking svg {
+    width: 16px;
+    height: 16px;
+  }
+  .body .speaking p {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .employeeTitle span {
+    font-size: 12px;
+  }
+  .meetingTabs button {
+    font-size: 12px;
+    padding: 7px 2px;
+  }
+  .meetingLead h3 {
+    font-size: 14px;
+  }
+  .meetingInfo,
+  .contestants,
+  .jobPreview {
+    padding: 0 10px;
+  }
+}
+@media (max-height: 540px) {
+  dialog:has(.people.meeting) {
+    width: min(944px, 96vw);
+    max-height: 96dvh;
+  }
+  dialog:has(.people.meeting) .box header {
+    height: 46px;
+    padding: 4px 12px;
+  }
+  dialog:has(.people.meeting) .box header h2 {
+    font-size: 16px;
+  }
+  .meeting {
+    grid-template-columns: 40% 60%;
+  }
+  .meetingRoom,
+  .meetingNotes {
+    gap: 8px;
+    padding: 10px;
+  }
+  .meetingRoom {
+    position: sticky;
+    top: 47px;
+    align-self: start;
+  }
+  .meetingHeader button {
+    font-size: 11px;
+    gap: 4px;
+    padding: 6px;
+  }
+  .meetingHeader > span {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .meetingView {
+    max-width: min(43dvh, 100%);
+    margin: auto;
+  }
+  .speaking {
+    gap: 7px;
+    min-height: 41px;
+    padding: 0;
+  }
+  .body .speaking p {
+    font-size: 11px;
+    line-height: 1.42;
+  }
+  .speaking svg {
+    width: 15px;
+    height: 15px;
+  }
+  .meetingTabs button,
+  .meetingAnswer > div > div,
+  .meetingStatus,
+  .body .meetingAnswer p,
+  .meetingActions small {
+    font-size: 11px;
+  }
+  .meetingLead h3 {
+    font-size: 13px;
+  }
+  .meetingLead b,
+  .employeeTitle h2 {
+    font-size: 15px;
+  }
+  .employeeTitle span,
+  .employeeTitle small {
+    font-size: 11px;
+  }
+  .meetingInfo,
+  .contestants,
+  .jobPreview {
+    padding: 0 8px;
+  }
+  .meetingInfo b,
+  .contestants b,
+  .jobPreview b {
+    font-size: 12px;
+  }
+  .meetingAnswer > div > div {
+    min-height: 26px;
+    padding: 4px 0;
+  }
+  .meetingActions .main {
+    padding: 8px 7px;
+    margin-top: 4px;
+    font-size: 13px;
+  }
+  .meetingLead,
+  .body .meetingAnswer p {
+    margin: 4px 0;
+  }
+  .affinity {
+    margin: 6px auto;
+  }
+}
+@media (min-width: 701px) and (max-width: 770px) {
+  dialog:has(.people.meeting) {
+    width: 96vw;
+  }
+}
+@media (max-height: 600px), (max-width: 700px) {
+  .meetingActions {
+    position: sticky;
+    bottom: 0;
+    padding: 6px 0 8px;
+    background: #101d2d;
+    box-shadow: 0 -15px 10px -7px #101d2d;
+  }
+  .meetingNotes {
+    padding-bottom: 2px;
+  }
+}
+@media (max-height: 540px) and (min-width: 540px) {
+  .employeeTitle > div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .employeeTitle span {
+    margin: 0;
+  }
+  .meetingTabs button {
+    padding: 5px 3px;
+  }
+  .meetingNotes {
+    gap: 5px;
+  }
+}
+@media (max-width: 540px) and (max-height: 540px) {
+  .meetingHeader {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 700px) and (min-height: 541px) and (max-height: 743px) {
+  .meetingRoom {
+    display: grid;
+    grid-template-columns: 46% minmax(0, 1fr);
+    align-items: center;
+    padding: 9px 12px;
+    gap: 7px;
+  }
+  .meetingHeader {
+    grid-column: 1/-1;
+  }
+  .body .speaking p {
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .speaking svg {
+    display: none;
+  }
+}
+@media (max-width: 700px) and (min-height: 541px) {
+  .meetingNotes {
+    gap: 8px;
+  }
+  .meetingAnswer > div > div {
+    min-height: 30px;
+    padding: 5px 0;
+  }
+  .meetingLead {
+    margin-bottom: 7px;
+  }
+  .body .meetingAnswer p {
+    margin: 7px 0;
+  }
+  .meetingActions {
+    box-shadow: 0 -6px 5px -4px #101d2d;
+  }
+}
+@media (max-height: 540px) and (min-width: 540px) and (max-width: 679px) {
+  .meetingHeader button {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+}

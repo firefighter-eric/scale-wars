@@ -1,4 +1,5 @@
-import { focusDialog, navigation, markFocus } from './navigation.ts'
+import { markFocus } from '../ui/focus.ts'
+import { focusDialog, navigation } from './navigation.ts'
 import type { Region } from '../../content/regions.ts'
 import { Calendar } from '../ui/Calendar.tsx'
 import { horizon, type CalendarEntry } from '../simulation/calendar.ts'
@@ -279,7 +280,7 @@ export function App({ session }: { session: Session }) {
       case 1:
         return <Compute prefs={prefs} game={game} trade={() => trade()} send={send} study={study} />
       case 2:
-        return <Talent game={game} send={send} initial={person} />
+        return <Talent game={game} send={send} initial={person} prefs={prefs} />
       case 3:
         return <Product game={game} act={action} go={show} />
       case 4:
