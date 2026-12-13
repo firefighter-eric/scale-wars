@@ -10,3 +10,5 @@ coverage/
 *.tsbuildinfo
 .vercel/
 *.dmg
+
+__pycache__/

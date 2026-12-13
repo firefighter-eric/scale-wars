@@ -1,0 +1,1327 @@
+:root {
+  --gap: clamp(12px, 1.48vw, 26px);
+  --top: 64px;
+  --radius: 15px;
+  --dock: 88px;
+  --ink: #edf7ff;
+  --hud: #0a192dec;
+  --rule: #b7deff2e;
+  --mint: #65f1c5;
+}
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+main {
+  user-select: none;
+  background: #153356;
+}
+main[data-motion='false'] * {
+  animation: none !important;
+  transition: none !important;
+}
+main[data-motion='false'] .packet {
+  display: none;
+}
+.glass {
+  background: linear-gradient(165deg, #183249eb, #0b1d31f5 46%, #091922f5);
+  border: 1px solid #8ab7ce62;
+  color: var(--ink);
+  border-radius: var(--radius);
+  box-shadow:
+    inset 0 1px 1px #fff1,
+    0 2px 0 #06152795,
+    0 7px 17px #0211253b;
+  backdrop-filter: blur(13px);
+}
+.arena,
+.campusStage,
+.viewport,
+.campusPoster,
+.lens,
+.pins {
+  position: absolute;
+  inset: 0;
+}
+.arena {
+  z-index: 0;
+  isolation: isolate;
+  overflow: hidden;
+}
+.campusStage {
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(#244a66, #2579a0);
+}
+.campusPoster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.viewport {
+  cursor: grab;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.42s;
+}
+[data-render='live'] .viewport {
+  opacity: 1;
+}
+.viewport:active {
+  cursor: grabbing;
+}
+.lens {
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      #061a35a8 0%,
+      #0e2b411a 15%,
+      transparent 29%,
+      transparent 68%,
+      #001d3636 84%,
+      #0311279c 100%
+    ),
+    radial-gradient(ellipse at center, transparent 48%, #071e3624 72%, #00153061 100%);
+}
+.stageNote {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--hud);
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 13px;
+  pointer-events: none;
+}
+[data-render='poster'] .stageNote {
+  top: calc(var(--top) + var(--gap) + 33px);
+  font-size: 12px;
+  animation: fadeOut 4s forwards;
+}
+@keyframes fadeOut {
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.pins {
+  pointer-events: none;
+}
+.anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: auto;
+  flex-direction: column;
+  gap: 0;
+  padding: 4px;
+  will-change: transform;
+}
+.anchor span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  font-size: 13px;
+  color: #fff;
+  padding: 7px 11px;
+  background: linear-gradient(180deg, #1a3851ef, #0c1b31f5);
+  box-shadow:
+    0 4px 8px #0003,
+    inset 0 0 0 1px #0c2236a1;
+  border: 1px solid color-mix(in srgb, var(--signal) 68%, transparent);
+  border-radius: 9px;
+  transition:
+    transform 0.16s,
+    background 0.16s;
+}
+.anchor svg {
+  color: var(--signal);
+  stroke-width: 2.1;
+}
+.anchor i {
+  width: 1.8px;
+  height: 17px;
+  background: var(--signal);
+  position: relative;
+  box-shadow: 0 0 3px #11243d;
+}
+.anchor i:after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 1.6px solid white;
+  background: var(--signal);
+  width: 6px;
+  height: 6px;
+  box-shadow: 0 0 0 4px #061e3754;
+}
+.anchor:hover span,
+.anchor:focus-visible span {
+  background: #091d32;
+  color: var(--signal);
+  transform: translateY(-2px) scale(1.06);
+}
+.anchor:hover {
+  z-index: 1;
+}
+.commandBar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: clamp(10px, 1.45vw, 44px);
+  position: absolute;
+  top: var(--gap);
+  left: var(--gap);
+  right: var(--gap);
+  height: var(--top);
+  pointer-events: none;
+}
+.commandBar > * {
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+}
+.identity {
+  padding: 0 16px;
+  gap: 16px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mint);
+}
+.brand b {
+  font-size: 19px;
+  letter-spacing: -0.7px;
+  color: white;
+  white-space: nowrap;
+  transform: skew(-8deg);
+  line-height: 1.06;
+}
+.currentLab {
+  border-left: 1px solid var(--rule);
+  padding-left: 15px;
+  font-size: 16px;
+  height: 59%;
+  white-space: nowrap;
+}
+.currentLab .logo {
+  width: 24px;
+  height: 24px;
+}
+.currentLab svg {
+  color: #acc3da;
+}
+.resources {
+  flex: 1;
+  justify-content: space-evenly;
+  max-width: 780px;
+}
+.resources button {
+  flex: 1;
+  min-width: max-content;
+  height: 66%;
+  align-items: center;
+  padding-inline: 10px;
+  gap: 11px;
+}
+.resources button + button {
+  border-left: 1px solid var(--rule);
+}
+.resources span {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  color: #adc4d9;
+  line-height: 1.18;
+  font-size: 11.5px;
+  gap: 3px;
+}
+.resources b {
+  font-weight: 700;
+  font-size: clamp(15px, 1.22vw, 21px);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.resources button:hover b {
+  color: var(--mint);
+}
+.resources svg {
+  color: #ffe18e;
+  width: 23px;
+  height: 23px;
+  stroke-width: 1.9;
+}
+.resources button:nth-child(2) svg {
+  color: #91cdff;
+}
+.resources button:nth-child(3) svg {
+  color: #ceb2ff;
+}
+.resources button:nth-child(4) svg {
+  color: var(--mint);
+}
+.clockBar {
+  padding: 0 11px 0 16px;
+  gap: 3px;
+}
+.clockBar time {
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: 17px;
+  line-height: 1.28;
+  margin-right: 9px;
+}
+.clockBar small {
+  font-size: 11px;
+  color: #bdd0dc;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.clockBar button {
+  border-radius: 8px;
+  font-size: 14px;
+  width: 33px;
+  height: 35px;
+}
+.clockBar .play {
+  background: var(--mint);
+  color: #102837 !important;
+  margin-right: 4px;
+  box-shadow: inset 0 -3px 0 #27a396;
+  width: 39px;
+  height: 38px;
+}
+.clockBar .play:hover {
+  background: #b6ffe6;
+}
+.play svg {
+  fill: currentColor;
+  width: 18px;
+  height: 18px;
+}
+.clockBar .speed {
+  color: #a5bbcf;
+}
+.clockBar .speed.current {
+  background: #45c7a31f;
+  color: var(--mint);
+}
+.clockBar .speed:hover {
+  background: #a8eaff1a;
+}
+.setting svg {
+  width: 20px;
+}
+.mission {
+  position: absolute;
+  left: var(--gap);
+  top: calc(var(--top) + var(--gap) + 12px);
+  display: flex;
+  align-items: center;
+  border-radius: 11px;
+  min-height: 39px;
+}
+.mission button {
+  padding-inline: 13px;
+  font-size: 13px;
+  height: 23px;
+}
+.mission button:first-child {
+  border-right: 1px solid var(--rule);
+}
+.mission button:first-child b,
+.mission button:first-child svg {
+  color: var(--mint);
+}
+.mission button:last-child svg {
+  color: #ffd678;
+}
+.toolRail,
+.cameraControls,
+.zoom {
+  position: absolute;
+  right: var(--gap);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px;
+}
+.toolRail {
+  top: calc(var(--top) + var(--gap) + 12px);
+}
+.cameraControls,
+.zoom {
+  bottom: calc(var(--gap) + 121px);
+}
+.toolRail button,
+.cameraControls button,
+.zoom button {
+  width: 36px;
+  height: 37px;
+  color: #e1eeff;
+  border-radius: 7px;
+}
+.toolRail button:hover,
+.cameraControls button:hover,
+.zoom button:hover {
+  background: #7ce3ff1f;
+}
+.toolRail svg,
+.cameraControls svg {
+  width: 18px;
+  height: 18px;
+}
+.toolRail button[aria-pressed='false'] {
+  color: #9eb1c5;
+}
+.manage {
+  position: absolute;
+  bottom: var(--gap);
+  left: var(--gap);
+  right: var(--gap);
+  pointer-events: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+}
+.manage > * {
+  pointer-events: auto;
+}
+.gameDock {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px;
+  display: flex;
+  height: var(--dock);
+  align-items: center;
+}
+.gameDock button {
+  position: relative;
+  flex-direction: column;
+  gap: 5px;
+  font-weight: 600;
+  border-radius: 11px;
+  width: clamp(76px, 6.31vw, 110px);
+  height: 100%;
+  font-size: clamp(12px, 0.96vw, 15px);
+}
+.gameDock button:not(:first-child):before {
+  content: '';
+  position: absolute;
+  left: 0;
+  height: 58%;
+  width: 1px;
+  background: linear-gradient(transparent, #fff3, transparent);
+}
+.emblem {
+  width: 39px;
+  height: 37px;
+  filter: drop-shadow(0 3px 0 #050c27cc);
+  transition: transform 0.2s;
+}
+.gameDock button:hover {
+  background: #50769d40;
+  color: white;
+}
+.gameDock button:hover .emblem {
+  transform: translateY(-3px) scale(1.09);
+}
+.gameDock button:active .emblem {
+  transform: scale(0.96);
+}
+.gameDock small {
+  position: absolute;
+  top: -6px;
+  right: -1px;
+  font-size: 11px;
+  background: var(--mint);
+  color: #0e2940;
+  padding: 1px 4px;
+  border-radius: 6px;
+}
+.brief {
+  width: clamp(223px, 18.36vw, 295px);
+  overflow: hidden;
+}
+.brief button {
+  width: 100%;
+}
+.bulletin {
+  height: 38px;
+  background: #90bfff0c;
+  color: #c9dbee;
+  border-bottom: 1px solid var(--rule);
+  justify-content: flex-start;
+  font-size: 12px;
+  padding: 0 14px;
+  text-align: left;
+}
+.bulletin span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.bulletin svg:first-child {
+  color: var(--mint);
+}
+.report {
+  display: block;
+  text-align: left;
+  padding: 12px 15px 9px;
+}
+.report strong,
+.report span:not(.progress) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.report strong {
+  font-size: 17px;
+}
+.report strong svg,
+.report b,
+.cashFlow b {
+  color: var(--mint);
+}
+.report .progress {
+  display: block;
+  margin: 9px 0 5px;
+  height: 6px;
+}
+.report small {
+  color: #b2cbe1;
+  font-size: 12px;
+  font-weight: 500;
+}
+.report strong small,
+.report b {
+  margin-left: auto;
+}
+.report:hover,
+.cashFlow:hover,
+.bulletin:hover {
+  background-color: #43618032;
+}
+.cashFlow {
+  border-top: 1px solid var(--rule);
+  height: 33px;
+  font-size: 12px;
+  justify-content: start;
+  color: #c4d5e8;
+  padding-inline: 15px;
+}
+.cashFlow b {
+  margin-left: auto;
+  font-size: 14px;
+}
+.cashFlow b.loss {
+  color: #ff9a7b;
+}
+.switchView {
+  width: 166px;
+  gap: 0;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  padding: 5px;
+}
+.minimap {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 62px;
+  border-radius: 9px;
+  background:
+    linear-gradient(#4185aa26 1px, transparent 1px),
+    linear-gradient(90deg, #4185aa26 1px, transparent 1px), radial-gradient(#174565, #09203a);
+  background-size:
+    12px 12px,
+    12px 12px,
+    cover;
+}
+.minimap svg {
+  height: 100%;
+  width: 100%;
+}
+.minimap.local {
+  background: center 47% / cover url('../../assets/runtime/campus.webp');
+}
+.switchView span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 8px 2px;
+}
+.switchView span svg:first-child {
+  width: 17px;
+  height: 17px;
+  color: var(--mint);
+}
+.switchView span svg:last-child {
+  margin-left: auto;
+}
+.switchView:hover {
+  border-color: var(--mint);
+}
+.preferences {
+  padding: 12px 0 18px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+.preferences > div {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.preferences button {
+  flex: 1;
+  padding: 10px 0;
+  color: #c4d3e7;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.preferences button[aria-pressed='true'] {
+  color: var(--mint);
+  background: #16443f;
+  border-color: #61eaba88;
+}
+dialog {
+  overscroll-behavior: contain;
+  scrollbar-color: #46607a transparent;
+}
+dialog[open] {
+  animation: openDialog 0.18s ease-out;
+}
+@keyframes openDialog {
+  from {
+    opacity: 0.1;
+    transform: translateY(9px) scale(0.985);
+  }
+}
+dialog .box header > button {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: #91b5dc12;
+}
+dialog:has(.pick) .body {
+  background:
+    linear-gradient(#101d2d8a, #101d2d 144px),
+    url('../../assets/runtime/campus.png') top center/100% auto no-repeat;
+}
+dialog:has(.pick) .body > p {
+  color: #fff;
+  text-shadow: 0 1px 3px black;
+  font-weight: 600;
+  margin-top: 38px;
+}
+@media (max-width: 1270px) {
+  :root {
+    --top: 59px;
+    --dock: 80px;
+    --radius: 13px;
+  }
+  .identity {
+    padding: 0 13px;
+    gap: 13px;
+  }
+  .currentLab {
+    padding-left: 11px;
+    font-size: 14px;
+  }
+  .brand b {
+    font-size: 17px;
+  }
+  .brand svg {
+    width: 26px;
+  }
+  .currentLab .logo,
+  .resources svg {
+    width: 20px;
+    height: 20px;
+  }
+  .commandBar,
+  .resources button {
+    gap: 9px;
+  }
+  .resources button {
+    padding: 0 9px;
+  }
+  .clockBar {
+    padding: 0 8px 0 12px;
+    gap: 1px;
+  }
+  .clockBar button {
+    width: 30px;
+  }
+  .clockBar .play {
+    width: 34px;
+    height: 34px;
+  }
+  .clockBar time {
+    font-size: 15px;
+  }
+  .marker {
+    --size: 36px;
+  }
+  .marker strong {
+    font-size: 11px;
+  }
+  .emblem {
+    width: 34px;
+    height: 32px;
+  }
+}
+@media (max-width: 1150px) {
+  .brand b {
+    display: none;
+  }
+  .brand svg {
+    width: 30px;
+  }
+  .resources button {
+    gap: 6px;
+  }
+  .identity {
+    padding: 0 10px;
+    gap: 10px;
+  }
+  .resources span {
+    font-size: 11px;
+  }
+  .currentLab {
+    font-size: 14px;
+    padding-left: 10px;
+    gap: 6px;
+  }
+  .brief {
+    width: 213px;
+  }
+  .switchView {
+    width: 145px;
+  }
+  .minimap {
+    height: 50px;
+  }
+  .gameDock button {
+    width: 69px;
+  }
+  .gameDock {
+    padding: 5px;
+  }
+  .cameraControls,
+  .zoom {
+    bottom: calc(var(--gap) + 110px);
+  }
+}
+@media (max-width: 1000px) {
+  :root {
+    --gap: 12px;
+    --top: 54px;
+    --dock: 72px;
+  }
+  .brand {
+    display: none;
+  }
+  .currentLab {
+    border: 0;
+    padding: 0;
+  }
+  .resources svg {
+    display: none;
+  }
+  .resources button {
+    padding: 0 7px;
+  }
+  .resources b {
+    font-size: 14px;
+  }
+  .brief {
+    width: 182px;
+  }
+  .bulletin {
+    padding-inline: 9px;
+    font-size: 11px;
+    height: 32px;
+  }
+  .cashFlow,
+  .report {
+    padding-inline: 10px;
+  }
+  .report small {
+    font-size: 11px;
+  }
+  .report strong {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .gameDock button {
+    width: 61px;
+    font-size: 11px;
+  }
+  .emblem {
+    width: 30px;
+    height: 30px;
+  }
+  .identity {
+    min-width: 0;
+  }
+  .currentLab strong {
+    max-width: 86px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .switchView {
+    width: 129px;
+  }
+  .switchView span {
+    font-size: 12px;
+  }
+  .mission button {
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+  .mission {
+    min-height: 35px;
+  }
+  .marker {
+    --size: 32px;
+  }
+  .marker strong {
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+  .manage {
+    gap: 10px;
+  }
+  .toolRail button,
+  .cameraControls button,
+  .zoom button {
+    width: 33px;
+    height: 33px;
+  }
+}
+@media (max-width: 830px) and (min-height: 541px) {
+  :root {
+    --top: 103px;
+    --gap: 10px;
+  }
+  .commandBar {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px;
+  }
+  .identity,
+  .clockBar {
+    height: 46px;
+  }
+  .clockBar {
+    justify-self: end;
+  }
+  .resources {
+    height: 51px;
+    grid-column: 1/3;
+    grid-row: 2;
+    max-width: none;
+  }
+  .resources svg {
+    display: block;
+  }
+  .brand {
+    display: flex;
+  }
+  .currentLab {
+    border-left: 1px solid var(--rule);
+    padding-left: 9px;
+  }
+  .gameDock {
+    width: min(100%, 490px);
+    height: 72px;
+  }
+  .gameDock button {
+    flex: 1;
+  }
+  .manage {
+    padding-bottom: 83px;
+  }
+  .brief {
+    width: 235px;
+  }
+  .report {
+    padding: 9px 12px;
+  }
+  .cashFlow {
+    display: none;
+  }
+  .switchView {
+    width: 150px;
+  }
+  .cameraControls,
+  .zoom {
+    bottom: calc(var(--gap) + 192px);
+  }
+  .cameraControls button:first-child,
+  .cameraControls button:nth-child(2) {
+    display: none;
+  }
+  .geography {
+    inset: 23% 5% 17%;
+  }
+  .anchor span {
+    padding: 7px;
+  }
+  .anchor i {
+    height: 11px;
+  }
+}
+@media (max-width: 620px) {
+  .geography {
+    inset: 23% 1% 20%;
+  }
+  .marker {
+    --size: 29px;
+  }
+  .marker strong {
+    font-size: 10px;
+    padding: 2px 5px;
+    top: calc(100% + 5px);
+  }
+  .marker:nth-of-type(4) strong {
+    max-width: 66px;
+    white-space: normal;
+  }
+  .marker em {
+    display: block;
+    margin-left: 0;
+  }
+  .pick button {
+    font-size: 12px;
+    padding: 10px 8px;
+  }
+  .body {
+    padding: 15px;
+  }
+  .box header {
+    padding: 11px 15px;
+  }
+  .headline {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .ranks button {
+    gap: 5px;
+    font-size: 12px;
+    grid-template-columns: 15px 16px 1fr 14% 40px;
+  }
+  .stageNote {
+    font-size: 11px;
+  }
+}
+@media (max-width: 620px) and (min-height: 541px) {
+  :root {
+    --radius: 12px;
+    --gap: 9px;
+    --top: 96px;
+  }
+  .commandBar {
+    gap: 5px;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .identity,
+  .clockBar {
+    height: 45px;
+  }
+  .identity {
+    padding: 0 10px;
+    min-width: 0;
+    justify-content: center;
+  }
+  .brand {
+    display: none;
+  }
+  .currentLab {
+    padding: 0;
+    border: 0;
+    width: 100%;
+    gap: 6px;
+    min-width: 0;
+    font-size: 14px;
+  }
+  .currentLab strong {
+    max-width: 120px;
+  }
+  .clockBar {
+    padding: 0 5px 0 9px;
+  }
+  .clockBar .play {
+    height: 32px;
+    width: 32px;
+    margin-right: 2px;
+  }
+  .clockBar button {
+    width: 28px;
+    font-size: 12.5px;
+  }
+  .clockBar time {
+    font-size: 13px;
+    margin-right: 6px;
+  }
+  .clockBar small {
+    font-size: 10px;
+  }
+  .setting svg {
+    width: 17px;
+  }
+  .resources {
+    height: 46px;
+  }
+  .resources button {
+    padding-inline: 5px;
+  }
+  .resources span {
+    font-size: 10px;
+    gap: 3px;
+  }
+  .resources b {
+    font-size: 13px;
+  }
+  .resources svg {
+    display: none;
+  }
+  .toolRail,
+  .mission {
+    top: calc(var(--gap) + var(--top) + 8px);
+  }
+  .toolRail {
+    flex-direction: row;
+    padding: 1px 3px;
+    gap: 4px;
+  }
+  .toolRail button {
+    height: 32px;
+  }
+  .toolRail svg {
+    width: 16px;
+  }
+  .mission button {
+    height: 28px;
+    font-size: 11px;
+    gap: 5px;
+  }
+  .cameraControls,
+  .zoom {
+    right: var(--gap);
+    bottom: calc(var(--gap) + 183px);
+  }
+  .gameDock button {
+    font-size: 11px;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .gameDock {
+    height: 68px;
+    padding: 4px;
+  }
+  .manage {
+    padding-bottom: 76px;
+    gap: 8px;
+  }
+  .brief {
+    flex: 1;
+    min-width: 0;
+  }
+  .switchView {
+    width: 122px;
+    height: 90px;
+  }
+  .switchView span {
+    padding: 5px 5px 0;
+  }
+  .report {
+    padding: 6px 10px 7px;
+  }
+  .report strong {
+    font-size: 14px;
+  }
+  .report .progress {
+    height: 5px;
+    margin: 5px 0 4px;
+  }
+  .report b {
+    font-size: 12px;
+  }
+  .anchor span {
+    padding: 7px;
+    border-radius: 11px;
+  }
+  .anchor svg {
+    height: 18px;
+    width: 18px;
+  }
+  .anchor b {
+    display: none;
+  }
+  .anchor i {
+    height: 12px;
+  }
+  .layers > .glass {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .layers {
+    top: calc(var(--top) + var(--gap) + 53px);
+  }
+  .geography {
+    inset: 25% 1% 20%;
+  }
+}
+@media (max-width: 374px) and (min-height: 541px) {
+  :root {
+    --gap: 6px;
+  }
+  .clockBar button {
+    width: 25px;
+  }
+  .clockBar time {
+    font-size: 12px;
+  }
+  .currentLab {
+    font-size: 12px;
+  }
+  .currentLab .logo {
+    width: 18px;
+    height: 18px;
+  }
+  .identity {
+    padding: 0 5px;
+  }
+  .gameDock button {
+    font-size: 10px;
+  }
+  .mission button {
+    padding-inline: 6px;
+  }
+  .report strong small {
+    display: none;
+  }
+  .switchView {
+    width: 108px;
+  }
+  .resources b {
+    font-size: 12px;
+  }
+}
+@media (max-height: 665px) and (max-width: 830px) {
+  .cameraControls {
+    display: none;
+  }
+  .toolRail {
+    flex-direction: row;
+    padding: 1px 2px;
+  }
+  .geography {
+    inset: 29% 2% 14%;
+  }
+  .marker {
+    --size: 25px;
+  }
+  .marker strong {
+    font-size: 9px;
+  }
+}
+@media (max-height: 540px) {
+  :root {
+    --top: 45px;
+    --gap: 8px;
+    --radius: 11px;
+    --dock: 61px;
+  }
+  .anchor span {
+    padding: 6px;
+  }
+  .anchor i {
+    height: 8px;
+  }
+  .anchor b,
+  .cameraControls,
+  .minimap,
+  .cashFlow,
+  .brand,
+  .toolRail,
+  .report span:not(.progress) {
+    display: none;
+  }
+  .mission {
+    top: calc(var(--top) + var(--gap) + 6px);
+    min-height: 31px;
+  }
+  .mission button {
+    font-size: 11px;
+  }
+  .mission button:first-child span {
+    display: none;
+  }
+  .gameDock button {
+    width: clamp(53px, 7vw, 76px);
+    font-size: 10px;
+    gap: 1px;
+  }
+  .gameDock svg {
+    width: 27px;
+    height: 27px;
+  }
+  .gameDock {
+    padding: 3px;
+  }
+  .report {
+    padding-block: 5px 0;
+  }
+  .report .progress {
+    margin: 5px 0 0;
+  }
+  .brief {
+    width: clamp(128px, 20vw, 206px);
+  }
+  .report strong small {
+    display: none;
+  }
+  .bulletin {
+    height: 27px;
+    font-size: 10px;
+  }
+  .switchView {
+    width: auto;
+  }
+  .switchView span {
+    padding: 8px;
+  }
+  .clockBar,
+  .identity {
+    padding: 0 7px;
+    gap: 1px;
+  }
+  .clockBar time {
+    font-size: 13px;
+  }
+  .clockBar small {
+    font-size: 9px;
+  }
+  .clockBar button {
+    width: 25px;
+    font-size: 12px;
+  }
+  .clockBar .play {
+    height: 31px;
+    width: 31px;
+  }
+  .resources b {
+    font-size: 12px;
+  }
+  .resources span {
+    font-size: 10px;
+  }
+  .resources button {
+    padding: 0 4px;
+  }
+  .resources svg {
+    display: none;
+  }
+  .layers {
+    top: calc(var(--top) + var(--gap) + 43px);
+  }
+  .layers > .glass {
+    font-size: 11px;
+    padding: 6px 7px;
+  }
+  .zoom {
+    bottom: calc(var(--gap) + 52px);
+  }
+  .geography {
+    inset: 14% 5% 12%;
+  }
+  .marker {
+    --size: 25px;
+  }
+  .marker strong {
+    font-size: 9px;
+  }
+}
+@media (max-height: 540px) and (max-width: 755px) {
+  .resources span {
+    font-size: 0;
+    gap: 0;
+  }
+  .commandBar {
+    gap: 5px;
+  }
+  .currentLab {
+    font-size: 12px;
+  }
+  .currentLab strong {
+    max-width: 64px;
+  }
+  .clockBar time {
+    font-size: 12px;
+  }
+  .clockBar small,
+  .currentLab svg,
+  .currentLab strong,
+  .switchView span svg:last-child {
+    display: none;
+  }
+  .switchView span {
+    padding: 5px;
+    font-size: 11px;
+  }
+  .brief {
+    width: 133px;
+  }
+}
+@media (max-height: 540px) and (max-width: 630px) {
+  .brief {
+    width: 100px;
+  }
+  .clockBar .speed {
+    display: none;
+  }
+  .gameDock button {
+    width: 46px;
+  }
+  .gameDock {
+    left: 51%;
+  }
+  .resources b {
+    font-size: 11px;
+  }
+}
+.arena [aria-hidden='true'] .campusStage {
+  visibility: hidden;
+}
+.arena [aria-hidden='true'] .anchor {
+  visibility: hidden !important;
+}
+.switchView span {
+  white-space: nowrap;
+}

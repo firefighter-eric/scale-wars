@@ -1,6 +1,6 @@
 # 资产登记
 
-[首版场景、地图、字体及图标](campus.md)
+[海湾园区、经营图标和音效](bay.md) · [首版场景、地图、字体及图标](campus.md)
 
 `brand.icon` · 2026-12-14 自制，沿用游戏三道上升线标记。[矢量源稿](../../public/icon.svg)和[导出脚本](../../tools/icons.ts)生成 macOS、Windows 图标，已用于网页与桌面版。
 

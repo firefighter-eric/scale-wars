@@ -4,32 +4,10 @@ import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { useStore } from 'zustand'
 import type { Session } from './session.ts'
 import { SaveSlots } from '../ui/SaveSlots.tsx'
-import {
-  Activity,
-  Atom,
-  Banknote,
-  BookOpen,
-  CalendarDays,
-  ChevronRight,
-  CircleDollarSign,
-  CircleHelp,
-  Cpu,
-  FlaskConical,
-  Globe2,
-  Landmark,
-  LineChart,
-  Network,
-  Newspaper,
-  Pause,
-  Play,
-  RotateCcw,
-  Settings2,
-  SlidersHorizontal,
-  Target,
-  Trophy,
-  UsersRound,
-  X,
-} from 'lucide-react'
+import { Banknote, Atom, BookOpen, Network, RotateCcw, SlidersHorizontal, Trophy, X } from 'lucide-react'
+import { Hud } from './Hud.tsx'
+import { usePreferences } from './preferences.ts'
+import { playCue } from './sound.ts'
 import { labs, tracks, prices, events } from '../../content/labs.ts'
 import {
   market,
@@ -45,19 +23,12 @@ import {
   operatingGPU,
   type Action,
 } from '../simulation/game.ts'
-import { World } from '../ui/Map.tsx'
 import { Logo } from '../ui/Logo.tsx'
 import '@fontsource/space-grotesk/latin-700.css'
 import './style.css'
+import './hud.css'
 import '../ui/research.css'
 
-const dock = [
-  ['研发中心', FlaskConical],
-  ['算力中心', Cpu],
-  ['人才招募', UsersRound],
-  ['产品运营', Globe2],
-  ['资本融资', Landmark],
-] as const
 const metrics = ['模型能力', '市场份额'] as const
 const titles = [
   '研发中心',
@@ -84,6 +55,7 @@ function Dialog({ title, children, close }: { title: string; children: ReactNode
   return (
     <dialog
       ref={ref}
+      aria-label={title}
       onCancel={(e) => {
         e.preventDefault()
         close?.()
@@ -120,6 +92,7 @@ function Rows({ data }: { data: (string | number)[][] }) {
 }
 export function App({ session }: { session: Session }) {
   const { game, blocked, manual, save, replace, dispatch: send } = useStore(session.store)
+  const { prefs, change } = usePreferences()
   const [running, run] = useState(false)
   const [speed, setSpeed] = useState(1)
   const [panel, show] = useState(-1)
@@ -140,6 +113,7 @@ export function App({ session }: { session: Session }) {
     show(6)
   }
   const action = (a: Action) => {
+    if (prefs.sound) playCue(a.type === 'release' ? 'milestone' : 'purchase')
     send(a)
     show(-1)
     confirmTrack(-1)
@@ -167,7 +141,7 @@ export function App({ session }: { session: Session }) {
   }, [active, speed, send])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.code === 'Space' && page < 0 && !e.repeat) {
+      if (e.code === 'Space' && page < 0 && !e.repeat && !(e.target instanceof HTMLInputElement)) {
         e.preventDefault()
         run((r) => !r)
       }
@@ -272,12 +246,6 @@ export function App({ session }: { session: Session }) {
       />
     </>
   )
-  const resources = [
-    { label: '现金储备', value: money(me.cash), Icon: CircleDollarSign, p: 4 },
-    { label: '算力', value: me.gpu + ' GPU', Icon: Cpu, p: 1 },
-    { label: '研究员', value: me.team + ' 人', Icon: UsersRound, p: 2 },
-    { label: '市场份额', value: finance.share.toFixed(1) + '%', Icon: LineChart, p: 3 },
-  ]
   function dialogContent() {
     switch (page) {
       case 14:
@@ -471,6 +439,11 @@ export function App({ session }: { session: Session }) {
               {lab.bonus}。点击顶部播放键，或按空格开始和暂停。1× 速度下每 2.6
               秒推进一个月。打开管理面板时暂停，关闭后恢复。
             </p>
+            <h3>探索园区</h3>
+            <p>
+              点击建筑标签或下方按钮管理实验室。拖动旋转视角，滚轮或双指缩放。放大后拖动平移，也可用 Q、E
+              旋转，Home 复位。数字键 1 至 6 打开对应面板，G 切换全球地图。
+            </p>
             <h3>科技树</h3>
             <p>
               2017 年，十家实验室从 Transformer
@@ -510,6 +483,34 @@ export function App({ session }: { session: Session }) {
               {lab.name} · {stamp(game.month)}
             </h3>
             <p>{blocked ? '自动存档不可用，当前仅在内存运行。' : '本机已开启自动存档，恢复时暂停。'}</p>
+            <section className="preferences">
+              <h3>园区画质</h3>
+              <div>
+                {(
+                  [
+                    ['high', '精细'],
+                    ['low', '流畅'],
+                    ['static', '静态'],
+                  ] as const
+                ).map(([id, name]) => (
+                  <button
+                    key={id}
+                    aria-pressed={id === prefs.quality}
+                    onClick={() => change({ quality: id })}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+              <div>
+                <button aria-pressed={prefs.motion} onClick={() => change({ motion: !prefs.motion })}>
+                  场景动画 · {prefs.motion ? '开' : '关'}
+                </button>
+                <button aria-pressed={prefs.sound} onClick={() => change({ sound: !prefs.sound })}>
+                  音效 · {prefs.sound ? '开' : '关'}
+                </button>
+              </div>
+            </section>
             <SaveSlots
               manual={manual}
               save={save}
@@ -646,126 +647,30 @@ export function App({ session }: { session: Session }) {
     }
   }
   return (
-    <main>
-      <header className="top">
-        <div className="brand">
-          <svg width="38" height="34" viewBox="0 0 40 34" fill="currentColor">
-            <path d="M0 31 17 2h8L8 31zm12 0L27 6l4 7-11 18zm12 0 9-15 5 8-4 7z" />
-          </svg>
-          <b>
-            SCALE <em>WARS</em>
-          </b>
-        </div>
-        <div className="resources">
-          {resources.map(({ label, Icon, p, value }) => (
-            <button key={p} onClick={() => show(p)}>
-              <Icon />
-              <span>
-                {label}
-                <b>{value}</b>
-              </span>
-            </button>
-          ))}
-        </div>
-        <div className="time">
-          <CalendarDays size={17} />
-          {stamp(game.month)}
-        </div>
-        <div className="speeds">
-          <button
-            className="play"
-            title={running ? '暂停 (空格)' : '开始模拟 (空格)'}
-            aria-label={running ? '暂停' : '开始模拟'}
-            onClick={() => run(!running)}
-          >
-            {running ? <Pause /> : <Play />}
-          </button>
-          {[1, 2, 4].map((s) => (
-            <button
-              key={s}
-              className={speed === s ? 'current' : ''}
-              onClick={() => {
-                setSpeed(s)
-                run(true)
-              }}
-            >
-              {s}×
-            </button>
-          ))}
-        </div>
-        <button aria-label="游戏设置" onClick={() => show(8)}>
-          <Settings2 />
-        </button>
-      </header>
-      <section className="arena">
-        <World key={game.seed} game={game} inspect={inspect} shares={stats.map((s) => s.share)} />
-        <button className="guide glass" onClick={() => show(7)}>
-          <Target size={17} />
-          竞赛目标{' '}
-          <span className="goal">{me.streak ? `市场 ${me.streak}/6` : `AGI ${me.score}/100`}</span>
-          <CircleHelp size={15} />
-        </button>
-        <div className="feed" onClick={() => show(5)}>
-          <button>
-            <Activity size={17} />
-            全球动态
-            <ChevronRight size={14} />
-          </button>
-          {news()}
-        </div>
-        <nav className="glass">
-          <button className="science" onClick={() => show(14)}>
-            <Network />
-            {me.project ? `科研 ${me.project.left}月` : '科技树'}
-          </button>
-          {dock.map(([s, Icon], i) => (
-            <button key={s} onClick={() => show(i)}>
-              <Icon />
-              {s}
-            </button>
-          ))}
-        </nav>
-      </section>
-      <aside>
-        <div className="lab glass">
-          <button className="cover" onClick={newGame} title="选择其他实验室">
-            <div>
-              <Logo id={me.id} />
-              <b>{lab.name}</b>
-              <ChevronRight size={19} />
-            </div>
-            <span>
-              {lab.style} · {lab.bonus}
-            </span>
-          </button>
-          <div className="train">
-            {training}
-            <button className="net" onClick={() => show(4)}>
-              月净收入{' '}
-              <b className={finance.net < 0 ? 'loss' : ''}>
-                {finance.net >= 0 ? '+' : ''}
-                {money(finance.net)}
-              </b>
-              <ChevronRight size={15} />
-            </button>
-          </div>
-        </div>
-        <div className="leader glass">{ranking}</div>
-      </aside>
-      <div className="mobileBar">
-        <button onClick={() => show(5)}>
-          <Newspaper />
-          动态
-        </button>
-        <button onClick={() => show(13)}>
-          <Trophy />
-          排名
-        </button>
-        <button onClick={newGame}>
-          <Logo id={me.id} />
-          {lab.name}
-        </button>
-      </div>
+    <main
+      data-night={prefs.night}
+      data-motion={prefs.motion}
+      onClickCapture={(e) => {
+        if (!prefs.sound) return
+        const target = (e.target as Element).closest('button')
+        if (target && !target.disabled && !target.classList.contains('main'))
+          playCue(target.classList.contains('play') ? (running ? 'pause' : 'start') : 'tap')
+      }}
+    >
+      <Hud
+        game={game}
+        stats={stats}
+        newGame={newGame}
+        inspect={inspect}
+        show={show}
+        running={running}
+        run={run}
+        speed={speed}
+        setSpeed={setSpeed}
+        prefs={prefs}
+        change={change}
+        modal={page >= 0}
+      />
       {blocked && <div className="warn">本机存档不可用，当前仅在内存运行</div>}
       {page >= 0 && (
         <Dialog key={page} title={titles[page]!} close={panel >= 0 ? close : undefined}>

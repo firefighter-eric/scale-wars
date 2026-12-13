@@ -1,0 +1,304 @@
+import { useEffect, useState } from 'react'
+import {
+  ArrowUpRight,
+  Atom,
+  ChevronDown,
+  ChevronRight,
+  CircleDollarSign,
+  Cpu,
+  Globe2,
+  Landmark,
+  LineChart,
+  Moon,
+  Newspaper,
+  Pause,
+  Play,
+  Settings2,
+  Sun,
+  Target,
+  Trophy,
+  UsersRound,
+  MapPin,
+  MapPinOff,
+  Volume2,
+  VolumeX,
+} from 'lucide-react'
+import { labs, tracks } from '../../content/labs.ts'
+import { model, money, rate, stamp, type Game, type market } from '../simulation/game.ts'
+import { CampusStage } from '../renderer/CampusStage.tsx'
+import { World } from '../ui/Map.tsx'
+import { DockArt } from '../ui/DockArt.tsx'
+import { Logo } from '../ui/Logo.tsx'
+import type { PreferencesControl } from './preferences.ts'
+
+const dock = [
+  [14, '科技树'],
+  [0, '研发中心'],
+  [1, '算力中心'],
+  [2, '人才招募'],
+  [3, '产品运营'],
+  [4, '资本融资'],
+] as const
+
+type Props = PreferencesControl & {
+  game: Game
+  stats: ReturnType<typeof market>
+  show: (page: number) => void
+  inspect: (id: number) => void
+  newGame: () => void
+  speed: number
+  setSpeed: (n: number) => void
+  running: boolean
+  run: (v: boolean) => void
+  modal: boolean
+}
+export function Hud({
+  game,
+  stats,
+  show,
+  inspect,
+  newGame,
+  speed,
+  setSpeed,
+  running,
+  run,
+  prefs,
+  change,
+  modal,
+}: Props) {
+  const [world, setWorld] = useState(false)
+  const me = game.labs[game.player]!
+  const lab = labs[game.player]!
+  const finance = stats[game.player]!
+  const rank = 1 + game.labs.filter((l) => l.cash >= 0 && l.score > me.score).length
+  const left = rate(me) > 0 ? Math.ceil((100 - me.progress) / rate(me)) : null
+  const resources = [
+    { label: '现金储备', value: money(me.cash), Icon: CircleDollarSign, p: 4 },
+    { label: '集群算力', value: me.gpu + ' GPU', Icon: Cpu, p: 1 },
+    { label: '研究团队', value: me.team + ' 人', Icon: UsersRound, p: 2 },
+    { label: '市场份额', value: finance.share.toFixed(1) + '%', Icon: LineChart, p: 3 },
+  ]
+  const last = game.news[0]
+  const toggle = () => setWorld((v) => !v)
+  useEffect(() => {
+    if (modal) return
+    function shortcut(event: KeyboardEvent) {
+      if (
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        event.repeat ||
+        event.target instanceof HTMLInputElement
+      )
+        return
+      if (event.code === 'KeyG') toggle()
+      if (event.code === 'Escape') setWorld(false)
+      const choice = dock[Number(event.key) - 1]
+      if (choice) show(choice[0])
+    }
+    window.addEventListener('keydown', shortcut)
+    return () => window.removeEventListener('keydown', shortcut)
+  }, [modal, show])
+  return (
+    <>
+      <section className="arena" aria-label={world ? '全球竞争地图' : '实验室园区'}>
+        <div aria-hidden={world} inert={world}>
+          <CampusStage
+            key={prefs.quality}
+            lab={me}
+            active={!world && !modal}
+            show={show}
+            quality={prefs.quality}
+            motion={prefs.motion}
+            night={prefs.night}
+            labels={prefs.labels}
+          />
+        </div>
+        {world && (
+          <World key={game.seed} game={game} inspect={inspect} shares={stats.map((s) => s.share)} />
+        )}
+      </section>
+      <header className="commandBar">
+        <div className="identity glass">
+          <div className="brand" aria-label="Scale Wars">
+            <svg width="32" height="28" viewBox="0 0 40 34" fill="currentColor">
+              <path d="M0 31 17 2h8L8 31zm12 0L27 6l4 7-11 18zm12 0 9-15 5 8-4 7z" />
+            </svg>
+            <b>
+              SCALE <em>WARS</em>
+            </b>
+          </div>
+          <button className="currentLab" onClick={newGame} title="选择其他实验室">
+            <Logo id={me.id} />
+            <strong>{lab.name}</strong>
+            <ChevronDown size={14} />
+          </button>
+        </div>
+        <div className="resources glass">
+          {resources.map(({ label, value, Icon, p }) => (
+            <button key={p} onClick={() => show(p)} title={label}>
+              <Icon />
+              <span>
+                {label}
+                <b>{value}</b>
+              </span>
+            </button>
+          ))}
+        </div>
+        <div className="clockBar glass">
+          <time>
+            {stamp(game.month)}
+            <small>{running ? '模拟中' : '已暂停'}</small>
+          </time>
+          <button
+            className="play"
+            title={running ? '暂停 (空格)' : '开始模拟 (空格)'}
+            aria-label={running ? '暂停' : '开始模拟'}
+            onClick={() => run(!running)}
+          >
+            {running ? <Pause /> : <Play />}
+          </button>
+          {[1, 2, 4].map((s) => (
+            <button
+              key={s}
+              className={speed === s ? 'speed current' : 'speed'}
+              aria-pressed={speed === s}
+              onClick={() => {
+                setSpeed(s)
+                run(true)
+              }}
+            >
+              {s}×
+            </button>
+          ))}
+          <button className="setting" aria-label="游戏设置" title="游戏设置" onClick={() => show(8)}>
+            <Settings2 />
+          </button>
+        </div>
+      </header>
+      <div className="mission glass">
+        <button onClick={() => show(7)} aria-label="竞赛目标">
+          <Target size={17} />
+          <span>AGI 竞赛</span>
+          <b>{me.score}/100</b>
+        </button>
+        <button onClick={() => show(13)} aria-label="实验室排名">
+          <Trophy size={16} />
+          <b>#{rank}</b>
+        </button>
+      </div>
+      <div className="toolRail glass">
+        {prefs.quality !== 'static' && !world && (
+          <>
+            <button
+              onClick={() => change({ night: !prefs.night })}
+              title={prefs.night ? '切换日景' : '切换夜景'}
+              aria-label={prefs.night ? '切换日景' : '切换夜景'}
+            >
+              {prefs.night ? <Sun /> : <Moon />}
+            </button>
+            <button
+              onClick={() => change({ labels: !prefs.labels })}
+              title="建筑标签"
+              aria-label="建筑标签"
+              aria-pressed={prefs.labels}
+            >
+              {prefs.labels ? <MapPin /> : <MapPinOff />}
+            </button>
+          </>
+        )}
+        <button
+          onClick={() => change({ sound: !prefs.sound })}
+          title="游戏音效"
+          aria-label="游戏音效"
+          aria-pressed={prefs.sound}
+        >
+          {prefs.sound ? <Volume2 /> : <VolumeX />}
+        </button>
+      </div>
+      <div className="manage">
+        <div className="brief glass">
+          <button className="bulletin" onClick={() => show(5)} aria-label="全球动态">
+            <Newspaper size={15} />
+            <span>{last?.text ?? '全球动态'}</span>
+            <ChevronRight size={14} />
+          </button>
+          <button className="report" onClick={() => show(0)} title="调整训练路线">
+            <strong>
+              <Atom size={18} />
+              {model(me, true)}
+              <small>{left === null ? '训练暂停' : tracks[me.track]!.title}</small>
+            </strong>
+            <span className="progress">
+              <i style={{ width: me.progress + '%' }} />
+            </span>
+            <span>
+              <small>{left === null ? '请分配训练算力' : '预计 ' + left + ' 个月完成'}</small>
+              <b>{Math.floor(me.progress)}%</b>
+            </span>
+          </button>
+          <button className="cashFlow" onClick={() => show(4)}>
+            月净收入
+            <b className={finance.net < 0 ? 'loss' : ''}>
+              {finance.net >= 0 ? '+' : ''}
+              {money(finance.net)}
+            </b>
+            <ArrowUpRight size={13} />
+          </button>
+        </div>
+        <nav className="gameDock glass" aria-label="经营管理">
+          {dock.map(([id, label], i) => (
+            <button
+              key={id}
+              title={label + ' (' + (i + 1) + ')'}
+              aria-label={label}
+              onClick={() => show(id)}
+            >
+              <DockArt id={id} />
+              <span>{label}</span>
+              {id === 14 && me.project && <small>{me.project.left}月</small>}
+            </button>
+          ))}
+        </nav>
+        <button
+          className="switchView glass"
+          aria-label={world ? '返回总部' : '全球地图'}
+          title={world ? '返回实验室总部' : '查看全球地图'}
+          onClick={toggle}
+        >
+          <div className={'minimap ' + (world ? 'local' : '')}>
+            {!world && (
+              <svg viewBox="0 0 160 62" fill="none">
+                <path
+                  fill="#4481aa"
+                  d="M4 8l14-3 16 2 15-3 17 7-10 3-4 9-12 4-9 8-6-7-6-11-11-3ZM36 31l12 2 10 6-4 9-6 3-2 9-5-8-1-9-6-4ZM70 19l10-9 12 1 9-6 26 4 20-1 7 4-15 6-6 12-10 5-5-7-10 9-4-9-10-5-6 2 6 10-10 19-6-8-3-8-9-3 3-9 11-2-6-4ZM125 47l9-7 9 3 2 9-10 3-9-2Z"
+                />
+                <path
+                  stroke="#70f7de"
+                  d="M25 20Q62-12 82 17T125 23M25 20Q82 54 125 23M82 17Q111 3 125 23"
+                  strokeDasharray="2 2"
+                />
+                {[
+                  [25, 20],
+                  [82, 17],
+                  [125, 23],
+                  [47, 41],
+                  [112, 29],
+                  [136, 48],
+                  [96, 14],
+                ].map(([cx, cy], i) => (
+                  <circle key={i} cx={cx} cy={cy} r="2.4" fill={i <= 2 ? '#69ffd6' : '#c9edff'} />
+                ))}
+              </svg>
+            )}
+          </div>
+          <span>
+            {world ? <Landmark /> : <Globe2 />}
+            {world ? '返回总部' : '全球地图'}
+            <ChevronRight size={15} />
+          </span>
+        </button>
+      </div>
+    </>
+  )
+}
