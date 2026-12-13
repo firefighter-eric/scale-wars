@@ -1,8 +1,8 @@
+import { SceneError, supports3D } from './SceneGuard.tsx'
 import { Tour } from './Tour.tsx'
 import { viewpoint } from './viewpoints.ts'
 import { landmarks, site } from './development.ts'
 import {
-  Component,
   lazy,
   Suspense,
   useCallback,
@@ -11,7 +11,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type ReactNode,
   type CSSProperties,
 } from 'react'
 import {
@@ -36,31 +35,7 @@ import type { Lab } from '../simulation/game.ts'
 import poster from '../../assets/runtime/campus.webp'
 
 const Scene = lazy(() => import('./Scene.tsx'))
-class SceneError extends Component<{ children: ReactNode; fail: () => void }> {
-  state = { error: false }
-  static getDerivedStateFromError() {
-    return { error: true }
-  }
-  componentDidCatch() {
-    this.props.fail()
-  }
-  render() {
-    return this.state.error ? null : this.props.children
-  }
-}
-
 const icons = [Atom, Telescope, Cpu, UsersRound] as const
-
-function supports3D() {
-  try {
-    const canvas = document.createElement('canvas')
-    const gl = canvas.getContext('webgl2')
-    gl?.getExtension('WEBGL_lose_context')?.loseContext()
-    return !!gl && typeof WebAssembly !== 'undefined'
-  } catch {
-    return false
-  }
-}
 
 type Props = {
   lab: Lab

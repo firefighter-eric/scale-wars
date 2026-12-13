@@ -70,7 +70,9 @@ function Dialog({ title, children, close }: { title: string; children: ReactNode
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault()
-        close?.()
+        const back = e.currentTarget.querySelector<HTMLButtonElement>('[data-back]')
+        if (back) back.click()
+        else close?.()
       }}
       onClick={(e) => {
         if (e.target === e.currentTarget) close?.()
@@ -229,7 +231,7 @@ export function App({ session }: { session: Session }) {
       case 0:
         return <Training suggested={suggested} game={game} act={action} study={study} />
       case 1:
-        return <Compute game={game} trade={() => trade()} send={send} study={study} />
+        return <Compute prefs={prefs} game={game} trade={() => trade()} send={send} study={study} />
       case 2:
         return <Talent game={game} send={send} />
       case 3:

@@ -22,6 +22,8 @@ import { type Action, type Game, market, money, rate, stamp, limit } from '../si
 import {
   afterRentals,
   cluster,
+  canReplace,
+  rackUsage,
   hasAccess,
   installed,
   isChip,
@@ -31,14 +33,11 @@ import {
   refund,
   type Build,
 } from '../simulation/compute.ts'
-import { chips, chipIds, blockSize, modes, upgrades, rental } from '../../content/compute.ts'
+import { chips, chipIds, blockSize, modes, upgrades, rental, maxLevel } from '../../content/compute.ts'
 import { byId } from '../../content/tech.ts'
-import hall1 from '../../assets/runtime/hall/hall-1.webp'
-import hall2 from '../../assets/runtime/hall/hall-2.webp'
-import hall3 from '../../assets/runtime/hall/hall-3.webp'
-import hall4 from '../../assets/runtime/hall/hall-4.webp'
-
-const halls = [hall1, hall2, hall3, hall4]
+import { HallStage } from '../renderer/HallStage.tsx'
+import { roomView, targetIndex } from '../renderer/hall.ts'
+import type { PreferencesControl } from '../game-client/preferences.ts'
 const pct = (ratio: number) => Math.round(100 * ratio) + '%'
 const name = (id: string) => byId.get(id)!.name
 function Meter({ power, load, limit }: { power: boolean; load: number; limit: number }) {
@@ -59,16 +58,20 @@ function Meter({ power, load, limit }: { power: boolean; load: number; limit: nu
   )
 }
 type Props = {
+  prefs: PreferencesControl['prefs']
   game: Game
   send: (action: Action) => void
   study: (id: string) => void
   trade: () => void
 }
-export function Compute({ game, send, study, trade: openLeases }: Props) {
+export function Compute({ game, prefs, send, study, trade: openLeases }: Props) {
   const me = game.labs[game.player]!
   const f = me.facility
-  const pages = Math.ceil(f.racks.length / 4)
-  const [floor, show] = useState(pages - 1)
+  const [currentFloor, show] = useState(() =>
+    Math.floor(((f.order && targetIndex(f, f.order)) ?? f.racks.length - 1) / 4),
+  )
+  const [previewing, preview] = useState(false)
+  const [large, expand] = useState(false)
   const [selected, select] = useState<Build>('v100')
   const [swap, trade] = useState<number | null>(null)
   const [cancel, ask] = useState(false)
@@ -115,14 +118,48 @@ export function Compute({ game, send, study, trade: openLeases }: Props) {
       )}
     </div>
   )
-  const slots = f.racks.slice(floor * 4, (floor + 1) * 4)
+  const canPreview =
+    !!f.order || (chip ? replace === null || canReplace(f.racks[replace]!, item) : f[item] < maxLevel)
+  const forecast = canPreview && previewing
+  const destination = targetIndex(f, order)
+  const room = roomView(
+    f,
+    order,
+    after.facility,
+    forecast && destination !== null ? Math.floor(destination / 4) : currentFloor,
+    forecast,
+  )
+  const { page: floor, pages, racks: slots } = room
+  const reading = forecast ? projected : live
+  const spec = forecast ? after : me
+  function browse(n: number) {
+    show(n)
+    preview(false)
+    if (!f.order) trade(null)
+  }
+  const onRack = (index: number) => {
+    if (f.order || forecast) return
+    if (f.racks[index]) changeRack(index)
+    else switchTab(false)
+    expand(false)
+  }
+  const fromUtility = (unit: 'cooling' | 'power') => {
+    if (f.order || forecast) return
+    switchTab(true)
+    select(unit)
+    expand(false)
+  }
   const locked = chip && !hasAccess(game, me, item)
   const buy = (action: Action) => {
+    if (action.type === 'order' && destination !== null) show(Math.floor(destination / 4))
+    if (action.type === 'cancel-order') show(Math.min(floor, Math.ceil(f.racks.length / 4) - 1))
+    preview(false)
     send(action)
     ask(false)
     trade(null)
   }
   const switchTab = (infra: boolean) => {
+    preview(false)
     service(infra)
     select(infra ? (live.bottleneck ?? 'power') : 'v100')
     trade(null)
@@ -144,30 +181,49 @@ export function Compute({ game, send, study, trade: openLeases }: Props) {
   ]
   const warning = (limit: typeof live.bottleneck) => (limit === 'power' ? '供电不足' : '散热不足')
   return (
-    <div className="compute">
-      <section className="machineRoom">
+    <div className={'compute' + (large ? ' expandedRoom' : '')}>
+      <section className="machineRoom" data-preview={forecast}>
         <div className="rackTitle">
           <b>
             <Cpu />
-            {installed(me)} GPU
+            {installed(spec)} GPU
           </b>
-          <span>{money(live.cost)} / 月</span>
-          <button aria-label="上一间机房" disabled={!floor} onClick={() => show(floor - 1)}>
+          <span>{money(reading.cost)} / 月</span>
+          <button
+            aria-label="上一间机房"
+            disabled={forecast || !floor}
+            onClick={() => browse(floor - 1)}
+          >
             <ChevronLeft />
           </button>
           <span>
             机房 {floor + 1}/{pages}
           </span>
-          <button aria-label="下一间机房" disabled={floor + 1 === pages} onClick={() => show(floor + 1)}>
+          <button
+            aria-label="下一间机房"
+            disabled={forecast || floor + 1 === pages}
+            onClick={() => browse(floor + 1)}
+          >
             <ChevronRight />
           </button>
         </div>
-        <div className="rackStage">
-          <img
-            src={halls[slots.length - 1]}
-            alt={'第 ' + (floor + 1) + ' 间机房，装有 ' + slots.length + ' 组设备'}
-          />
-        </div>
+        <HallStage
+          room={room}
+          prefs={prefs}
+          compare={() => preview(!forecast)}
+          canPreview={canPreview}
+          large={large}
+          expand={() => expand((v) => !v)}
+          onRack={onRack}
+          onUtility={fromUtility}
+        />
+        {forecast && (
+          <div className="planCaption" role="status">
+            {nameOf(item)} · {f.order ? '投运后' : '方案预览'}　
+            {!f.order && issue ? issue : stamp(game.month + order.left)}
+            {reading.bottleneck ? ' · ' + warning(reading.bottleneck) : ''}
+          </div>
+        )}
         <div className="rackSlots">
           {Array.from({ length: 4 }, (_, i) => {
             const id = slots[i]
@@ -176,85 +232,138 @@ export function Compute({ game, send, study, trade: openLeases }: Props) {
             return (
               <button
                 key={i}
-                disabled={!!f.order || (!id && index !== f.racks.length)}
-                aria-pressed={id ? replace === index : false}
-                onClick={() => (id ? changeRack(index) : switchTab(false))}
+                disabled={forecast || !!f.order || (!id && index !== f.racks.length)}
+                aria-pressed={room.active === i && (room.replacing || forecast || room.installing)}
+                onClick={() => onRack(index)}
                 style={{ '--chip': id ? chips[id].tint : undefined } as CSSProperties}
                 aria-label={
-                  id ? '置换第 ' + (index + 1) + ' 组 ' + chips[id].name : '空机位 ' + (index + 1)
+                  id
+                    ? (forecast || f.order ? '第 ' : '置换第 ') + (index + 1) + ' 组 ' + chips[id].name
+                    : (room.construction === i ? '安装中 ' : '空机位 ') + (index + 1)
                 }
               >
                 <small>{num}</small>
-                {id ? chips[id].name : index === f.racks.length ? '＋ 新增' : '空闲'}
+                {id
+                  ? chips[id].name
+                  : room.construction === i
+                    ? '安装中'
+                    : !forecast && !f.order && index === f.racks.length
+                      ? '＋ 新增'
+                      : '空闲'}
               </button>
             )
           })}
         </div>
-        <div className="utilities">
-          <Meter power load={live.request} limit={live.capacity} />
-          <Meter power={false} load={live.request} limit={live.cooling} />
-        </div>
-        <div className="modeRow">
-          <span className={live.bottleneck ? 'caution' : ''}>
-            <Power />
-            {live.bottleneck ? warning(live.bottleneck) + ' · 降至 ' + pct(live.ratio) : '功耗模式'}
-          </span>
-          <div className="controlStrip">
-            {modes.map(({ name }, i) => (
-              <button
-                key={name}
-                aria-pressed={f.mode === i}
-                onClick={() => send({ type: 'power-mode', value: i })}
-              >
-                {name}
-              </button>
-            ))}
+        {large && (
+          <div className="rackReadings">
+            <div>
+              <span>本间设备</span>
+              <span>训练等效卡</span>
+              <span>推理等效卡</span>
+              <span>实际功耗</span>
+            </div>
+            {slots.map((part, i) => {
+              const work = rackUsage(part, reading)
+              return (
+                <div key={i}>
+                  <span style={{ color: chips[part].tint }}>
+                    {String(room.base + i + 1).padStart(2, '0')}　{chips[part].name}
+                  </span>
+                  <span>{work.train.toFixed(1)}</span>
+                  <span>{work.serve.toFixed(1)}</span>
+                  <span>{work.draw.toFixed(1)} kW</span>
+                </div>
+              )
+            })}
+            <p>
+              本间只计自有设备。
+              {room.installing ? '工程投运前保持现有负载。' : '下方供电、散热显示所有机房合计。'}
+            </p>
           </div>
+        )}
+        <div className="utilities">
+          <Meter power load={reading.request} limit={reading.capacity} />
+          <Meter power={false} load={reading.request} limit={reading.cooling} />
         </div>
-        <div className="alloc">
-          <span>
-            训练 <b>{me.allocation}%</b> · {Math.round(live.trainUsed)} 等效卡
-          </span>
-          <span>
-            推理 <b>{100 - me.allocation}%</b> · {Math.round(live.serviceUsed)} 等效卡
-          </span>
-        </div>
-        <input
-          type="range"
-          aria-label="训练算力占比"
-          min={0}
-          max={100}
-          step={5}
-          value={me.allocation}
-          onChange={(e) => send({ type: 'allocate', value: Number(e.target.value) })}
-          style={{
-            background:
-              'linear-gradient(90deg,#55e8bf ' + me.allocation + '%,#9f96fd ' + me.allocation + '%)',
-          }}
-        />
-        <button className="toTenders" aria-label="区域算力竞价" onClick={openLeases}>
-          <Globe2 size={19} />
-          <b>区域算力竞价</b>
-          <span>
-            {regional
-              ? (regional.owner === game.player ? regions[regional.lease.region].name : '对手承租') +
-                ' · 剩 ' +
-                regional.lease.left +
-                ' 个月'
-              : avail >= limit
-                ? '本局已截止'
-                : avail === game.month
-                  ? '选择三处机房之一'
-                  : stamp(avail) + ' 开放'}
-          </span>
-          <ChevronRight size={17} />
-        </button>
-        <div className="roomNote">
-          {me.project ? '科研占用 ' + researchLoad(me) + '% 可用算力。' : ''}
-          {f.cloud ? '云算力剩 ' + f.cloud + ' 个月。' : ''}等效卡以 V100 为基准，所有数值为游戏设定。
-        </div>
+        {large ? null : forecast ? (
+          <div className="compareCapacity">
+            <span>
+              投运后训练 <b>{Math.round(projected.trainUsed)}</b> 等效卡
+            </span>
+            <span>
+              推理 <b>{Math.round(projected.serviceUsed)}</b> 等效卡
+            </span>
+          </div>
+        ) : (
+          <>
+            <div className="modeRow">
+              <span className={live.bottleneck ? 'caution' : ''}>
+                <Power />
+                {live.bottleneck ? warning(live.bottleneck) + ' · 降至 ' + pct(live.ratio) : '功耗模式'}
+              </span>
+              <div className="controlStrip">
+                {modes.map(({ name }, i) => (
+                  <button
+                    key={name}
+                    aria-pressed={f.mode === i}
+                    onClick={() => send({ type: 'power-mode', value: i })}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="alloc">
+              <span>
+                训练 <b>{me.allocation}%</b> · {Math.round(live.trainUsed)} 等效卡
+              </span>
+              <span>
+                推理 <b>{100 - me.allocation}%</b> · {Math.round(live.serviceUsed)} 等效卡
+              </span>
+            </div>
+            <input
+              type="range"
+              aria-label="训练算力占比"
+              min={0}
+              max={100}
+              step={5}
+              value={me.allocation}
+              onChange={(e) => send({ type: 'allocate', value: Number(e.target.value) })}
+              style={{
+                background:
+                  'linear-gradient(90deg,#55e8bf ' + me.allocation + '%,#9f96fd ' + me.allocation + '%)',
+              }}
+            />
+          </>
+        )}
+        {!large && (
+          <>
+            <button className="toTenders" aria-label="区域算力竞价" onClick={openLeases}>
+              <Globe2 size={19} />
+              <b>区域算力竞价</b>
+              <span>
+                {regional
+                  ? (regional.owner === game.player ? regions[regional.lease.region].name : '对手承租') +
+                    ' · 剩 ' +
+                    regional.lease.left +
+                    ' 个月'
+                  : avail >= limit
+                    ? '本局已截止'
+                    : avail === game.month
+                      ? '选择三处机房之一'
+                      : stamp(avail) + ' 开放'}
+              </span>
+              <ChevronRight size={17} />
+            </button>
+            <div className="roomNote">
+              {me.project ? '科研占用 ' + researchLoad(me) + '% 可用算力。' : ''}
+              {f.cloud ? '云算力剩 ' + f.cloud + ' 个月。' : ''}等效卡以 V100
+              为基准，所有数值为游戏设定。
+            </div>
+          </>
+        )}
       </section>
-      <section className="purchase">
+      <section className="purchase" hidden={large}>
         {f.order ? (
           <div className="workSite">
             <Construction size={34} />
@@ -294,7 +403,10 @@ export function Compute({ game, send, study, trade: openLeases }: Props) {
                       key={id}
                       className="supply"
                       aria-pressed={item === id}
-                      onClick={() => select(id)}
+                      onClick={() => {
+                        select(id)
+                        if (f[id] >= maxLevel) preview(false)
+                      }}
                     >
                       {id === 'power' ? <PlugZap /> : <Fan />}
                       <span>
@@ -330,7 +442,10 @@ export function Compute({ game, send, study, trade: openLeases }: Props) {
                       key={id}
                       aria-pressed={id === item}
                       className={'gpuLine ' + (can ? '' : 'unavailable')}
-                      onClick={() => select(id)}
+                      onClick={() => {
+                        select(id)
+                        if (swap !== null && !canReplace(f.racks[swap]!, id)) preview(false)
+                      }}
                       style={{ '--chip': data.tint } as CSSProperties}
                     >
                       <span>
