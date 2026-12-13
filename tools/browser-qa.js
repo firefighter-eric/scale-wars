@@ -187,6 +187,37 @@ try {
       '区域合同未显示在算力中心',
     )
     await click('关闭')
+    await click('游戏设置')
+    const file = await (await fetch('/QA_RESULT/campaign')).blob()
+    function attach() {
+      const input = document.querySelector('input[type=file]')
+      const transfer = new DataTransfer()
+      transfer.items.add(new File([file], 'test.json', { type: 'application/json' }))
+      input.files = transfer.files
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+    attach()
+    await wait(
+      () => document.querySelector('.incoming')?.textContent.includes('Meta AI'),
+      '文件预览缺失',
+    )
+    await click('取消导入')
+    await wait(
+      () => document.querySelector('.saveHero')?.textContent.includes('OpenAI'),
+      '取消导入修改战役',
+    )
+    attach()
+    await click('确认导入')
+    await wait(
+      () => document.querySelector('.stepMonth')?.textContent.includes('2021.05'),
+      '便携档未替换战役',
+    )
+    await click('游戏设置')
+    await wait(
+      () => document.querySelector('.saveRow')?.textContent.includes('OpenAI'),
+      '导入覆盖手动档',
+    )
+    await click('关闭')
     if (errors.length) throw Error(errors.join(','))
     const info = [
       innerWidth,
@@ -202,6 +233,7 @@ try {
       '单月推进',
       '排名、追踪与抢发预演',
       '区域租约开标与机房到账',
+      '文件预览、取消与读取',
     ].join(' / ')
     document.title = '✓ 试玩通过 · Scale Wars'
     await submit('PASS ' + info)

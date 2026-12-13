@@ -583,30 +583,6 @@ main[data-motion='false'] .packet {
 .switchView:hover {
   border-color: var(--mint);
 }
-.preferences {
-  padding: 12px 0 18px;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 16px;
-}
-.preferences > div {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-.preferences button {
-  flex: 1;
-  padding: 10px 0;
-  color: #c4d3e7;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  font-size: 13px;
-}
-.preferences button[aria-pressed='true'] {
-  color: var(--mint);
-  background: #16443f;
-  border-color: #61eaba88;
-}
 dialog {
   overscroll-behavior: contain;
   scrollbar-color: #46607a transparent;
