@@ -80,6 +80,7 @@ export function App({ session }: { session: Session }) {
   const { game, blocked, manual, save, replace, dispatch: send } = useStore(session.store)
   const { prefs, change } = usePreferences()
   const [running, run] = useState(false)
+  const [touring, tour] = useState(false)
   const [speed, setSpeed] = useState(1)
   const [panel, show] = useState(-1)
   const [targetTech, target] = useState<string>()
@@ -94,7 +95,7 @@ export function App({ session }: { session: Session }) {
   const ready = me.progress >= 100
   const special = game.end ? 12 : game.event !== null ? 11 : ready ? 10 : -1
   const page = panel >= 0 ? panel : special
-  const active = running && page < 0
+  const active = running && page < 0 && !touring
   const inspect = (id: number) => {
     focus(id)
     show(6)
@@ -137,6 +138,7 @@ export function App({ session }: { session: Session }) {
     const key = (e: KeyboardEvent) => {
       if (
         page >= 0 ||
+        touring ||
         e.repeat ||
         e.metaKey ||
         e.ctrlKey ||
@@ -162,7 +164,7 @@ export function App({ session }: { session: Session }) {
       window.removeEventListener('keydown', key)
       document.removeEventListener('visibilitychange', pause)
     }
-  }, [page, send])
+  }, [page, send, touring])
   const atRisk = me.cash + finance.net < 0
   useEffect(() => {
     // Pause once upon entering a month with no cash runway. The player can still advance manually.
@@ -333,6 +335,8 @@ export function App({ session }: { session: Session }) {
       }}
     >
       <Hud
+        touring={touring}
+        tour={tour}
         game={game}
         oneMonth={oneMonth}
         stats={stats}

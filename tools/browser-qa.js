@@ -67,6 +67,12 @@ try {
       await click('切换日景')
       await click('放大园区')
       await click('镜头复位')
+      await click('园区巡览')
+      await click('巡览计算集群')
+      await wait(() => has('2 组机柜'), '巡览未显示已装机组')
+      await click('隐藏界面')
+      await click('恢复界面')
+      await click('退出巡览')
     }
     await click('全球地图')
     await wait(() => document.querySelectorAll('.marker').length === 10, '地图缺少实验室')

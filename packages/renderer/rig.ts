@@ -1,6 +1,6 @@
-export type Rig = { azimuth: number; pitch: number; zoom: number; x: number; z: number }
+export type Rig = { azimuth: number; pitch: number; zoom: number; x: number; y: number; z: number }
 export const clamp = (x: number, min: number, max: number) => Math.min(max, Math.max(min, x))
-export const initialRig = (): Rig => ({ azimuth: 0.563, pitch: 0.618, zoom: 1, x: 0, z: 0 })
+export const initialRig = (): Rig => ({ azimuth: 0.563, pitch: 0.618, zoom: 1, x: 0, y: 0, z: 0 })
 export const fit = (w: number, h: number) =>
   Math.min(w / (w < h * 0.83 ? 48.4 : 62), h / (h < 530 ? 44 : 40.8))
 

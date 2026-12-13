@@ -22,6 +22,9 @@ from coast import island, landscape, shorelines
 
 island()
 landscape()
+from expansion import extensions
+
+extensions()
 # A sampled shore distance texture keeps water shading independent of coastline complexity.
 import numpy as np
 
@@ -60,6 +63,26 @@ bpy.ops.export_scene.gltf(
     export_texcoords=False,
 )
 
+# Match the first game frame. The GLB includes every upgrade, while the poster shows a new lab.
+for obj in scene.objects:
+    if obj.name.split("_")[0] in {
+        "Bank2",
+        "Bank3",
+        "Staff2",
+        "Staff3",
+        "Gallery",
+        "Library",
+        "Survey",
+        "Receiver",
+        "Dish",
+        "BladeDeck",
+        "Construction",
+        "Jib",
+        "Cables",
+        "Delivery",
+    }:
+        obj.hide_render = True
+        obj.hide_set(True)
 # Match the web camera for the non-WebGL poster and art reviews.
 scene.world = bpy.data.worlds.new("BaySky")
 scene.world.use_nodes = True
