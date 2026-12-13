@@ -25,7 +25,11 @@ assert(css.source.includes('data:image/webp') && css.source.includes('data:font/
 assert(js.code.includes('data:application/json') && js.code.includes('data:image/svg+xml'))
 const script = js.code.replace(/<\/script/gi, '<\\/script')
 new Script(script)
-const notice = (await readFile('public/THIRD-PARTY-NOTICES.txt', 'utf8')) + '\n' + licenses.source
+const notice = [
+  await readFile('public/THIRD-PARTY-NOTICES.txt', 'utf8'),
+  await readFile('public/Scale-Wars-Han-OFL.txt', 'utf8'),
+  licenses.source,
+].join('\n')
 const html = (await readFile('index.html', 'utf8'))
   .replace(
     './icon.svg',

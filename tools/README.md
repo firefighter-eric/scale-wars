@@ -1,5 +1,7 @@
 # 开发工具
 
+[打包](desktop.ts)生成可运行目录。[分发](distribution.ts)压缩、重新解压并启动主机对应的版本。[内容核查](bundle.ts)核对架构和网页资源，见[工程说明](../docs/engineering/README.md#桌面试玩包)。[中文字体](fonts.ts)按源码生成字形清单，只在有新字时重建。
+
 [桌面试玩](desktop-smoke.cjs)通过未打包客户端内的临时存储分区操作游戏。用 `npm run desktop:test` 验证日常操作和存读档，用 `npm run desktop:campaign` 启动[完整战役](desktop-campaign.cjs)。`npm run desktop:competition` 运行[对手追踪与情报验证](desktop-competition.cjs)。`npm run desktop:campus` 使用[模拟行动](campus-fixture.ts)生成施工中的后期存档，随后调用[园区检查](desktop-campus.cjs)。`npm run desktop:tenders` 验证[区域竞标](desktop-tenders.cjs)和地图控件。`npm run desktop:portable` 验证[文件存档](desktop-portable.cjs)的真实下载和重新导入。`npm run desktop:render` 执行[绘制与画质检查](desktop-render.cjs)。`npm run desktop:controls` 用[键盘和模拟手柄](desktop-controls.cjs)走到战役结算。均读取 dist，断言失败会中止，截图保存在 output/qa。
 
 执行 `npm run simulate` 调用[批量模拟](simulate.ts)，输出固定策略统计。[路线模拟](routes.ts)由 `npm run simulate:routes -- 1` 启动。参数 0–3 选择成果策略。按十家实验室、八个种子对各第六阶段技术进行独立首月规划试验，输出到终端，不写入存档。

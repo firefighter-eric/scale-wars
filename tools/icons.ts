@@ -16,6 +16,7 @@ const data = await Promise.all(
   ),
 )
 await mkdir('assets/runtime', { recursive: true })
+await writeFile('assets/runtime/game.png', data[5]!)
 const sizes = ['icp4', 'icp5', 'icp6', 'ic07', 'ic08', 'ic09', 'ic10']
 function chunk(name: string, buffer: Buffer) {
   const header = Buffer.alloc(8)

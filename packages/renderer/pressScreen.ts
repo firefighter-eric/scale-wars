@@ -33,7 +33,8 @@ export function pressScreen({ brand, model, date, prior, score, tint }: DisplayC
   }
   ctx.globalAlpha = 1
   ctx.textAlign = 'center'
-  const font = (px: number) => '700 ' + px + 'px "Space Grotesk","PingFang SC",sans-serif'
+  const font = (px: number) =>
+    '700 ' + px + 'px "Space Grotesk","PingFang SC","Microsoft YaHei","Scale Wars Han",sans-serif'
   function line(copy: string, y: number, size: number, ink: string) {
     ctx.font = font(size)
     ctx.font = font(Math.min(size, (size * 875) / ctx.measureText(copy).width))

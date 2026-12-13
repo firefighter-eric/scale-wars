@@ -1,9 +1,22 @@
+@font-face {
+  font-family: 'Scale Wars Han';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../../assets/runtime/fonts/han-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Scale Wars Han';
+  font-weight: 700;
+  font-display: swap;
+  src: url('../../assets/runtime/fonts/han-700.woff2') format('woff2');
+}
 :root {
   color-scheme: dark;
   font:
     14px 'Space Grotesk',
     'PingFang SC',
     'Microsoft YaHei',
+    'Scale Wars Han',
     sans-serif;
   color: #edf5ff;
   --mint: #55efc4;

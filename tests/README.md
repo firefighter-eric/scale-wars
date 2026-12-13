@@ -2,6 +2,8 @@
 
 存档迁移和故障恢复见[存储测试](storage.test.ts)，本地文件读写见[便携档测试](portable.test.ts)，跨平台操作检查见[工程命令](../docs/engineering/README.md)。
 
+[验包测试](bundle.test.ts)验证版本、非预期脚本、内容与声明。[字体检查](fonts.test.ts)核对当前文字覆盖与字形清单。在完成构建后用 `npm run desktop:test -- --han` 强制使用内置中文字体，或 `npm run desktop:challenges -- --han --fast` 复测五关。桌面实际打包见[运行说明](../docs/engineering/README.md#桌面试玩包)。
+
 运行 `npm run desktop:campaign` 验证完整战役与复盘，先构建生产包。核对[预演和时间序列](campaign.test.ts)的规则测试。
 
 [竞赛情报](competition.test.ts)覆盖五项排名、发布时机、价格战和动态检索。运行 `npm run desktop:competition` 补充操作检查。

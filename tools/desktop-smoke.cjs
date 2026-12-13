@@ -44,9 +44,22 @@ module.exports = async (win, origin) => {
   await until("!!document.querySelector('main nav')")
   assert.equal(await js('document.documentElement.dataset.platform'), 'Desktop')
   assert.equal(await js('typeof require'), 'undefined')
+  if (process.argv.includes('--han')) {
+    const fonts = await js(`(async()=>{
+      document.documentElement.style.fontFamily='"Space Grotesk","Scale Wars Han",sans-serif'
+      const result=await Promise.all([400,700].map(async weight=>{
+        const set=await document.fonts.load(weight+' 16px "Scale Wars Han"','科技树，计算集群与人才招募。')
+        return set.map(f=>f.weight+' '+f.status)
+      }))
+      await document.fonts.ready
+      return result.flat()
+    })()`)
+    assert.deepEqual(fonts, ['400 loaded', '700 loaded'])
+    console.log('Bundled CJK', fonts)
+  }
   await until("document.querySelector('.campusStage')?.dataset.render !== 'loading'")
   await delay(800)
-  await shot('desktop')
+  await shot(process.argv.includes('--han') ? 'han' : 'desktop')
   assert.equal(await js("document.querySelector('.campusStage')?.dataset.render"), 'live')
   if (process.argv.includes('--challenges')) {
     await require('./desktop-challenges.cjs')({ win, click, js, until, shot, origin })

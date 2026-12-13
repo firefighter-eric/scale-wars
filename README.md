@@ -2,7 +2,7 @@
 
 经营一家前沿 AI 实验室，在模型研发、商业化和同行竞争之间做选择。
 
-**v0.23 · 实战挑战** · 从 2017 年开始，执掌十个真实品牌阵营中的一家，抢先发布 AGI 或守住市场领先。能力、时间、资金和事件均为平行时间线的游戏参数。
+**v0.24 · 离线桌面试玩** · 从 2017 年开始，执掌十个真实品牌阵营中的一家，抢先发布 AGI 或守住市场领先。能力、时间、资金和事件均为平行时间线的游戏参数。
 
 [在线试玩](https://scale-wars.vercel.app/) · [操作说明](design/ui/README.md)
 
@@ -48,6 +48,8 @@ npm run dev -- --host 127.0.0.1
 ```
 
 离线试玩可运行 `npm run standalone` 生成 `output/Scale-Wars.html`，再用 Chrome 打开。离线文件与本地网址的存档相互独立。
+
+桌面版在 macOS 上运行 `npm run desktop:dist -- all` 生成 macOS、Windows、Linux 三个压缩包与 SHA-256 校验表，见[打包说明](docs/engineering/README.md#桌面试玩包)。解压完整目录，按包内 PLAY.txt 启动。当前用于离线试玩，尚未上架 Steam。
 
 在「游戏设置」中导出当前战役，在另一台设备或另一版本点「导入存档」，核对预览再确认。手动档和音效等设置留在原设备。用 `npm run sample` 生成两个可导入的 Meta AI 存档。导入将替换自动档，想保留当前局时先手动保存。
 

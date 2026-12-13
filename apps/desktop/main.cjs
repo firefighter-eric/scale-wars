@@ -3,6 +3,9 @@ const { resolve, sep } = require('node:path')
 const { pathToFileURL } = require('node:url')
 
 const testing = !app.isPackaged && process.argv.includes('--scale-wars-test')
+const verify = app.isPackaged && process.argv.includes('--verify-installation')
+const automated = testing || verify
+const partition = automated ? 'test' : 'persist:local'
 const origin = 'scalewars://game'
 const web = resolve(__dirname, app.isPackaged ? 'web' : '../../dist')
 app.setName('Scale Wars')
@@ -37,6 +40,34 @@ function registerLocalFiles(target) {
     return new Response(response.body, { headers, status: response.status })
   })
 }
+// The packaged diagnostic has only fixed operations on the bundled client.
+// No external URLs, file imports, game history or developer test runner are involved.
+async function verifyInstallation(page) {
+  const report = await page.executeJavaScript(`(async () => {
+    const root = document.documentElement
+    const until = async predicate => {
+      for(let i=0; i<200; i++){
+        if (predicate()) return
+        await new Promise(done=>setTimeout(done,100))
+      }
+      throw Error('The packaged interface did not finish loading')
+    }
+    await until(()=>document.querySelector('main nav') && ['live','poster'].includes(document.querySelector('.campusStage')?.dataset.render))
+    const render=document.querySelector('.campusStage').dataset.render
+    if (render==='live' && !document.querySelector('.campusStage canvas')?.width)
+      throw Error('No campus canvas')
+    if (render==='poster') await until(()=>document.querySelector('.campusStage img')?.naturalWidth > 0)
+    if (typeof require !== 'undefined' || location.protocol!=='scalewars:') throw Error('Unexpected renderer')
+    document.querySelector('[aria-label="科技树"]').click()
+    await until(()=>document.querySelector('.scienceText') && document.querySelector('dialog img')?.naturalWidth>0)
+    const fonts=await Promise.all([400,700].map(weight=>document.fonts.load(weight+' 16px "Scale Wars Han"','混合专家')))
+    if (fonts.some(set=>!set.length || set[0].status!=='loaded')) throw Error('No bundled CJK typeface')
+    return {version:root.dataset.version,platform:root.dataset.platform,render}
+  })()`)
+  if (report.version !== app.getVersion() || report.platform !== 'Desktop')
+    throw Error('Inconsistent application build')
+  console.log('SCALE_WARS_INSTALLATION ' + JSON.stringify(report))
+}
 let game
 async function open() {
   game = new BrowserWindow({
@@ -45,15 +76,16 @@ async function open() {
     minWidth: testing ? 320 : 960,
     minHeight: testing ? 320 : 600,
     useContentSize: true,
-    show: !testing,
+    show: !automated,
+    ...(process.platform === 'linux' && app.isPackaged ? { icon: resolve(__dirname, 'game.png') } : {}),
     backgroundColor: '#08131f',
     autoHideMenuBar: true,
     webPreferences: {
-      partition: testing ? 'test' : 'persist:local',
+      partition,
       sandbox: true,
       contextIsolation: true,
       nodeIntegration: false,
-      backgroundThrottling: !testing,
+      backgroundThrottling: !automated,
     },
   })
   game.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
@@ -64,12 +96,18 @@ async function open() {
   if (testing) {
     await require('../../tools/desktop-smoke.cjs')(game, origin)
     app.exit(0)
-  } else await game.loadURL(origin + '/')
+  } else {
+    await game.loadURL(origin + '/')
+    if (verify) {
+      await verifyInstallation(game.webContents)
+      app.exit(0)
+    }
+  }
 }
 app
   .whenReady()
   .then(async () => {
-    registerLocalFiles(session.fromPartition(testing ? 'test' : 'persist:local'))
+    registerLocalFiles(session.fromPartition(partition))
     Menu.setApplicationMenu(
       Menu.buildFromTemplate([
         ...(process.platform === 'darwin' ? [{ role: 'appMenu' }] : []),

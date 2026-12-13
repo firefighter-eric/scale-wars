@@ -35,7 +35,9 @@
 | `npm run desktop:render` | 用已构建的 dist 统计绘制调用，测试镜头与静态画质、上下文中断与恢复 |
 | `npm run desktop:portable` | 从网页共用的文件格式导入桌面战役，验证写出、回读、替换与取消。先构建 dist |
 | `npm run desktop:campus` | 在独立测试分区加载后期战役，检查楼层变化、镜头、PNG 生成和控件遮挡，先构建 dist |
-| `npm run desktop:pack` | 构建本机桌面包，追加 `-- win32` 可打包 Windows x64 |
+| `npm run desktop:pack` | 构建本机桌面包，追加 `-- win32`、`-- linux` 指定目标 |
+| `npm run desktop:dist -- all` | 在 Mac 生成三份试玩压缩包并解压校验，见下文 |
+| `npm run art:fonts` | 重新收集汉字与标点，生成[离线字体](../../assets/registry/han.md)。需要 npm 和 uv |
 | `npm run art:campus` | 从 Blender 源稿重建园区、校验 GLB 与生成预览，见[资源登记](../../assets/registry/bay.md) |
 | `npm run art:challenges` | 用 Blender 重建[五件关卡模型](../../assets/registry/stories.md#实战挑战)和透明插画 |
 | `npm run art:keynote` | 生成[模型发布会](../../assets/registry/stories.md#模型发布会)的舞台和静态图 |
@@ -51,6 +53,21 @@
 | `npm run icons` | 从原创矢量标记重新导出桌面图标 |
 
 首次运行桌面版如缺少 Electron 二进制文件，运行 `node node_modules/electron/install.js`。应用产物保存在忽略目录 output。
+
+## 桌面试玩包
+
+在 macOS 上运行 `npm run desktop:dist -- all`。使用系统 zip、unzip、tar、plutil、codesign，首次打包需要取得目标 Electron 运行时。若只要一个包，将 all 换成 darwin、win32 或 linux。直接运行 `npm run desktop:pack` 可以跳过分发检查，保留可运行目录。
+
+Apple Silicon 构建机上输出以下文件。其他平台构建和验收边界见 [ADR-0005](../decisions/0005-desktop-builds.md)。
+
+| output 下的文件 | 用法 |
+| --- | --- |
+| `Scale-Wars-版本-macos-arm64.zip` | 解压后打开 Scale Wars.app。仅作本机验收，未经开发者证书签名和公证 |
+| `Scale-Wars-版本-windows-x64.zip` | 解压完整目录，打开 Scale Wars.exe。保留 resources、locales 和动态库 |
+| `Scale-Wars-版本-linux-x64.tar.gz` | 解压后运行目录中的 `./scale-wars`，保留执行权限 |
+| `Scale-Wars-版本-SHA256.txt` | 在 output 目录中运行 `shasum -a 256 -c 文件名`，用于检测传输差异。指定单个目标时文件名附带目标名 |
+
+[验包](../../tools/bundle.ts)逐项核对构建目录与 app.asar、系统架构、图标及版本。[分发工具](../../tools/distribution.ts)比较压缩前与解压后的每个文件、可执行位、符号链接，并在对应主机用 `--verify-installation` 打开内存分区，核对版本、3D 或替代视图、科技树和字形。测试版不带 Steamworks、商店账号、更新器或 Steam 云存档。独立设备间用 JSON 存档迁移。
 
 ## 如何升级
 

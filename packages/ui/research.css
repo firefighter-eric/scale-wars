@@ -486,7 +486,12 @@ dialog:has(.research) .box header {
   min-height: 34px;
 }
 .routeStages i {
-  font: 500 12px 'Space Grotesk';
+  font:
+    500 12px 'Space Grotesk',
+    'PingFang SC',
+    'Microsoft YaHei',
+    'Scale Wars Han',
+    sans-serif;
   display: grid;
   place-items: center;
   width: 19px;
