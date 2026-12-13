@@ -8,6 +8,8 @@
 
 [园区测试](campus.test.ts)解码真实模型，检查叠层与吊车净空。运行 `npm run desktop:campus` 复测实际巡览与导出。[渲染测试](renderer.test.ts)核对海报尺寸、屋顶投影和镜头输入。`npm run desktop:render` 检查三档画质和手动关闭动画的开销。
 
+[音乐测试](audio.test.ts)覆盖乐句循环、波形、立体声混音峰值和事件优先级。运行 `npm run desktop:audio` 验证实际音频图、音量保存和不可用回退。
+
 [里程碑测试](medals.test.ts)从多局实战收集所有徽章。运行 `npm run desktop:medals` 测试弹奖、展柜和跳转。
 
 [操作测试](controls.test.ts)检查方向选择、摇杆阈值和连发逻辑。运行 `npm run desktop:controls` 验证桌面键盘和模拟手柄直至结算。

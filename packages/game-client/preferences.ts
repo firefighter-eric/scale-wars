@@ -9,6 +9,9 @@ type Preferences = {
   labels: boolean
   motion: boolean
   sound: boolean
+  music: boolean
+  volume: number
+  muted: boolean
   quality: 'high' | 'low' | 'static'
 }
 
@@ -20,6 +23,9 @@ function defaults(): Preferences {
     tips: true,
     labels: true,
     sound: true,
+    music: false,
+    volume: 50,
+    muted: false,
     motion: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     quality: window.innerWidth < 760 ? 'low' : 'high',
   }
@@ -28,8 +34,10 @@ function read() {
   const value = defaults()
   try {
     const stored = JSON.parse(localStorage.getItem(prefsKey) ?? '{}')
-    for (const key of ['night', 'labels', 'motion', 'sound', 'tips', 'halt'] as const)
+    for (const key of ['night', 'labels', 'motion', 'sound', 'music', 'muted', 'tips', 'halt'] as const)
       if (typeof stored[key] === 'boolean') value[key] = stored[key]
+    if (Number.isInteger(stored.volume) && stored.volume >= 0 && stored.volume <= 100)
+      value.volume = stored.volume
     if (Number.isInteger(stored.watch) && labs[stored.watch]) value.watch = stored.watch
     if (['high', 'low', 'static'].includes(stored.quality)) value.quality = stored.quality
   } catch {

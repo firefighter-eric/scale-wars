@@ -2,12 +2,14 @@ import {
   BookOpen,
   Clapperboard,
   Monitor,
+  Music2,
   RotateCcw,
   ShieldCheck,
   TriangleAlert,
   Volume2,
   VolumeX,
 } from 'lucide-react'
+import { themes, type Theme } from '../../content/score.ts'
 import { labs, openings } from '../../content/labs.ts'
 import type { Session } from './session.ts'
 import type { PreferencesControl } from './preferences.ts'
@@ -17,6 +19,7 @@ import { stamp, money, type Game } from '../simulation/game.ts'
 import type { Snapshot, Slot } from '../persistence/archive.ts'
 
 export function Settings({
+  theme,
   game,
   manual,
   save,
@@ -28,6 +31,7 @@ export function Settings({
   guide,
   newGame,
 }: PreferencesControl & {
+  theme: Theme
   game: Game
   manual: Snapshot[]
   save: (slot: Slot) => Promise<void>
@@ -110,12 +114,53 @@ export function Settings({
             场景动画<span>{prefs.motion ? '开' : '关'}</span>
           </button>
           <button
-            className="preferenceSwitch"
+            className="preferenceSwitch soundSwitch"
+            aria-label="操作音效"
             aria-pressed={prefs.sound}
             onClick={() => change({ sound: !prefs.sound })}
           >
-            {prefs.sound ? <Volume2 /> : <VolumeX />}音效<span>{prefs.sound ? '开' : '关'}</span>
+            {prefs.sound ? <Volume2 /> : <VolumeX />}操作音效<span>{prefs.sound ? '开' : '关'}</span>
           </button>
+          <button
+            className="preferenceSwitch musicSwitch"
+            aria-label="背景音乐"
+            aria-pressed={prefs.music}
+            onClick={() => change({ music: !prefs.music })}
+          >
+            <Music2 />
+            背景音乐 <span>{prefs.music ? '开' : '关'}</span>
+          </button>
+          {prefs.music && (
+            <div className="soundtrack">
+              <label htmlFor="scoreLevel">
+                海湾来信 · {themes[theme]} <b>{prefs.volume}%</b>
+              </label>
+              <input
+                id="scoreLevel"
+                style={{
+                  background:
+                    'linear-gradient(to right,var(--mint) ' +
+                    prefs.volume +
+                    '%,#365365 ' +
+                    prefs.volume +
+                    '%) center / 100% 5px no-repeat',
+                }}
+                aria-label="配乐音量"
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={prefs.volume}
+                onChange={(e) => change({ volume: e.currentTarget.valueAsNumber })}
+              />
+            </div>
+          )}
+          {prefs.muted && (
+            <button className="unmute" onClick={() => change({ muted: false })}>
+              <VolumeX size={16} />
+              已静音 · 恢复声音
+            </button>
+          )}
           <div className={'localStatus' + (blocked ? ' atRisk' : '')}>
             {blocked ? <TriangleAlert /> : <ShieldCheck />}
             <div>

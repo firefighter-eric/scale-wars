@@ -24,3 +24,5 @@
 [会话](../../packages/game-client/session.ts)以同一套指令驱动网页和桌面，平台适配负责本地存储，预留 iOS 接口。每次启动载入并校验自动档。旧 localStorage 只读迁入，手动存档位相互独立。恢复后暂停，未提供云同步。[存档文件](../../packages/persistence/portable.ts)由用户选择导入或导出，采用同一套迁移与校验逻辑。读取、预览和明确替换是独立步骤。
 
 [本局成就](../../packages/simulation/medals.ts)在行动后检查首次达成条件，写入简短记录。Zustand 只在玩家操作产生新徽章时提示。读取、导入、预览或单纯计算预测都不会触发提示。
+
+[声音](../../packages/game-client/sound.ts)使用用户交互后创建的单个 Web Audio 上下文。乐谱按音频时钟短程排程，复用六份按需合成的音色。切换地图和昼夜时保持小节位置，失焦或隐藏时清空短提示并暂停。主界面发送指令时对比前后状态选择一个[事件音型](../../packages/game-client/instruments.ts)。试算、载入与模拟器不调用音频接口，音频失败不阻止游戏。

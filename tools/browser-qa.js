@@ -1,6 +1,6 @@
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 async function wait(test, label) {
-  document.title = 'Scale Wars · 自动试玩'
+  document.title = 'Scale Wars · 自动试玩 · ' + label
   const start = performance.now()
   for (let i = 0; i < 120; i++) {
     if (test()) return
@@ -24,7 +24,9 @@ const button = (label) =>
 async function click(label) {
   await wait(() => button(label) && !button(label).disabled, '未找到按钮 ' + label)
   button(label).click()
-  await delay(100)
+  // Each following interaction waits for its own UI state. Hidden tabs clamp fixed delays.
+  if (document.hidden) await Promise.resolve()
+  else await delay(100)
 }
 const submit = (body) => fetch('/QA_RESULT', { method: 'POST', body })
 const errors = []
@@ -47,6 +49,9 @@ try {
   } else await wait(() => document.querySelector('[data-render="live"] canvas'), '实时场景未就绪')
   if (sessionStorage.getItem('phase') !== 'restore') {
     await click('游戏设置')
+    await wait(() => button('背景音乐')?.ariaPressed === 'false', '配乐默认值错误')
+    await click('操作音效')
+    await wait(() => button('操作音效')?.ariaPressed === 'false', '音效偏好未关闭')
     await click('保存到 I')
     await wait(() => has('写入存档'), '手动存档失败')
     await click('关闭')
@@ -59,10 +64,12 @@ try {
   } else {
     await wait(() => has('2017.02'), '自动存档丢失')
     await click('游戏设置')
+    await wait(() => button('操作音效')?.ariaPressed === 'false', '音效偏好未保存')
     await click('读取 I')
     await click('确认')
     await wait(() => has('2017.01'), '读取失败')
     await click('切换夜景')
+    await wait(() => document.querySelector('.arena')?.dataset.theme === 'night', '夜景配乐主题未更新')
     if (backgroundTab) {
       await wait(() => document.querySelector('.campusPoster').naturalWidth > 0, '静态夜景未就绪')
       await click('进入科研中心')
@@ -81,6 +88,7 @@ try {
       await click('退出巡览')
     }
     await click('全球地图')
+    await wait(() => document.querySelector('.arena')?.dataset.theme === 'map', '地图配乐主题未更新')
     await wait(() => document.querySelectorAll('.marker').length === 10, '地图缺少实验室')
     await click('地图图层')
     await click('发布预估')
@@ -252,6 +260,7 @@ try {
       '人才竞聘',
       '指南与训练预演',
       '里程碑与图鉴',
+      '声音偏好与主题',
       '单月推进',
       '排名、追踪与抢发预演',
       '区域租约开标与机房到账',

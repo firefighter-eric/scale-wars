@@ -62,10 +62,9 @@ type Props = {
   game: Game
   send: (action: Action) => void
   study: (id: string) => void
-  onPurchase: () => void
   trade: () => void
 }
-export function Compute({ game, send, study, onPurchase, trade: openLeases }: Props) {
+export function Compute({ game, send, study, trade: openLeases }: Props) {
   const me = game.labs[game.player]!
   const f = me.facility
   const pages = Math.ceil(f.racks.length / 4)
@@ -120,7 +119,6 @@ export function Compute({ game, send, study, onPurchase, trade: openLeases }: Pr
   const locked = chip && !hasAccess(game, me, item)
   const buy = (action: Action) => {
     send(action)
-    onPurchase()
     ask(false)
     trade(null)
   }

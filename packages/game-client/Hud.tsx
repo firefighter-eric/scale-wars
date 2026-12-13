@@ -1,4 +1,5 @@
 import type { MedalId } from '../../content/medals.ts'
+import type { Theme } from '../../content/score.ts'
 import { Earned } from '../ui/MedalRoom.tsx'
 import type { Region } from '../../content/regions.ts'
 import { hasReleased, releaseProjection } from '../simulation/competition.ts'
@@ -6,7 +7,7 @@ import { advice, monthsToRelease } from '../simulation/outlook.ts'
 import { myBid, staff, contenders, deadline } from '../simulation/talent.ts'
 import { recruitment } from '../../content/talent.ts'
 import { installed, cluster } from '../simulation/compute.ts'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import {
   ArrowUpRight,
   StepForward,
@@ -52,6 +53,8 @@ const dock = [
 ] as const
 
 type Props = PreferencesControl & {
+  theme: Theme
+  setWorld: (value: boolean) => void
   game: Game
   award?: MedalId
   stats: ReturnType<typeof market>
@@ -69,6 +72,8 @@ type Props = PreferencesControl & {
   tour: (on: boolean) => void
 }
 export function Hud({
+  theme,
+  setWorld,
   game,
   award,
   stats,
@@ -87,7 +92,8 @@ export function Hud({
   touring,
   tour,
 }: Props) {
-  const [world, setWorld] = useState(false)
+  const world = theme === 'map'
+  const audible = !prefs.muted && (prefs.sound || (prefs.music && prefs.volume > 0))
   const me = game.labs[game.player]!
   const lab = labs[game.player]!
   const finance = stats[game.player]!
@@ -119,7 +125,7 @@ export function Hud({
   const release = watch ? releaseProjection(game, watch) : null
   const published = watch && hasReleased(game, watch.id)
   const last = game.news[0]
-  const toggle = () => setWorld((v) => !v)
+  const toggle = () => setWorld(!world)
   useEffect(() => {
     if (modal || touring) return
     function shortcut(event: KeyboardEvent) {
@@ -139,10 +145,10 @@ export function Hud({
     }
     window.addEventListener('keydown', shortcut)
     return () => window.removeEventListener('keydown', shortcut)
-  }, [modal, show, touring])
+  }, [modal, show, touring, world, setWorld])
   return (
     <>
-      <section className="arena" aria-label={world ? '全球竞争地图' : '实验室园区'}>
+      <section className="arena" data-theme={theme} aria-label={world ? '全球竞争地图' : '实验室园区'}>
         <div aria-hidden={world} inert={world}>
           <CampusStage
             key={prefs.quality}
@@ -320,12 +326,18 @@ export function Hud({
             </>
           )}
           <button
-            onClick={() => change({ sound: !prefs.sound })}
-            title="游戏音效"
-            aria-label="游戏音效"
-            aria-pressed={prefs.sound}
+            onClick={() =>
+              change(
+                audible
+                  ? { muted: true }
+                  : { muted: false, sound: prefs.sound || !prefs.music || !prefs.volume },
+              )
+            }
+            title={audible ? '全部静音' : '恢复声音'}
+            aria-label="全部静音"
+            aria-pressed={!audible}
           >
-            {prefs.sound ? <Volume2 /> : <VolumeX />}
+            {audible ? <Volume2 /> : <VolumeX />}
           </button>
         </div>
         <div className="manage">

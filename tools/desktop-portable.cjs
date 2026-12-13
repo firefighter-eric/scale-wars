@@ -56,7 +56,7 @@ module.exports = async ({ win, click, js, until, shot }) => {
   await show('游戏设置')
   await show('保存到 I')
   await until("document.querySelector('.saveRow').textContent.includes('OpenAI')")
-  await click('.options .preferenceSwitch:last-of-type')
+  await click('.options .soundSwitch')
   const initial = await backup('opening', /^Scale-Wars-GPT-2017\.01-\w{8}\.json$/)
   await load(initial.replace('全球', '全局'))
   await until("document.querySelector('.saveSlots').textContent.includes('校验失败')")
@@ -86,10 +86,7 @@ module.exports = async ({ win, click, js, until, shot }) => {
   await until("document.querySelector('.campusStage')?.dataset.render==='live'")
   await show('游戏设置')
   await until("document.querySelector('.saveRow').textContent.includes('OpenAI')")
-  assert.equal(
-    await js("document.querySelector('.options .preferenceSwitch:last-of-type').ariaPressed"),
-    'false',
-  )
+  assert.equal(await js("document.querySelector('.options .soundSwitch').ariaPressed"), 'false')
   const actual = await backup('expanded', /^Scale-Wars-Llama-2021\.05-\w{8}\.json$/)
   assert.deepEqual(JSON.parse(JSON.parse(actual).campaign), JSON.parse(JSON.parse(sample).campaign))
   await load(initial)

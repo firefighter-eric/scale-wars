@@ -36,3 +36,9 @@
 2026-12-14 · v0.15，`campaign.medals` 为四组十六枚自制徽章。几何、金属边缘、珐琅色与图案由 [Blender 脚本](../source/medals/build.py)生成，未引用第三方图案、纹理或商标，可随游戏分发。
 
 运行 `npm run art:medals` 生成本地 .cache/art/medals.blend 和[十六张透明图](../runtime/medals/)，每张为 324 × 324 WebP。由[内容表](../../content/medals.ts)的 art 指定编号。[展柜和临时提示](../../packages/ui/MedalRoom.tsx)共用一套素材。
+
+## 海湾来信
+
+2026-12-14 · v0.16，`audio.bay` 与 `audio.ui` 为自制音乐和音效。使用[原创乐谱](../../content/score.ts)、[合成乐器](../../packages/game-client/instruments.ts)和 [Web Audio 播放器](../../packages/game-client/sound.ts)。无第三方歌曲、音色库或采样，可随项目分发。
+
+32 小节，84 BPM。三种配器为晴湾、星潮和长波，分别对应日间、夜间与全球地图。背景音乐按需启用。六种单声道音色在本地以 24 kHz 合成，使用音高变换、左右声像和一次延迟混合。事件提示音独立于配乐音量。执行 `npm run audio:preview` 可生成约 91 秒的双声道试听 WAV。

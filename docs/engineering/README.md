@@ -21,6 +21,8 @@
 | `npm run desktop:competition -- --map` | 验证 18 种窗口布局中地图标记、标签和缩放控件的点击位置 |
 | `npm run desktop:tenders` | 验证区域机房、地图控件、单次开价、归还、读档与失标后的行动 |
 | `npm run sample` | 按游戏规则生成可导入的 output/Scale-Wars-Campus.json |
+| `npm run desktop:audio` | 在静音的桌面测试窗口中采样真实 Web Audio 输出并检查焦点和重载，先构建 dist |
+| `npm run audio:preview` | 在本地生成日景、夜景、地图和尾声的立体声试听文件 |
 | `npm run desktop:medals` | 在桌面打开、重载、导入和检查里程碑，先构建 dist |
 | `npm run desktop:controls` | 通过原生按键事件和测试窗口内的模拟手柄操作游戏直至结算，先构建 dist |
 | `npm run desktop:render` | 用已构建的 dist 统计绘制调用，测试镜头与静态画质、上下文中断与恢复 |
