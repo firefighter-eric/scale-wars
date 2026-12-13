@@ -6,6 +6,8 @@
 
 [战役徽章](bay.md#战役徽章) · `campaign.medals` 用于展柜和本局提示。
 
+[模型发布会](stories.md#模型发布会) · `campaign.keynote` 为三维发布舞台、主持人与静态替代画面，复用 `people.cast`。
+
 [战役场景](stories.md) · `campaign.plates` 用于经营决策和结算。
 
 [十件科研展品](disciplines.md) · `research.disciplines` 用于科技树，`research.prototypes` 用于实验台交互。

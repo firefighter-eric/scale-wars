@@ -53,6 +53,11 @@ module.exports = async (win, origin) => {
     assert.deepEqual(errors, [])
     return
   }
+  if (process.argv.includes('--launch')) {
+    await require('./desktop-launch.cjs')({ win, click, js, until, shot })
+    assert.deepEqual(errors, [])
+    return
+  }
   if (process.argv.includes('--guide')) {
     await require('./desktop-guide.cjs')({ win, click, js, until, shot })
     assert.deepEqual(errors, [])

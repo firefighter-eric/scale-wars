@@ -267,10 +267,10 @@ try {
     await click('关闭')
     await click('游戏设置')
     const file = await (await fetch('/QA_RESULT/campaign')).blob()
-    function attach() {
+    function attach(source = file) {
       const input = document.querySelector('input[type=file]')
       const transfer = new DataTransfer()
-      transfer.items.add(new File([file], 'test.json', { type: 'application/json' }))
+      transfer.items.add(new File([source], 'test.json', { type: 'application/json' }))
       input.files = transfer.files
       input.dispatchEvent(new Event('change', { bubbles: true }))
     }
@@ -311,6 +311,28 @@ try {
       '里程碑日期有误',
     )
     await click('关闭')
+    await click('游戏设置')
+    attach(await (await fetch('/QA_RESULT/launch')).blob())
+    await click('确认导入')
+    await wait(
+      () => document.querySelector('.releaseReview')?.textContent.includes('Llama-6'),
+      '发布未到场',
+    )
+    await click('比较开源对同行的影响')
+    await click('18 个月推演')
+    await wait(
+      () =>
+        document.querySelector('[data-policy=paid][data-result=won]') &&
+        document.querySelector('[data-policy=open][data-result=lost]')?.textContent.includes('GLM'),
+      '双线推演结果有误',
+    )
+    await click('返回发布策略')
+    await wait(() => document.querySelector('[data-choice="0"]'), '未回到发布策略')
+    document.querySelector('[data-choice="0"]').click()
+    await wait(
+      () => document.querySelector('.report')?.textContent.includes('Llama-7'),
+      '真实战役未发布',
+    )
     if (errors.length) throw Error(errors.join(','))
     const info = [
       innerWidth,
@@ -329,6 +351,7 @@ try {
       '排名、追踪与抢发预演',
       '区域租约开标与机房到账',
       '文件预览、取消与读取',
+      '发布会双线推演与正式发布',
     ].join(' / ')
     document.title = '✓ 试玩通过 · Scale Wars'
     await submit('PASS ' + info)

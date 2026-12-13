@@ -57,7 +57,14 @@ import {
 export const limit = 120
 export const stamp = (month: number) =>
   `${2017 + Math.floor(month / 12)}.${String((month % 12) + 1).padStart(2, '0')}`
-export const money = (n: number) => (n < 0 ? '−' : '') + '$' + Math.abs(n).toFixed(1) + 'M'
+export function money(n: number) {
+  const amount = Math.abs(n)
+  const sign = n < 0 ? '−' : ''
+  // A small monthly loss still shortens the runway. Do not round it to negative zero.
+  if (!amount || amount >= 0.05) return sign + '$' + amount.toFixed(1) + 'M'
+  if (amount >= 0.001) return sign + '$' + Math.round(amount * 1000) + 'K'
+  return sign + (amount < 0.000001 ? '<$1' : '$' + Math.round(amount * 1_000_000))
+}
 export type Lab = Research & {
   id: number
   cash: number

@@ -1,9 +1,18 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { labs } from '../content/labs.ts'
-import { market, start, step, rate, limit } from '../packages/simulation/game.ts'
+import { market, money, start, step, rate, limit } from '../packages/simulation/game.ts'
 import { restore } from '../packages/simulation/save.ts'
 import { simulate } from '../tools/simulate.ts'
+
+test('发布前后的微小盈利与亏损保留方向，不显示负零', () => {
+  assert.equal(money(0), '$0.0M')
+  assert.equal(money(-0.052), '−$0.1M')
+  assert.equal(money(-0.024185), '−$24K')
+  assert.equal(money(0.000862), '$862')
+  assert.equal(money(-0.00000018), '−<$1')
+  assert.equal(money(8), '$8.0M')
+})
 
 test('十家阵营均有可获胜的完整对局，结算后停止', () => {
   assert.deepEqual(

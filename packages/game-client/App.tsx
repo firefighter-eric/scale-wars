@@ -38,6 +38,7 @@ import './navigation.css'
 import '../ui/research.css'
 import '../ui/workbench.css'
 import '../ui/decisions.css'
+import '../ui/launch.css'
 import '../ui/intelligence.css'
 
 const titles = [
@@ -393,7 +394,7 @@ export function App({ session }: { session: Session }) {
         return <NewGame previous={game} initial={pick} play={load} />
       case 10:
       case 11:
-        return <TurningPoint game={game} act={action} />
+        return <TurningPoint game={game} act={action} prefs={prefs} />
       case 12:
         return <Recap game={game} newGame={newGame} slots={() => show(8)} medals={() => show(16)} />
     }
