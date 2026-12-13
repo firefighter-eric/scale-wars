@@ -1,0 +1,11 @@
+# 共享游戏模块
+
+| 路径 | 职责 |
+| --- | --- |
+| [simulation](simulation/game.ts) · [科技](simulation/research.ts) | 市场、科研、发布和对手策略，纯函数结算 |
+| [game-client](game-client/App.tsx) · [会话](game-client/session.ts) | 单一游戏状态、时间控制、操作与存档协调 |
+| [ui](ui/Map.tsx) · [科技面板](ui/Research.tsx) | 展示模拟结果，提交玩家指令 |
+| [persistence](persistence/archive.ts) · [存档校验](simulation/save.ts) | 互相独立的自动档与手动档、串行写入、跨版本验证 |
+| [platform](platform/index.ts) | 浏览器及桌面数据库，预留 iOS 存储与反馈接口 |
+
+[内容表](../content/README.md)只有稳定的游戏数据。[应用](../apps/README.md)共用一个客户端。模拟层禁止访问浏览器、React、设备、计时器和文件系统。

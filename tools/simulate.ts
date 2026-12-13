@@ -1,5 +1,5 @@
-import { recommend } from '../src/simulation/research.ts'
-import { start, step, type Action } from '../src/simulation/game.ts'
+import { recommend } from '../packages/simulation/research.ts'
+import { start, step, type Action } from '../packages/simulation/game.ts'
 import { labs } from '../content/labs.ts'
 
 export function simulate(player: number, seed: number, strategy: 'tech' | 'market' | 'baseline') {

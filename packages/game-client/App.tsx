@@ -1,7 +1,9 @@
-import { Research, ModelPlans } from './ui/Research.tsx'
-import { byId } from '../content/tech.ts'
+import { Research, ModelPlans } from '../ui/Research.tsx'
+import { byId } from '../../content/tech.ts'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { useStore } from 'zustand'
+import type { Session } from './session.ts'
+import { SaveSlots } from '../ui/SaveSlots.tsx'
 import {
   Activity,
   Atom,
@@ -28,7 +30,7 @@ import {
   UsersRound,
   X,
 } from 'lucide-react'
-import { labs, tracks, prices, events } from '../content/labs.ts'
+import { labs, tracks, prices, events } from '../../content/labs.ts'
 import {
   market,
   model,
@@ -37,19 +39,17 @@ import {
   money,
   start,
   stamp,
-  step,
   burn,
   talentCost,
   capacityCost,
   operatingGPU,
   type Action,
-} from './simulation/game.ts'
-import { restore, saveKey } from './simulation/save.ts'
-import { World } from './ui/Map.tsx'
-import { Logo } from './ui/Logo.tsx'
+} from '../simulation/game.ts'
+import { World } from '../ui/Map.tsx'
+import { Logo } from '../ui/Logo.tsx'
 import '@fontsource/space-grotesk/latin-700.css'
 import './style.css'
-import './ui/research.css'
+import '../ui/research.css'
 
 const dock = [
   ['研发中心', FlaskConical],
@@ -118,17 +118,8 @@ function Rows({ data }: { data: (string | number)[][] }) {
     </div>
   )
 }
-function initial() {
-  try {
-    return { game: restore(localStorage.getItem(saveKey)), blocked: false }
-  } catch {
-    return { game: start(), blocked: true }
-  }
-}
-const saved = initial()
-function App() {
-  const [game, set] = useState(saved.game)
-  const [blocked, block] = useState(saved.blocked)
+export function App({ session }: { session: Session }) {
+  const { game, blocked, manual, save, replace, dispatch: send } = useStore(session.store)
   const [running, run] = useState(false)
   const [speed, setSpeed] = useState(1)
   const [panel, show] = useState(-1)
@@ -144,7 +135,6 @@ function App() {
   const special = game.end ? 12 : game.event !== null ? 11 : ready ? 10 : -1
   const page = panel >= 0 ? panel : special
   const active = running && page < 0
-  const send = (action: Action) => set((g) => step(g, action))
   const inspect = (id: number) => {
     focus(id)
     show(6)
@@ -171,18 +161,10 @@ function App() {
     show(9)
   }
   useEffect(() => {
-    if (!blocked)
-      try {
-        localStorage.setItem(saveKey, JSON.stringify(game))
-      } catch {
-        block(true)
-      }
-  }, [game, blocked])
-  useEffect(() => {
     if (!active) return
-    const timer = setInterval(() => set((g) => step(g, { type: 'tick' })), 2600 / speed)
+    const timer = setInterval(() => send({ type: 'tick' }), 2600 / speed)
     return () => clearInterval(timer)
-  }, [active, speed])
+  }, [active, speed, send])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.code === 'Space' && page < 0 && !e.repeat) {
@@ -527,11 +509,17 @@ function App() {
               <Logo id={me.id} />
               {lab.name} · {stamp(game.month)}
             </h3>
-            <p>
-              {blocked
-                ? '自动存档不可用，当前仅在内存运行。'
-                : '进度已自动保存在本机此浏览器，刷新后暂停。'}
-            </p>
+            <p>{blocked ? '自动存档不可用，当前仅在内存运行。' : '本机已开启自动存档，恢复时暂停。'}</p>
+            <SaveSlots
+              manual={manual}
+              save={save}
+              load={(g) => {
+                replace(g)
+                run(false)
+                setSpeed(1)
+                close()
+              }}
+            />
             <button className="choice" onClick={() => show(7)}>
               <b>
                 <BookOpen />
@@ -545,7 +533,7 @@ function App() {
               </b>
             </button>
             <p>
-              Scale Wars v0.2 · 平行时间线 · 种子 {game.seed}
+              Scale Wars v{__VERSION__} · {session.platform.name} · 平行时间线 · 种子 {game.seed}
               。所有能力、事件及经营数据均为虚构模拟，与现实机构无关。
             </p>
           </>
@@ -553,7 +541,7 @@ function App() {
       case 9:
         return (
           <>
-            <p>选择一家实验室，和另外九家竞争。确认开局会替换本机的当前进度。</p>
+            <p>选择一家实验室，和另外九家竞争。确认开局会替换自动存档，保留手动存档。</p>
             <div className="pick">
               {labs.map((l, i) => (
                 <button
@@ -572,8 +560,7 @@ function App() {
             <button
               className="main"
               onClick={() => {
-                set(start(pick, Math.floor(Math.random() * 100000)))
-                block(false)
+                replace(start(pick, Math.floor(Math.random() * 100000)))
                 run(false)
                 setSpeed(1)
                 rank(0)
@@ -648,6 +635,9 @@ function App() {
             />
             <button className="main" onClick={newGame}>
               再来一局
+            </button>
+            <button className="choice" onClick={() => show(8)}>
+              查看存档
             </button>
           </>
         )
@@ -785,4 +775,3 @@ function App() {
     </main>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)

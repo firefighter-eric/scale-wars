@@ -2,7 +2,7 @@
 
 经营一家前沿 AI 实验室，在模型研发、商业化和同行竞争之间做选择。
 
-**v0.2 单人 Web 试玩版** · 从 2017 年开始，执掌十个真实品牌阵营中的一家，抢先发布 AGI 或守住市场领先。能力、时间、资金和事件均为平行时间线的游戏参数。
+**v0.3 跨平台试玩版** · 从 2017 年开始，执掌十个真实品牌阵营中的一家，抢先发布 AGI 或守住市场领先。能力、时间、资金和事件均为平行时间线的游戏参数。
 
 ## 从 Transformer 开始
 
@@ -19,7 +19,9 @@ npm run dev -- --host 127.0.0.1
 
 离线试玩可运行 `npm run standalone` 生成 `output/Scale-Wars.html`，再用 Chrome 打开。离线文件与本地网址的存档相互独立。
 
-默认执掌 OpenAI。点击实验室横幅可以选择其他阵营。按空格开始或暂停，拖动训练算力滑杆观察现金流。点击「竞赛目标」查看规则。每个浏览器来源有一份本机自动存档，新局会替换它。
+默认执掌 OpenAI。点击实验室横幅可以选择其他阵营。按空格开始或暂停，拖动训练算力滑杆观察现金流。点击「竞赛目标」查看规则。设置中提供三个手动存档位，新局只替换自动档。进度保存在各设备本机。
+
+网页和 Electron 桌面包共用同一套游戏，iOS 暂时只预留接口。见[平台入口](apps/README.md)和[构建命令](docs/engineering/README.md)。
 
 [玩法与后续构想](design/game/season-one.md) · [验证结果](tests/playtest.md) · [工程命令](docs/engineering/README.md)
 
@@ -37,7 +39,8 @@ npm run dev -- --host 127.0.0.1
 | [design/](design/README.md) | 玩法规则、玩家体验、交互与美术方向 |
 | [content/](content/README.md) | 实验室、科技、事件、数值及本地化数据 |
 | [assets/](assets/README.md) | 可编辑素材、运行时资源和来源记录 |
-| [src/](src/README.md) | 游戏实现及模块边界 |
+| [apps/](apps/README.md) | Web 和桌面入口 |
+| [packages/](packages/README.md) | 游戏实现及模块边界 |
 | [tests/](tests/README.md) · [tools/](tools/README.md) | 验收、模拟、数据校验与生产工具 |
 | [agents/](agents/README.md) · [.agents/skills/](.agents/skills/README.md) | 角色、工作流程、模板与可复用技能 |
 

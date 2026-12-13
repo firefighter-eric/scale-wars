@@ -9,7 +9,8 @@ const result = await build({
   build: {
     assetsInlineLimit: 8 * 1024 * 1024,
     write: false,
-    lib: { entry: 'src/main.tsx', name: 'ScaleWars', formats: ['iife'] },
+    rolldownOptions: { output: { codeSplitting: false } },
+    lib: { entry: 'apps/web/main.tsx', name: 'ScaleWars', formats: ['iife'] },
   },
   define: { 'process.env.NODE_ENV': JSON.stringify('production') },
 })
@@ -17,19 +18,25 @@ const files = (Array.isArray(result) ? result : [result]).flatMap((r) => ('outpu
 const js = files.find((f) => f.type === 'chunk')
 const css = files.find((f) => f.type === 'asset' && f.fileName.endsWith('.css'))
 assert(js?.type === 'chunk' && css?.type === 'asset' && typeof css.source === 'string')
-assert.equal(files.length, 2)
+const licenses = files.find((f) => f.fileName === 'licenses.md')
+assert(licenses?.type === 'asset')
+assert.equal(files.length, 3)
 assert(css.source.includes('data:image/png') && css.source.includes('data:font/'))
 assert(js.code.includes('data:application/json') && js.code.includes('data:image/svg+xml'))
 const script = js.code.replace(/<\/script/gi, '<\\/script')
 new Script(script)
-const notice = await readFile('public/THIRD-PARTY-NOTICES.txt', 'utf8')
+const notice = (await readFile('public/THIRD-PARTY-NOTICES.txt', 'utf8')) + '\n' + licenses.source
 const html = (await readFile('index.html', 'utf8'))
+  .replace(
+    './icon.svg',
+    'data:image/svg+xml;base64,' + (await readFile('public/icon.svg')).toString('base64'),
+  )
   .replace('</head>', () => '<style>' + css.source + '</style></head>')
   .replace(
-    '<script type="module" src="/src/main.tsx"></script>',
+    '<script type="module" src="/apps/web/main.tsx"></script>',
     () => '<script>' + script + '</script>',
   )
   .replace('</html>', () => '</html>\n<!-- ' + notice.replaceAll('--', '—') + ' -->')
-assert(!html.includes('/src/main.tsx'))
+assert(!html.includes('/apps/web/main.tsx'))
 await mkdir('output', { recursive: true })
 await writeFile('output/Scale-Wars.html', html)

@@ -1,5 +1,7 @@
 # 验证策略
 
+存档迁移和故障恢复见[存储测试](storage.test.ts)，跨平台操作检查见[工程命令](../docs/engineering/README.md)。
+
 当前使用 [Node 测试](game.test.ts) 和 [Chrome 试玩](playtest.md)。运行 `npm run check` 和 `npm run simulate`。后续可按下列职责拆分。
 
 | 位置 | 要验证的问题 |

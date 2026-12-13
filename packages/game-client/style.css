@@ -481,7 +481,7 @@ aside > * {
   height: clamp(96px, 14.5vh, 175px);
   background:
     linear-gradient(180deg, #07142708 18%, #08172590 50%, #0f1b2b 100%),
-    url(../assets/runtime/campus.png) center center/cover;
+    url(../../assets/runtime/campus.png) center center/cover;
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-end;
@@ -1064,4 +1064,43 @@ dialog::backdrop {
   .cover div {
     font-size: 20px;
   }
+}
+
+body {
+  margin: 0;
+  overscroll-behavior: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+main {
+  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+.saveSlots h3 {
+  margin-bottom: 10px;
+}
+.saveRow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-top: 1px solid var(--line);
+  min-height: 54px;
+}
+.saveRow strong {
+  min-width: 18px;
+  color: var(--muted);
+}
+.saveRow span {
+  flex: 1;
+  font-size: 13px;
+}
+.saveRow small {
+  display: block;
+  color: var(--muted);
+}
+.saveRow button {
+  padding: 0 7px;
+  min-height: 40px;
+  font-size: 13px;
+  gap: 5px;
+  color: var(--mint);
 }
