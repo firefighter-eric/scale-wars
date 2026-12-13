@@ -8,6 +8,7 @@ import { landmarks, offset, type Site } from './development.ts'
 import { animate, prepare, applySite, dispose } from './model.ts'
 import { Lights } from './Lights.tsx'
 import { Bay } from './Bay.tsx'
+import { placePins, type Pin } from './pins.ts'
 import { bindRig, fit, type Rig } from './rig.ts'
 
 export type SceneProps = {
@@ -17,16 +18,30 @@ export type SceneProps = {
   night: boolean
   motion: boolean
   active: boolean
+  warming: boolean
+  repaint: RefObject<(() => void) | null>
   quality: 'high' | 'low'
   site: Site
   buildings: ReturnType<typeof landmarks>
   show: (id: number) => void
   onReady: () => void
   onFailure: () => void
-  pins: { element: HTMLElement | null; point: readonly [number, number, number] }[]
+  pins: Pin[]
 }
 
-function Camera({ rig, pins, onFailure, site, motion, capture }: SceneProps) {
+function Camera({ rig, pins, onFailure, site, motion, capture, quality, active, repaint }: SceneProps) {
+  const invalidate = useThree((s) => s.invalidate)
+  useLayoutEffect(() => {
+    repaint.current = invalidate
+    return () => {
+      repaint.current = null
+    }
+  }, [invalidate, repaint])
+  useEffect(() => {
+    if (!active || !motion || quality !== 'low') return
+    const timer = window.setInterval(() => invalidate(), 1000 / 30)
+    return () => window.clearInterval(timer)
+  }, [invalidate, quality, motion, active])
   const gl = useThree((s) => s.gl)
   const camera = useThree((s) => s.camera)
   const scene = useThree((s) => s.scene)
@@ -49,62 +64,53 @@ function Camera({ rig, pins, onFailure, site, motion, capture }: SceneProps) {
   const pos = useMemo(() => new Vector3(), [])
   useEffect(() => {
     const el = gl.domElement
-    const unbind = bindRig(el, rig)
+    const unbind = bindRig(el, rig, invalidate)
     el.addEventListener('webglcontextlost', onFailure)
     return () => {
       unbind()
       el.removeEventListener('webglcontextlost', onFailure)
     }
-  }, [gl, rig, onFailure])
+  }, [gl, rig, onFailure, invalidate])
+  const last = useRef<{ width: number; height: number; pins: Pin[] } | null>(null)
+  useLayoutEffect(() => {
+    last.current = null
+    invalidate()
+  }, [site, motion, pins, active, invalidate])
   useFrame(({ camera, size }, delta) => {
     const c = current.current
     const dt = Math.min(delta, 0.08)
-    for (const key of ['pitch', 'azimuth', 'zoom', 'x', 'y', 'z'] as const)
-      c[key] = motion ? MathUtils.damp(c[key], rig[key], 14, dt) : rig[key]
+    const roof = offset(site, 'gallery')
+    let dirty =
+      last.current?.width !== size.width ||
+      last.current.height !== size.height ||
+      last.current.pins !== pins
+    for (const key of ['pitch', 'azimuth', 'zoom', 'x', 'y', 'z'] as const) {
+      if (c[key] === rig[key]) continue
+      dirty = true
+      c[key] =
+        motion && Math.abs(c[key] - rig[key]) > 0.00001
+          ? MathUtils.damp(c[key], rig[key], 14, dt)
+          : rig[key]
+    }
+    if (!dirty && raised.current === roof) return
+    last.current = { width: size.width, height: size.height, pins }
     const s = Math.sin(c.azimuth),
       co = Math.cos(c.azimuth)
     const radius = 90 * Math.cos(c.pitch)
-    raised.current = motion
-      ? MathUtils.damp(raised.current, offset(site, 'gallery'), 8, dt)
-      : offset(site, 'gallery')
+    raised.current =
+      motion && Math.abs(raised.current - roof) > 0.0001
+        ? MathUtils.damp(raised.current, roof, 8, dt)
+        : roof
     const height = (size.height > size.width * 1.3 ? 1.05 : 1.48) + raised.current * 0.61 + c.y
     camera.position.set(c.x + radius * s, height + 90 * Math.sin(c.pitch), c.z + radius * co)
     camera.lookAt(c.x, height, c.z)
     camera.zoom = (fit(size.width, size.height) * c.zoom) / (1 + raised.current * 0.019)
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
-    const visible: { x: number; y: number }[] = []
-    for (const { point, element } of pins) {
-      if (!element) continue
+    placePins(pins, size.width, size.height, c.zoom, ({ point }) => {
       pos.set(...point).project(camera)
-      const x = ((pos.x + 1) * size.width) / 2,
-        projectedY = ((1 - pos.y) * size.height) / 2
-      const compact = size.width <= 830 && size.height <= 740
-      const top =
-        size.height < 541
-          ? 100
-          : size.width <= 830
-            ? compact || size.width <= 620
-              ? 211
-              : 224
-            : size.height <= 670
-              ? 131
-              : 147
-      const y = Math.max(projectedY, top)
-      const narrow = compact || size.width <= 620 || size.height < 541
-      const outside =
-        x < (narrow ? 20 : 46) ||
-        x > size.width - (narrow ? 20 : 46) ||
-        projectedY < top - (c.zoom <= 1.06 ? 135 : 42) ||
-        y > size.height - (size.height < 541 ? 63 : narrow ? 155 : 90)
-      const covered = visible.some(
-        (v) => Math.abs(v.x - x) < (narrow ? 53 : 108) && Math.abs(v.y - y) < 49,
-      )
-      if (!outside && !covered) visible.push({ x, y })
-      element.style.visibility = outside || covered ? 'hidden' : 'visible'
-      element.style.transform =
-        'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) translate(-50%,-100%)'
-    }
+      return { x: ((pos.x + 1) * size.width) / 2, y: ((1 - pos.y) * size.height) / 2 }
+    })
   }, -2)
   return null
 }
@@ -115,16 +121,34 @@ function Campus(props: SceneProps) {
   const tick = useRef(0)
   const ready = useRef(0)
   const gl = useThree((s) => s.gl)
+  const { site } = props
+  const invalidate = useThree((s) => s.invalidate)
   useLayoutEffect(() => {
-    applySite(model, props.site, props.night, tick.current)
+    applySite(model, site, props.night, tick.current)
+    invalidate()
+  }, [model, site, props.night, invalidate])
+  // Prices, training and monthly income do not change the shadow casters.
+  useLayoutEffect(() => {
     gl.shadowMap.autoUpdate = false
     gl.shadowMap.needsUpdate = true
-  }, [gl, model, props.site, props.night, props.quality])
+  }, [
+    gl,
+    model,
+    site.deck,
+    site.gallery,
+    site.survey,
+    site.library,
+    site.receiver,
+    site.order,
+    site.lamps.length,
+    props.night,
+    props.quality,
+  ])
   useEffect(() => () => dispose(model), [model])
   useFrame((_, delta) => {
     // Keep the poster in place through shader compilation and the first completed frame.
     if (ready.current < 2 && gl.info.render.calls > 5 && ++ready.current === 2) props.onReady()
-    if (!props.motion) return
+    if (!props.motion || !props.active) return
     const t = (tick.current += Math.min(delta, 0.08))
     animate(model, t, props.site)
   })
@@ -140,7 +164,7 @@ export default function Scene(props: SceneProps) {
       camera={{ near: 1, far: 211, position: [40, 60, 68] }}
       dpr={crisp ? [1, 1.7] : [0.8, 1]}
       gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
-      frameloop={active ? 'always' : 'demand'}
+      frameloop={props.warming || (active && motion && crisp) ? 'always' : 'demand'}
       shadows={{ enabled: true, type: PCFShadowMap }}
       resize={{ debounce: 0 }}
     >
@@ -168,7 +192,7 @@ export default function Scene(props: SceneProps) {
         shadow-bias={-0.00021}
         shadow-radius={2.4}
       />
-      <Bay night={night} animate={motion} />
+      <Bay night={night} animate={motion && active} />
       <Campus {...props} />
       {night && <Lights site={props.site} />}
       {!props.touring &&

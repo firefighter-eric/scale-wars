@@ -5,7 +5,7 @@ import {
   InstancedBufferGeometry,
   PlaneGeometry,
 } from 'three'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { offset, type Site } from './development.ts'
 
 // One instanced draw with warm pier lights and cool rooftop beacons. Depth tested against buildings.
@@ -63,6 +63,7 @@ export function Lights({ site }: { site: Site }) {
     geometry.instanceCount = anchor.length / 4
     return geometry
   }, [up, deck, site.identity])
+  useEffect(() => () => geometry.dispose(), [geometry])
   return (
     <mesh geometry={geometry} frustumCulled={false} renderOrder={2}>
       <shaderMaterial

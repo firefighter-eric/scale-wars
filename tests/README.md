@@ -6,7 +6,7 @@
 
 [竞赛情报](competition.test.ts)覆盖五项排名、发布时机、价格战和动态检索。运行 `npm run desktop:competition` 补充操作检查。
 
-[园区测试](campus.test.ts)解码真实模型，检查叠层与吊车净空。运行 `npm run desktop:campus` 复测实际巡览与导出。
+[园区测试](campus.test.ts)解码真实模型，检查叠层与吊车净空。运行 `npm run desktop:campus` 复测实际巡览与导出。[渲染测试](renderer.test.ts)核对海报尺寸、屋顶投影和镜头输入。`npm run desktop:render` 检查三档画质和手动关闭动画的开销。
 
 [区域竞价](tenders.test.ts)检查预估、报价、到期、对手预算、图像和迁移。可用 `npm run desktop:tenders` 验证地图与合同，`npm run simulate:tenders` 比较策略。
 

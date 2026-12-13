@@ -62,9 +62,15 @@ try {
     await click('读取 I')
     await click('确认')
     await wait(() => has('2017.01'), '读取失败')
+    await click('切换夜景')
+    if (backgroundTab) {
+      await wait(() => document.querySelector('.campusPoster').naturalWidth > 0, '静态夜景未就绪')
+      await click('进入科研中心')
+      await wait(() => document.querySelector('.research'), '静态画质未保留建筑标签入口')
+      await click('关闭')
+    }
+    await click('切换日景')
     if (!backgroundTab) {
-      await click('切换夜景')
-      await click('切换日景')
       await click('放大园区')
       await click('镜头复位')
       await click('园区巡览')
