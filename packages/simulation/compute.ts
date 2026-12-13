@@ -10,7 +10,7 @@ import {
   type Upgrade,
 } from '../../content/compute.ts'
 import type { Game, Lab } from './game.ts'
-import { bonus } from './effects.ts'
+import { bonus, availability } from './effects.ts'
 
 export type Build = Chip | Upgrade
 export type Order = { item: Build; replace: number | null; cost: number; left: number; total: number }
@@ -63,16 +63,20 @@ export function cluster(l: Lab) {
   const cooling =
     (f.legacyKW + upgrades.cooling.base + upgrades.cooling.increment * f.cooling) *
     (l.known.includes('liquid') ? 1.35 : 1)
-  const load = 1 - contribution(l, 'power') / 100
+  const load = (1 - contribution(l, 'power') / 100) * (1 - bonus(l, 'grid') / 100)
   const request = watts * mode.power * load
   const ratio = Math.min(1, capacity / request, cooling / request)
   const performance = mode.throughput * ratio
   // Even throttled equipment still incurs its fixed equipment maintenance cost.
-  const cost = bill * (0.32 + 0.68 * mode.bill * ratio * load) + f.power * 0.095 + f.cooling * 0.08
+  const cost =
+    (bill * (0.32 + 0.68 * mode.bill * ratio * load) + f.power * 0.095 + f.cooling * 0.08) *
+    (1 - bonus(l, 'upkeep') / 100)
   const training = train * performance + (f.cloud > 0 ? rental.train : 0)
   const service =
-    (serve * performance + (f.cloud > 0 ? rental.serve : 0)) * (1 + contribution(l, 'serving') / 100)
-  const available = l.project ? 0.8 : 1
+    (serve * performance + (f.cloud > 0 ? rental.serve : 0)) *
+    (1 + contribution(l, 'serving') / 100) *
+    (1 + bonus(l, 'serve') / 100)
+  const available = availability(l)
   return {
     cost,
     capacity,

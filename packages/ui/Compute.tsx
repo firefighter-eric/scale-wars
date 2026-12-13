@@ -1,3 +1,4 @@
+import { researchLoad } from '../simulation/effects.ts'
 import { useState, type CSSProperties } from 'react'
 import {
   ArrowRight,
@@ -224,7 +225,7 @@ export function Compute({ game, send, study, onPurchase }: Props) {
           }}
         />
         <div className="roomNote">
-          {me.project ? '科研占用 20% 可用算力。' : ''}
+          {me.project ? '科研占用 ' + researchLoad(me) + '% 可用算力。' : ''}
           {f.cloud ? '云算力剩 ' + f.cloud + ' 个月。' : ''}等效卡以 V100 为基准，所有数值为游戏设定。
         </div>
       </section>

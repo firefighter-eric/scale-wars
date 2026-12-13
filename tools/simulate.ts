@@ -4,7 +4,13 @@ import { recommend } from '../packages/simulation/research.ts'
 import { start, step, type Action } from '../packages/simulation/game.ts'
 import { labs } from '../content/labs.ts'
 
-export function simulate(player: number, seed: number, strategy: 'tech' | 'market' | 'baseline') {
+export function simulate(
+  player: number,
+  seed: number,
+  strategy: 'tech' | 'market' | 'baseline',
+  goal?: string,
+  policy = 1,
+) {
   let g = start(player, seed)
   const act = (a: Action) => {
     g = step(g, a)
@@ -12,6 +18,10 @@ export function simulate(player: number, seed: number, strategy: 'tech' | 'marke
   if (strategy !== 'baseline') {
     act({ type: 'order', item: 'v100' })
     act({ type: 'allocate', value: strategy === 'tech' ? 70 : 45 })
+    if (goal) {
+      act({ type: 'schedule', id: goal, policy, reserve: 20 })
+      act({ type: 'plan', value: -1 })
+    }
     if (strategy === 'market') {
       act({ type: 'track', value: 2 })
       act({ type: 'price', value: 0 })
@@ -63,7 +73,14 @@ export function simulate(player: number, seed: number, strategy: 'tech' | 'marke
       act({ type: 'release', open: strategy === 'market' || (strategy === 'tech' && l.tier === 0) })
     else if (strategy === 'tech' && l.tier === 1 && l.track !== 1 && l.id === 1)
       act({ type: 'track', value: 1 })
-    else if (strategy !== 'baseline' && target && !l.project && l.cash > 35 && l.known.length < 7)
+    else if (
+      !goal &&
+      strategy !== 'baseline' &&
+      target &&
+      !l.project &&
+      l.cash > 35 &&
+      l.known.length < 7
+    )
       act({ type: 'research', id: target.id, policy: strategy === 'tech' ? 1 : 2 })
     else if (strategy !== 'baseline' && l.cash < 10 && l.funding < 3) act({ type: 'fund' })
     else if (strategy === 'market' && l.cash > 105 && build) act({ type: 'order', item: build })

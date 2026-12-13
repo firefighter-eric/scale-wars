@@ -1,189 +1,777 @@
 dialog:has(.research) {
-  width: min(920px, 96vw);
+  width: min(1250px, 97vw);
+  max-width: 98vw;
+  max-height: 96dvh;
 }
-.summary,
-.branches,
-.links,
-.policies {
+dialog:has(.research) .body {
+  padding: 0;
+}
+dialog:has(.research) .box header {
+  padding: 12px 20px;
+}
+.research {
+  --wash: color-mix(in srgb, var(--accent) 12%, transparent);
+  --tint: color-mix(in srgb, var(--accent) 38%, var(--line));
+  font-size: 13px;
+}
+.research
+  :where(
+    .atlasBar,
+    .atlasStats,
+    .atlasActivity,
+    .atlasStats span,
+    .atlasSearch,
+    .scienceRoot,
+    .scienceLegend,
+    .scienceLegend span,
+    .scienceNode small,
+    .unlocks,
+    .planTitle,
+    .policyLabel,
+    .researchQuote,
+    .researchQuote span,
+    .completed,
+    .scienceHero,
+    .routeStages li
+  ) {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
-.summary,
-.links {
-  flex-wrap: wrap;
-  font-size: 13px;
-  color: #b0c2d9;
+.atlasBar {
+  padding: 10px 19px;
+  border-bottom: 1px solid var(--line);
+  background: #0d192a;
 }
-.summary b,
-.summary button,
-.details strong,
-.links button {
-  color: var(--mint);
-}
-.summary button {
-  margin-left: auto;
-}
-.branches {
-  margin: 15px 0;
-  overflow-x: auto;
-}
-.branches button,
-.policies button {
-  flex: 1;
-  background: #17283a;
-  border: 1px solid #314861;
-  font-size: 13px;
-  padding: 11px 6px;
-  border-radius: 7px;
+.atlasBar .atlasStats {
+  gap: 20px;
+  margin-right: auto;
   white-space: nowrap;
 }
-.branches small {
-  color: #98acc5;
+.atlasStats b {
+  font-size: 14px;
 }
-.research button[aria-pressed='true'] {
-  background: #123836;
-  color: var(--mint);
+.atlasStats span {
+  color: #ffda92;
+}
+.atlasSearch,
+.toggleAvailable,
+.policyOptions button,
+.reserveOptions button {
+  border: 1px solid #334960;
+  background: #192b3e;
+  border-radius: 8px;
+  padding: 0 10px;
+  min-height: 34px;
+}
+.atlasSearch {
+  width: clamp(200px, 22vw, 280px);
+  background: #091626;
+  color: var(--muted);
+}
+.atlasSearch input {
+  outline: none;
+  background: none;
+  border: 0;
+  flex: 1;
+  width: 0;
+  color: white;
+}
+.atlasSearch input::-webkit-search-cancel-button {
+  display: none;
+}
+.atlasSearch:focus-within {
   border-color: var(--mint);
-  box-shadow: inset 0 0 14px #45efc413;
 }
-.workbench {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 20px;
-  align-items: start;
+.atlasActivity {
+  margin-left: auto;
 }
-.tree {
-  height: clamp(410px, 57vh, 520px);
+.atlasActivity button {
+  color: var(--mint);
+}
+.atlasActivity span {
+  color: var(--muted);
+}
+.atlasActivity svg {
+  width: 16px;
+}
+.atlasActivity .routeLink {
+  color: #ffcf84;
+  padding-left: 10px;
+  border-left: 1px solid #3b4c65;
+}
+.atlasBody {
   display: grid;
+  grid-template-columns: clamp(170px, 16vw, 200px) minmax(0, 1fr) clamp(326px, 29vw, 366px);
+  height: clamp(470px, calc(95dvh - 116px), 665px);
+  grid-template-rows: minmax(0, 1fr);
+}
+.scienceFields {
+  display: grid;
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  gap: 3px;
+  padding: 8px;
+  background: #101e2e;
+  border-right: 1px solid var(--line);
+}
+.scienceFields button {
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 0 8px 0 0;
+  justify-content: flex-start;
+  color: #c1d4e8;
+  gap: 5px;
+  font-weight: 600;
+}
+.scienceFields button img {
+  width: clamp(36px, 6.25dvh, 51px);
+  height: auto;
+  filter: drop-shadow(0 3px 4px #040b19b3);
+}
+.scienceFields button small {
+  margin-left: auto;
+  font-weight: 500;
+  color: #88a2bf;
+  font-size: 12px;
+}
+.scienceFields button:hover:not(:disabled),
+.scienceFields button[aria-pressed='true'],
+.toggleAvailable[aria-pressed='true'],
+.policyOptions button[aria-pressed='true'],
+.reserveOptions button[aria-pressed='true'] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 44%, var(--line));
+}
+.scienceFields button[aria-pressed='true'] small {
+  color: inherit;
+}
+.scienceFields button[aria-pressed='true'] {
+  box-shadow: inset 3px 0 var(--accent);
+}
+.atlasNetwork,
+.scienceResults {
   position: relative;
-  grid-template: repeat(5, 1fr) / repeat(2, 1fr);
-  place-items: center;
   background:
-    radial-gradient(#274156 1px, transparent 1px) 0 0 / 16px 16px,
-    #091726;
-  border-radius: 12px;
+    radial-gradient(#47648345 0.85px, transparent 0.95px) center/16px 16px,
+    radial-gradient(ellipse at 50% 0%, var(--wash), transparent 68%),
+    #081526;
 }
-.tree > svg {
+.scienceRoot,
+.scienceLegend {
   position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.scienceRoot {
+  top: 1.2%;
+  height: 5%;
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, #0c182a);
+  border: 1px solid var(--tint);
+  padding: 1px 13px;
+  border-radius: 99px;
+  z-index: 1;
+}
+.scienceRoot svg {
+  height: 16px;
+  width: 16px;
+}
+.atlasNetwork .wires {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  inset: 0;
+  pointer-events: none;
 }
-.nodeBox {
-  position: relative;
-  background: #192d42;
-  border: 1px solid #496b8e;
+.wires path {
+  fill: none;
+  stroke: #405b76;
+  stroke-width: 1.6;
+}
+.wires .illuminated {
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  filter: drop-shadow(0 0 4px var(--tint));
+}
+.wires .connected {
+  stroke: #58d4a5;
+}
+.scienceNode {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 30%;
+  height: 10.15%;
+  max-width: 185px;
   border-radius: 9px;
-  width: min(90%, 172px);
-  height: 65%;
   flex-direction: column;
+  border: 1px solid #34485f;
   gap: 3px;
-  font-size: 13px;
+  background: linear-gradient(#192c42, #112337);
+  box-shadow: 0 4px 10px #0003;
+  font-size: clamp(12px, 1.05vw, 15px);
+  color: #bfd1e3;
 }
-.nodeBox b {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.nodeBox small,
-.details small {
-  color: #acc1db;
-}
-.nodeBox.locked {
-  color: #94a8c0;
-  background: #112133;
-  border-color: #314358;
-}
-.nodeBox.learned {
-  color: var(--mint);
-}
-.nodeBox.current {
-  color: #ffd276;
-}
-.details {
-  padding: 8px 0;
-}
-.details h2 {
-  margin: 10px 0 5px;
-  font-size: 23px;
-}
-.details .links {
-  margin-top: 14px;
-}
-.links button {
-  gap: 2px;
+.scienceNode small {
+  color: #94abc1;
   font-size: 12px;
-  padding: 4px 6px;
-  background: #1f3644;
-  border-radius: 4px;
 }
-.policies {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+.scienceNode b {
+  line-height: 1.25;
 }
-.details p {
-  font-size: 13px;
-  line-height: 1.6;
-  margin: 14px 0;
+.scienceNode.ready {
+  color: white;
+  border-color: #69bcfb;
 }
-.details .main {
+.scienceNode.ready small,
+.scienceLegend span:first-child {
+  color: #8ecff9;
+}
+.scienceNode.owned,
+.scienceNode.owned small,
+.scienceLegend span:last-child {
+  color: var(--mint);
+  border-color: #3e9884;
+}
+.scienceNode.working,
+.scienceNode.working small {
+  color: #ffd78c;
+  border-color: #ffbf55;
+}
+.scienceNode.onPath {
+  border-color: var(--tint);
+  color: #f4faff;
+}
+.scienceNode[aria-pressed='true'],
+.scienceNode:hover:not(:disabled) {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 23%, #11263a), #102232);
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow:
+    0 0 0 2px var(--wash),
+    0 0 24px var(--wash),
+    inset 0 0 14px var(--wash);
+}
+.scienceNode[aria-pressed='true'] small {
+  color: inherit;
+}
+.scienceNode small .cross,
+.scienceLegend span:nth-child(3) {
+  color: #b7a4ff;
+}
+.atlasNetwork .scienceLegend {
+  bottom: 0.85%;
+  color: #9eb4cc;
+  font-size: 11px;
+  gap: 17px;
+}
+.scienceLegend svg {
+  width: 13px;
+  height: 13px;
+}
+.scienceResults {
+  padding: 14px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.scienceResults > div {
+  margin-bottom: 10px;
+  color: var(--muted);
+}
+.scienceResults button {
+  background: #13253a;
+  border: 1px solid #2d425c;
+  padding: 4px 12px 4px 5px;
+  border-radius: 8px;
+  width: 100%;
+  margin: 6px 0;
+  min-height: 45px;
+}
+.scienceResults button:hover {
+  border-color: var(--accent);
+}
+.scienceResults img {
+  width: 44px;
+  height: auto;
+}
+.scienceResults span:first-of-type {
+  flex: 1;
+  text-align: left;
+}
+.scienceResults small {
+  display: block;
+  font-size: 12px;
+  color: #9fb4ca;
   margin-top: 3px;
 }
+.scienceResults span + span {
+  color: var(--accent);
+  font-size: 12px;
+}
+.scienceDetail {
+  border-left: 1px solid var(--line);
+  background: linear-gradient(0deg, #0f1b2a, #132338);
+  overflow: auto;
+  scrollbar-width: thin;
+  display: flex;
+  flex-direction: column;
+}
+.returnGraph {
+  display: none;
+}
+.scienceDetail .scienceHero {
+  background:
+    radial-gradient(
+      ellipse at 16% 64%,
+      color-mix(in srgb, var(--accent) 22%, transparent),
+      transparent 69%
+    ),
+    linear-gradient(110deg, #142a3a66, #0d1927);
+  border-bottom: 1px solid var(--tint);
+  padding: 6px 14px 6px 5px;
+  gap: 2px;
+}
+.scienceHero img {
+  width: clamp(94px, 14dvh, 126px);
+  height: auto;
+  filter: drop-shadow(0 5px 7px #0006);
+}
+.scienceHero h2 {
+  font-size: clamp(18px, 1.5vw, 23px);
+  line-height: 1.25;
+  margin: 5px 0;
+}
+.scienceHero small {
+  color: #a8bed8;
+  font-size: 12px;
+}
+.scienceHero b,
+.planTitle b,
+.relations svg:first-child:not(:last-child) {
+  color: var(--accent);
+}
+.scienceText,
+.routePlan {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.6dvh, 15px);
+  padding: clamp(13px, 2dvh, 20px) clamp(15px, 1.5vw, 22px);
+  flex: 1;
+}
+.scienceText p {
+  margin: 0;
+  color: #d0e0f5;
+  line-height: 1.7;
+  font-size: 14px;
+}
+.unlocks {
+  color: #ffce76;
+  font-weight: 600;
+}
+.relations {
+  display: flex;
+  gap: 9px;
+  align-items: baseline;
+}
+.relations > span {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.relations > div {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.relations button {
+  background: #1e354b;
+  border-radius: 5px;
+  padding: 5px 5px 5px 8px;
+  gap: 3px;
+  font-size: 12px;
+}
+.relations button svg:last-child {
+  color: #8099b0;
+}
+.scienceText .researchQuote {
+  border-block: 1px solid #2e4259;
+  justify-content: space-between;
+  padding: 13px 0;
+  margin-top: auto;
+}
+.researchQuote span:nth-child(2) {
+  color: #ffda8e;
+}
+.researchQuote span:last-child {
+  color: #9fc4eb;
+  font-size: 12px;
+}
+.researchQuote svg {
+  width: 16px;
+  height: 16px;
+}
+.policyOptions,
+.reserveOptions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.policyOptions button,
+.reserveOptions button {
+  font-size: 13px;
+  padding: 6px 2px;
+}
+.scienceNote {
+  color: #a4bad1;
+  line-height: 1.55;
+}
+.scienceNote svg {
+  vertical-align: middle;
+}
+.scienceNote.amber {
+  color: #ffc673;
+}
+.scienceDetail .main {
+  margin: 0;
+  padding: 13px;
+  flex: none;
+}
+.scienceDetail .completed,
+.underway {
+  margin-top: auto;
+  padding: 15px;
+  background: #53f7d417;
+  color: var(--mint);
+  font-weight: 600;
+  border-radius: 9px;
+}
+.underway .progress {
+  margin: 12px 0;
+}
+.underway span {
+  font-weight: 400;
+}
+.policyLabel,
+.planTitle {
+  justify-content: space-between;
+}
+.policyLabel small {
+  color: #94abc5;
+  font-size: 12px;
+}
+.routePlan {
+  gap: 10px;
+}
+.routeStages {
+  margin: 0;
+  list-style: none;
+  padding: 0 6px 0 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  flex: 1 0 100px;
+}
+.routeStages[data-expanded='true'] {
+  flex-basis: auto;
+  overflow: visible;
+}
+.expandRoute {
+  color: var(--accent);
+  font-size: 12px;
+}
+.routeStages li {
+  border-bottom: 1px solid var(--line);
+  padding: 5px 2px;
+  min-height: 34px;
+}
+.routeStages i {
+  font: 500 12px 'Space Grotesk';
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  background: #293d53;
+  border-radius: 50%;
+  color: #bdcee1;
+}
+.routeStages span {
+  margin-left: auto;
+  color: #9fb2ca;
+  white-space: nowrap;
+}
+.routeStages li:last-child button {
+  color: var(--accent);
+  font-weight: 700;
+}
+.abandon {
+  color: #ffb18a;
+  padding: 4px 0;
+}
 .modelPlans {
-  margin-top: 24px;
+  margin-top: 23px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
-  padding-top: 18px;
 }
-nav button {
-  width: 16.66%;
+.modelPlans p {
+  font-size: 13px;
+  line-height: 1.6;
 }
-nav .science {
-  color: var(--mint);
+.blueprints {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
 }
-nav .science svg {
-  color: var(--mint);
+.blueprints .choice {
+  margin: 0;
+  padding: 10px;
+  gap: 5px;
+  font-size: 14px;
 }
-@media (max-width: 800px) {
-  .workbench {
-    display: block;
+.blueprints span {
+  font-size: 12px;
+}
+@media (max-height: 775px) {
+  .routePlan,
+  .scienceText {
+    padding-block: 12px;
+    gap: 8px;
   }
-  .tree {
-    height: 350px;
+  .scienceHero img {
+    width: 90px;
   }
-  .details {
-    margin-top: 10px;
+  .scienceText .researchQuote {
+    padding-block: 9px;
   }
-  .branches {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 4px;
+  .scienceText p {
+    line-height: 1.5;
+    font-size: 13px;
   }
-  .branches button {
-    font-size: 11px;
+  .atlasNetwork .scienceLegend {
+    bottom: 0.65%;
+  }
+}
+@media (max-width: 1190px) {
+  .scienceFields button {
+    font-size: 12px;
+    gap: 2px;
+    padding-right: 5px;
+  }
+  .scienceFields button img {
+    width: 38px;
+  }
+  .atlasBody {
+    grid-template-columns: 168px minmax(0, 1fr) 322px;
+  }
+}
+@media (max-width: 1000px) {
+  .atlasBody {
+    grid-template-columns: minmax(0, 1fr) 315px;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: clamp(548px, calc(95dvh - 116px), 735px);
+  }
+  .scienceFields {
+    grid-column: 1/-1;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    grid-template-rows: 1fr;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 5px;
+  }
+  .scienceFields button {
     flex-direction: column;
-    padding: 6px 1px;
-    gap: 3px;
-  }
-  .nodeBox {
+    padding: 3px;
     font-size: 11px;
-    max-width: 135px;
+    white-space: nowrap;
   }
-  .summary {
+  .scienceFields button[aria-pressed='true'] {
+    box-shadow: inset 0 -2px var(--accent);
+  }
+  .scienceFields button small {
+    display: none;
+  }
+  .scienceFields button img {
+    width: 32px;
+  }
+  .atlasBar {
+    padding: 10px 12px;
+  }
+  .atlasBar .atlasStats {
+    gap: 10px;
+  }
+  .atlasSearch {
+    width: 168px;
+  }
+  .atlasActivity {
     font-size: 12px;
   }
-}
-@media (max-width: 1100px) {
-  nav button {
-    flex-direction: column;
-    font-size: 11px;
-    gap: 3px;
-    height: 100%;
+  .atlasNetwork .scienceLegend {
+    gap: 10px;
+  }
+  .scienceNode {
+    gap: 1px;
+  }
+  .scienceDetail .scienceHero {
+    padding: 5px;
+  }
+  .scienceHero img {
+    width: 87px;
   }
 }
-@media (max-width: 380px) {
-  nav button {
-    letter-spacing: -0.6px;
+@media (max-width: 800px) {
+  .atlasBar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 5px;
+    padding: 8px 10px;
+  }
+  .atlasSearch {
+    grid-column: 1;
+    width: 100%;
+  }
+  .atlasActivity {
+    grid-row: 1;
+    grid-column: 2;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .atlasBar .atlasStats {
+    gap: 5px;
+    font-size: 12px;
+    grid-row: 1;
+  }
+  .atlasStats b {
+    font-size: 12px;
+  }
+  .atlasActivity button:first-child {
+    max-width: 30vw;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    display: block;
+  }
+  .atlasActivity button:first-child svg {
+    display: none;
+  }
+  .atlasActivity .routeLink {
+    padding-left: 4px;
+  }
+  .atlasBody {
+    display: block;
+    height: auto;
+  }
+  .scienceDetail,
+  .research[data-reader='true'] .scienceFields,
+  .research[data-reader='true'] .atlasNetwork,
+  .research[data-reader='true'] .scienceResults {
+    display: none;
+  }
+  .research[data-reader='true'] .scienceDetail {
+    display: flex;
+    min-height: min(550px, 72dvh);
+    border: 0;
+  }
+  .returnGraph {
+    display: flex;
+    justify-content: flex-start;
+    padding: 10px 15px;
+    font-size: 13px;
+    color: var(--mint);
+    background: #0e1e2d;
+  }
+  .scienceFields {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .scienceFields button {
+    font-size: 12px;
+    padding: 4px 0;
+    gap: 1px;
+  }
+  .scienceFields button img {
+    width: 31px;
+  }
+  .atlasNetwork,
+  .scienceResults {
+    height: clamp(453px, calc(95dvh - 270px), 600px);
+  }
+  .scienceNode {
+    font-size: 12px;
+    min-height: 46px;
+    width: 31.25%;
+    padding: 0 1px;
+  }
+  .scienceNode small {
+    font-size: 11px;
+  }
+  .atlasNetwork .scienceLegend {
+    gap: 10px;
+  }
+  .scienceLegend span {
+    gap: 3px;
+  }
+  .routeStages {
+    flex-basis: 136px;
+  }
+}
+@media (max-width: 390px) {
+  .scienceFields button {
+    font-size: 10.5px;
+  }
+  .scienceNode {
+    font-size: 11px;
+  }
+  .atlasActivity button:first-child {
+    max-width: 25vw;
+  }
+  .atlasBar .atlasStats {
+    font-size: 11px;
+  }
+  .atlasBar .atlasStats span {
+    gap: 3px;
+  }
+  .atlasNetwork .scienceLegend {
+    gap: 4px;
     font-size: 10px;
   }
+}
+@media (max-height: 480px) {
+  dialog:has(.research) .box header {
+    padding: 6px 16px;
+  }
+  .atlasBody {
+    height: auto;
+  }
+  .scienceDetail {
+    overflow: visible;
+  }
+  .atlasNetwork,
+  .scienceResults {
+    height: 465px;
+  }
+  .routeStages {
+    flex-basis: 120px;
+  }
+}
+.researchBudget {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  color: #b1cce5;
+  font-size: 12px;
+}
+.researchBudget b,
+.scienceNote strong {
+  display: block;
+  margin-top: 3px;
+  color: #ffcb80;
+  font-weight: 500;
+}
+.researchBudget.urgent {
+  color: #ff9b7e;
+}
+.routePlan:has(.researchBudget) {
+  gap: 8px;
 }

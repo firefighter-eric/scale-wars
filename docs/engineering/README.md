@@ -8,6 +8,7 @@
 | `npm run dev -- --host 127.0.0.1` | 启动本地试玩 |
 | `npm run check` | Node 测试、类型检查和生产构建 |
 | `npm run simulate` | 用固定策略与种子比较对局 |
+| `npm run simulate:routes -- 1` | 比较第六阶段目标。以 0、1、2、3 分别指定保密、论文、开源、授权 |
 | `npm run format` | 格式化源码 |
 | `npm run standalone` | 将脚本、样式、地图、图像和字体打包进单个 HTML |
 | `npm run preview` | 本地预览已生成的 dist |
@@ -18,6 +19,7 @@
 | `npm run art:campus` | 从 Blender 源稿重建园区、校验 GLB 与生成预览，见[资源登记](../../assets/registry/bay.md) |
 | `npm run art:hall` | 用 Blender 和 Sharp 生成四种装机状态的透明机房渲染 |
 | `npm run art:portraits` | 渲染并转换[专家肖像](../../assets/registry/team.md) |
+| `npm run art:disciplines` | 渲染[十个分支展品](../../assets/registry/disciplines.md) |
 | `npm run icons` | 从原创矢量标记重新导出桌面图标 |
 
 首次运行桌面版如缺少 Electron 二进制文件，运行 `node node_modules/electron/install.js`。应用产物保存在忽略目录 output。

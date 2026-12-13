@@ -3,7 +3,7 @@ import { expertById, recruitment } from '../../content/talent.ts'
 import { chips, upgrades, blockSize, maxLevel, rental } from '../../content/compute.ts'
 import { facility, isChip, canReplace, hasAccess } from './compute.ts'
 import { z } from 'zod/mini'
-import { byId, plans } from '../../content/tech.ts'
+import { byId, plans, reserves } from '../../content/tech.ts'
 import { emptyResearch } from './research.ts'
 import { start, limit, type Game } from './game.ts'
 import { events, labs } from '../../content/labs.ts'
@@ -36,7 +36,7 @@ const facilitySchema = z.object({
 })
 const candidate = z.string().check(z.refine((id) => expertById.has(id)))
 const schema = z.object({
-  version: z.literal(4),
+  version: z.literal(5),
   hiring: z.object({
     pool: z.array(candidate).check(z.maxLength(recruitment.list)),
     bids: z
@@ -80,6 +80,13 @@ const schema = z.object({
         price: integer(2),
         track: integer(2),
         plan: integer(plans.length - 1, -1),
+        agenda: z.nullable(
+          z.object({
+            target: technology,
+            policy,
+            reserve: z.int().check(z.refine((v) => reserves.includes(v))),
+          }),
+        ),
         known: z.array(technology).check(z.maxLength(byId.size)),
         project: z.nullable(
           z.object({ id: technology, policy, total: integer(limit, 1), left: integer(limit, 1) }),
@@ -115,6 +122,10 @@ export function restore(raw: string | null): Game {
     data.hiring = hiring(data.seed, data.month)
     for (const l of data.labs) l.leads = []
     data.version = 4
+  }
+  if (data?.version === 4 && Array.isArray(data.labs)) {
+    for (const l of data.labs) l.agenda = null
+    data.version = 5
   }
   const g: Game = schema.parse(data)
   const { pool, bids } = g.hiring
@@ -158,6 +169,7 @@ export function restore(raw: string | null): Game {
         new Set(l.known).size === l.known.length &&
         l.known.every((id) => byId.get(id)!.needs.every((n) => l.known.includes(n))) &&
         (l.plan <= 0 || l.known.includes(plans[l.plan]!.need)) &&
+        (!l.agenda || (l.id === g.player && !l.known.includes(l.agenda.target))) &&
         (!l.project ||
           (l.project.left <= l.project.total &&
             byId.get(l.project.id)!.needs.every((n) => l.known.includes(n)) &&

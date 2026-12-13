@@ -276,6 +276,7 @@ export function Hud({
               <span>{label}</span>
               {id === 2 && teamNote && <small>{teamNote}</small>}
               {id === 1 && me.facility.order && <small>{me.facility.order.left}月</small>}
+              {id === 14 && !me.project && me.agenda && <small>待款</small>}
               {id === 14 && me.project && <small>{me.project.left}月</small>}
             </button>
           ))}
