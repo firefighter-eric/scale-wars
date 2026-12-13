@@ -1,6 +1,6 @@
 # 路线图
 
-v0.4 的[海湾总部](design/art/README.md)提供正交 3D、昼夜与全球地图切换。v0.5 加入[机房经营](design/systems/compute.md)。v0.6 加入[人才竞争](design/systems/talent.md)。v0.7 引入[科技图谱与路线规划](design/systems/research.md)。v0.8 补齐[决策预演与对局复盘](design/systems/race.md)。v0.9 提供[发布预估、追踪和对手比较](design/ui/README.md)。v0.10 让经营成果改变[园区建筑与设备](design/art/README.md)，可以巡览并保存照片。v0.11 加入[区域算力竞价](design/systems/compute.md)。v0.12 支持[跨端导入和导出战役](docs/decisions/0004-versioned-campaign.md)。v0.13 完善[低负载渲染与静态画质](docs/decisions/0003-campus-rendering.md)。v0.14 加入[键盘和标准手柄操作](design/ui/README.md)。v0.15 新增[战役里程碑](design/systems/race.md#战役里程碑)。Web 和桌面版共用客户端，iOS 只预留平台边界。
+v0.4 的[海湾总部](design/art/README.md)提供正交 3D、昼夜与全球地图切换。v0.5 加入[机房经营](design/systems/compute.md)。v0.6 加入[人才竞争](design/systems/talent.md)。v0.7 引入[科技图谱与路线规划](design/systems/research.md)。v0.8 补齐[决策预演与对局复盘](design/systems/race.md)。v0.9 提供[发布预估、追踪和对手比较](design/ui/README.md)。v0.10 让经营成果改变[园区建筑与设备](design/art/README.md)，可以巡览并保存照片。v0.11 加入[区域算力竞价](design/systems/compute.md)。v0.12 支持[跨端导入和导出战役](docs/decisions/0004-versioned-campaign.md)。v0.13 完善[低负载渲染与静态画质](docs/decisions/0003-campus-rendering.md)。v0.14 加入[键盘和标准手柄操作](design/ui/README.md)。v0.15 新增[战役里程碑](design/systems/race.md#战役里程碑)。v0.16 加入[原创配乐与游戏反馈](assets/registry/bay.md#海湾来信)。Web 和桌面版共用客户端，iOS 只预留平台边界。
 
 已完成[单人 Web 试玩版](design/game/season-one.md)，进入首轮玩法验证。以下是里程碑及其评估方法，未承诺正式发行日期或平台。
 

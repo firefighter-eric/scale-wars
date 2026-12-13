@@ -15,7 +15,7 @@ import { Intelligence } from '../ui/Intelligence.tsx'
 import { Compute } from '../ui/Compute.tsx'
 import '../ui/compute.css'
 import { Research } from '../ui/Research.tsx'
-import { useState, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, type ReactNode } from 'react'
 import { useStore } from 'zustand'
 import type { Session } from './session.ts'
 import { Settings } from './Settings.tsx'
@@ -23,7 +23,8 @@ import '../ui/settings.css'
 import { X } from 'lucide-react'
 import { Hud } from './Hud.tsx'
 import { usePreferences } from './preferences.ts'
-import { playCue } from './sound.ts'
+import { outcome } from './instruments.ts'
+import { playCue, useScore } from './sound.ts'
 import { market, type Action, type Game } from '../simulation/game.ts'
 import '@fontsource/space-grotesk/latin-700.css'
 import './style.css'
@@ -90,18 +91,24 @@ function Dialog({ title, children, close }: { title: string; children: ReactNode
   )
 }
 export function App({ session }: { session: Session }) {
-  const {
-    game,
-    blocked,
-    manual,
-    save,
-    replace,
-    notice,
-    dismiss,
-    dispatch: send,
-  } = useStore(session.store)
+  const { game, blocked, manual, save, replace, notice, dismiss, dispatch } = useStore(session.store)
+  const send = useCallback(
+    (action: Action) => {
+      const before = session.store.getState().game
+      dispatch(action)
+      const after = session.store.getState().game
+      if (before === after) return
+      const event = outcome(before, after)
+      if (event) playCue(event)
+      else if (action.type !== 'tick' && action.type !== 'allocate') playCue('purchase')
+    },
+    [session, dispatch],
+  )
   useEffect(navigation, [])
   const { prefs, change } = usePreferences()
+  const [world, setWorld] = useState(false)
+  const theme = world ? 'map' : prefs.night ? 'night' : 'day'
+  useScore(prefs, theme)
   const [running, run] = useState(false)
   const [touring, tour] = useState(false)
   const [speed, setSpeed] = useState(1)
@@ -128,7 +135,6 @@ export function App({ session }: { session: Session }) {
     show(6)
   }
   const action = (a: Action) => {
-    if (prefs.sound) playCue(a.type === 'release' ? 'milestone' : 'purchase')
     send(a)
     show(-1)
     target(undefined)
@@ -216,44 +222,16 @@ export function App({ session }: { session: Session }) {
         return <MedalRoom game={game} go={show} study={study} exit={close} trade={trade} />
       case 15:
         return (
-          <Tenders
-            game={game}
-            initial={region}
-            go={show}
-            inspect={inspect}
-            study={study}
-            send={(a) => {
-              send(a)
-              if (prefs.sound) playCue('purchase')
-            }}
-          />
+          <Tenders game={game} initial={region} go={show} inspect={inspect} study={study} send={send} />
         )
       case 14:
         return <Research game={game} act={action} initial={targetTech} />
       case 0:
         return <Training suggested={suggested} game={game} act={action} study={study} />
       case 1:
-        return (
-          <Compute
-            game={game}
-            trade={() => trade()}
-            send={send}
-            study={study}
-            onPurchase={() => {
-              if (prefs.sound) playCue('purchase')
-            }}
-          />
-        )
+        return <Compute game={game} trade={() => trade()} send={send} study={study} />
       case 2:
-        return (
-          <Talent
-            game={game}
-            send={send}
-            onPurchase={() => {
-              if (prefs.sound) playCue('purchase')
-            }}
-          />
-        )
+        return <Talent game={game} send={send} />
       case 3:
         return <Product game={game} act={action} go={show} />
       case 4:
@@ -299,6 +277,7 @@ export function App({ session }: { session: Session }) {
       case 8:
         return (
           <Settings
+            theme={theme}
             game={game}
             manual={manual}
             save={save}
@@ -332,6 +311,8 @@ export function App({ session }: { session: Session }) {
       }}
     >
       <Hud
+        theme={theme}
+        setWorld={setWorld}
         award={notice?.id}
         trade={trade}
         touring={touring}

@@ -391,3 +391,44 @@ dialog:has(.gameSettings) {
     margin-top: 4px;
   }
 }
+
+.options .soundtrack {
+  margin: 0 0 10px;
+  padding: 7px 11px 1px;
+  border-radius: 10px;
+  border: 1px solid #234158;
+  background: linear-gradient(120deg, #10283b, #113333);
+}
+.soundtrack label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #c4d9ea;
+  font-size: 12px;
+}
+.soundtrack b {
+  font-variant-numeric: tabular-nums;
+  color: var(--mint);
+}
+.soundtrack input[type='range'] {
+  min-width: 0;
+  display: block;
+  width: 100%;
+  margin: 0;
+  height: 32px;
+  cursor: pointer;
+  accent-color: var(--mint);
+}
+.options .unmute {
+  margin-bottom: 10px;
+  color: #ffd791;
+  background: #3c3126;
+}
+@media (min-width: 681px) {
+  .options .preferenceSwitch {
+    min-height: 42px;
+  }
+  .options .musicSwitch {
+    margin-bottom: 5px;
+  }
+}

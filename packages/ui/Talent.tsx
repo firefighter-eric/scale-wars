@@ -66,7 +66,7 @@ export function Portrait({ profile: p }: { profile: Expert }) {
 function power(p: Expert, months = 0) {
   return professions[p.role].stat + (p.role === 'power' ? ' −' : ' +') + output(p, months) + '%'
 }
-type Props = { game: Game; send: (a: Action) => void; onPurchase: () => void }
+type Props = { game: Game; send: (a: Action) => void }
 function RecordCard({ p, contract }: { p: Expert; contract?: Contract }) {
   const nature = professions[p.role]
   return (
@@ -106,7 +106,7 @@ function Performance({ game, after }: { game: Game; after: Lab }) {
     </div>
   )
 }
-function Auction({ game, p, send, onPurchase }: Props & { p: Expert }) {
+function Auction({ game, p, send }: Props & { p: Expert }) {
   const me = game.labs[game.player]!
   const current = myBid(game)
   const mine = current?.id === p.id
@@ -192,7 +192,6 @@ function Auction({ game, p, send, onPurchase }: Props & { p: Expert }) {
           className="main"
           disabled={!!issue}
           onClick={() => {
-            onPurchase()
             send({ type: 'bid', id: p.id, premium })
           }}
         >
@@ -214,7 +213,7 @@ function Auction({ game, p, send, onPurchase }: Props & { p: Expert }) {
   )
 }
 
-function Assignment({ game, p, c, send, onPurchase }: Props & { p: Expert; c: Contract }) {
+function Assignment({ game, p, c, send }: Props & { p: Expert; c: Contract }) {
   const me = game.labs[game.player]!
   const cost = renewFee(me, c.id)
   const level = levels[p.level]
@@ -273,7 +272,6 @@ function Assignment({ game, p, c, send, onPurchase }: Props & { p: Expert; c: Co
               className="confirmExit"
               disabled={me.cash < exitCost}
               onClick={() => {
-                onPurchase()
                 send({ type: 'dismiss', id: c.id })
               }}
             >
@@ -289,7 +287,6 @@ function Assignment({ game, p, c, send, onPurchase }: Props & { p: Expert; c: Co
               className="main"
               disabled={!due || me.cash < cost}
               onClick={() => {
-                onPurchase()
                 send({ type: 'renew', id: c.id })
               }}
             >
@@ -305,7 +302,7 @@ function Assignment({ game, p, c, send, onPurchase }: Props & { p: Expert; c: Co
   )
 }
 
-export function Talent({ game, send, onPurchase }: Props) {
+export function Talent({ game, send }: Props) {
   const me = game.labs[game.player]!
   const bidding = myBid(game)
   const due = me.leads.find((c) => c.left <= rules.renewWindow)
@@ -391,16 +388,9 @@ export function Talent({ game, send, onPurchase }: Props) {
         <section className="profile">
           {person ? (
             active ? (
-              <Assignment
-                key={person.id}
-                game={game}
-                p={person}
-                c={active}
-                send={send}
-                onPurchase={onPurchase}
-              />
+              <Assignment key={person.id} game={game} p={person} c={active} send={send} />
             ) : (
-              <Auction key={person.id} game={game} p={person} send={send} onPurchase={onPurchase} />
+              <Auction key={person.id} game={game} p={person} send={send} />
             )
           ) : (
             <div className="vacancy">
@@ -426,7 +416,6 @@ export function Talent({ game, send, onPurchase }: Props) {
         <button
           disabled={me.cash < expand}
           onClick={() => {
-            onPurchase()
             send({ type: 'team' })
           }}
         >

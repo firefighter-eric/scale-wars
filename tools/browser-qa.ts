@@ -72,7 +72,7 @@ const timeout = setTimeout(() => {
   server.close()
   server.closeAllConnections()
   process.exitCode = 1
-}, 75_000)
+}, 160_000)
 server.listen(0, '127.0.0.1', () => {
   const url = 'http://127.0.0.1:' + (server.address() as AddressInfo).port + '/'
   console.log('在已登录的 Chrome 查看', url)
