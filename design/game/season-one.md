@@ -1,6 +1,6 @@
 # Scale Wars · 十家实验室的一场竞赛
 
-**Implemented · v0.9**　单人 Web 和本地桌面试玩。正式发行范围待定。
+**Implemented · v0.10**　单人 Web 和本地桌面试玩。正式发行范围待定。
 
 ## 开局
 

@@ -6,6 +6,8 @@
 
 [竞赛情报](competition.test.ts)覆盖五项排名、发布时机、价格战和动态检索。运行 `npm run desktop:competition` 补充操作检查。
 
+[园区测试](campus.test.ts)解码真实模型，检查叠层与吊车净空。运行 `npm run desktop:campus` 复测实际巡览与导出。
+
 当前使用 [Node 测试](game.test.ts) 和 [Chrome 试玩](playtest.md)。运行 `npm run check` 和 `npm run simulate`。后续可按下列职责拆分。
 
 | 位置 | 要验证的问题 |

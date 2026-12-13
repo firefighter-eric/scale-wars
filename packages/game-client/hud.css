@@ -1421,3 +1421,15 @@ dialog .box header > button {
     padding: 2px 4px;
   }
 }
+
+@media (max-width: 830px) and (max-height: 740px) {
+  .anchor b {
+    display: none;
+  }
+  .anchor span {
+    padding: 6px;
+  }
+  .anchor i {
+    height: 9px;
+  }
+}

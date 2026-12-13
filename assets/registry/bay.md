@@ -19,3 +19,7 @@
 2026-12-14 · `compute.hall` 已用于算力中心。自制机房、冷却器、工程师与管线，可随游戏分发，未使用第三方模型或图像。参见[场景源稿](../source/hall/build.py)、[灯光与相机](../source/campus/studio.py)及[导出脚本](../../tools/illustrations.ts)。
 
 执行 `npm run art:hall` 生成 .cache/art/hall.blend 及[四份透明 WebP](../runtime/hall/)。每间机房依据装机数选择一张，软件渲染也可以操作。保留独立于文字与机型的剖面，避免在管理窗口创建第二个 WebGL 上下文。
+
+## 园区扩建
+
+2026-12-14 · v0.10，`campus.bay` 增加[同源网格](../source/campus/expansion.py)。Gallery 为总部斜撑层，Library 为木格栅层，Survey 为圆形科研层，BladeDeck 为机房层。每个只存一套几何，第二层在运行时共享。另有抛物面天线 Dish、塔吊 Construction、吊臂 Jib、吊索 Cables 与货箱 Delivery。预览图按开局规格隐藏扩建和施工构件。通过[装配与驱动](../../packages/renderer/model.ts)在读档时恢复。

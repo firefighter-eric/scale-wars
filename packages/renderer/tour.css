@@ -1,0 +1,188 @@
+.tour {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: var(--gap);
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.tour :is(.tourTools, .tourStory, .tourStrip) {
+  pointer-events: auto;
+}
+.tourStory {
+  min-width: 232px;
+  padding: 16px 18px 12px;
+}
+.tourDate {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #bed0e1;
+  font-weight: 700;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.tourDate i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--spot);
+  box-shadow: 0 0 10px var(--spot);
+}
+.tourStory h2 {
+  margin: 6px 0 3px;
+  gap: 12px;
+  justify-content: space-between;
+  letter-spacing: 0.03em;
+  font-size: 22px;
+}
+.tourStory h2 small {
+  font-size: 14px;
+  color: var(--spot);
+  letter-spacing: 0;
+}
+.tourNext {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: #c1d7e9;
+  min-height: 29px;
+}
+.tourNext button {
+  gap: 1px;
+  color: var(--spot);
+  font-weight: bold;
+  min-height: 29px;
+}
+.tourTools,
+.tourStrip {
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  gap: 3px;
+}
+.tourTools button,
+.tourStrip button {
+  padding: 0 12px;
+  min-height: 42px;
+  border-radius: 10px;
+  font-weight: bold;
+}
+.tourStrip {
+  position: absolute;
+  bottom: var(--gap);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  max-width: calc(100% - 2 * var(--gap));
+}
+.tourStrip button {
+  min-height: 48px;
+}
+.tourStrip button svg,
+.tourTools button svg {
+  width: 19px;
+  height: 19px;
+}
+.tourStrip button[aria-pressed] svg {
+  color: var(--spot);
+}
+.tourStrip button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--spot) 17%, transparent);
+  color: var(--spot);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--spot) 45%, transparent);
+}
+.tourTools button:hover,
+.tourStrip button:hover {
+  background: #80cdff24;
+}
+.tourTools .shutter,
+.tourTools .shutter:hover:not(:disabled) {
+  color: #062f31;
+  background: #72f5cb;
+}
+.tourStatus {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--gap) + 74px);
+  padding: 10px 20px;
+}
+.tourRestore {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.cameraControls .tourBtn {
+  color: var(--mint);
+}
+@media (max-width: 800px) {
+  .tourStrip button {
+    flex-direction: column;
+    padding: 4px 12px;
+    gap: 3px;
+    font-size: 12px;
+  }
+  .tourTools span {
+    display: none;
+  }
+}
+@media (max-width: 650px), (max-height: 540px) {
+  .tourStory {
+    min-width: 0;
+    padding: 10px 12px;
+  }
+  .tourStory h2 {
+    font-size: 17px;
+    margin-top: 4px;
+  }
+  .tourStory h2 small,
+  .tourNext,
+  .tourDate {
+    font-size: 11px;
+  }
+  .tourTools button,
+  .tourStrip button {
+    width: 37px;
+    min-height: 37px;
+    padding: 0;
+  }
+  .tourTools span,
+  .tourStrip span {
+    display: none;
+  }
+  .tourTools,
+  .tourStrip {
+    border-radius: 12px;
+    gap: 1px;
+    padding: 3px;
+  }
+  .tourStrip button svg,
+  .tourTools button svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+@media (max-width: 460px) {
+  .tourTools {
+    flex-direction: column;
+  }
+}
+@media (max-height: 665px) and (max-width: 830px), (max-height: 540px) {
+  .campusStage .cameraControls {
+    display: flex;
+    bottom: calc(var(--gap) + 175px);
+  }
+  .cameraControls button:not(.tourBtn) {
+    display: none;
+  }
+}
+@media (max-height: 540px) {
+  .campusStage .cameraControls {
+    bottom: calc(var(--gap) + 80px);
+  }
+}

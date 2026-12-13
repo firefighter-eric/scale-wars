@@ -1,4 +1,6 @@
-import { staff } from '../simulation/talent.ts'
+import { Tour } from './Tour.tsx'
+import { viewpoint } from './viewpoints.ts'
+import { landmarks, site } from './development.ts'
 import {
   Component,
   lazy,
@@ -11,7 +13,18 @@ import {
   type ReactNode,
   type CSSProperties,
 } from 'react'
-import { Atom, Cpu, Focus, Minus, Plus, RotateCcw, RotateCw, Telescope, UsersRound } from 'lucide-react'
+import {
+  Atom,
+  Camera,
+  Cpu,
+  Focus,
+  Minus,
+  Plus,
+  RotateCcw,
+  RotateCw,
+  Telescope,
+  UsersRound,
+} from 'lucide-react'
 import { initialRig, zoomAt } from './rig.ts'
 import type { SceneProps } from './Scene.tsx'
 import type { Lab } from '../simulation/game.ts'
@@ -31,12 +44,7 @@ class SceneError extends Component<{ children: ReactNode; fail: () => void }> {
   }
 }
 
-const anchors = [
-  { id: 0, title: '模型研发', icon: Atom, color: '#6dffd3', point: [-4.3, 12.67, -5.6] },
-  { id: 14, title: '科研中心', icon: Telescope, color: '#a2dfff', point: [-16.94, 6.05, -3.45] },
-  { id: 1, title: '计算集群', icon: Cpu, color: '#c2adff', point: [12.91, 5.39, -8.03] },
-  { id: 2, title: '人才中心', icon: UsersRound, color: '#ffc080', point: [-12.913, 4.92, 10.96] },
-] as const
+const icons = [Atom, Telescope, Cpu, UsersRound] as const
 
 function supports3D() {
   try {
@@ -51,6 +59,10 @@ function supports3D() {
 
 type Props = {
   lab: Lab
+  month: number
+  touring: boolean
+  tour: (on: boolean) => void
+  toggleNight: () => void
   show: (page: number) => void
   night: boolean
   motion: boolean
@@ -58,36 +70,92 @@ type Props = {
   labels: boolean
   quality: SceneProps['quality'] | 'static'
 }
-export function CampusStage({ lab, show, night, motion, active, labels, quality }: Props) {
+export function CampusStage({
+  lab,
+  month,
+  show,
+  night,
+  motion,
+  active,
+  labels,
+  quality,
+  touring,
+  tour,
+  toggleNight,
+}: Props) {
   const [ready, set] = useState(false)
   const [failed, fail] = useState(() => quality !== 'static' && !supports3D())
   const rig = useRef(initialRig()).current
+  const previous = useRef(initialRig())
+  const capture = useRef<(() => Promise<Blob>) | null>(null)
+  const [slide, select] = useState(0)
+  const [clean, hide] = useState(false)
+  const growth = useMemo(() => site(lab), [lab])
+  const anchors = useMemo(
+    () => landmarks(growth),
+    [growth.gallery, growth.library, growth.deck, growth.survey],
+  )
   const pins = useMemo<SceneProps['pins']>(
     () => anchors.map((a) => ({ point: a.point, element: null })),
-    [],
+    [anchors],
   )
   const loaded = useCallback(() => set(true), [])
   const fallback = useCallback(() => fail(true), [])
   const dynamic = quality !== 'static' && !failed
   const status = !dynamic ? 'poster' : ready ? 'live' : 'loading'
-  const reset = () => {
-    Object.assign(rig, initialRig())
+  function visit(value: number) {
+    const count = anchors.length + 1
+    const index = (value + count) % count
+    Object.assign(rig, viewpoint(index, growth, rig.azimuth))
+    select(index)
   }
+  function enter() {
+    if (status !== 'live') return
+    previous.current = { ...rig }
+    hide(false)
+    tour(true)
+    visit(0)
+  }
+  function exit() {
+    const turn = Math.PI * 2
+    const rotation = previous.current.azimuth
+    Object.assign(rig, previous.current, {
+      azimuth: rotation + Math.round((rig.azimuth - rotation) / turn) * turn,
+    })
+    tour(false)
+    hide(false)
+  }
+  const reset = () => visit(touring ? slide : 0)
+  useEffect(() => {
+    if (!dynamic && touring) exit()
+  }, [dynamic, touring])
   useEffect(() => {
     if (!active || !dynamic) return
     function key(e: KeyboardEvent) {
-      if (e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return
+      if (e.code === 'KeyP' && !e.repeat) touring ? exit() : enter()
+      if (touring) {
+        if (e.code === 'Escape') clean ? hide(false) : exit()
+        if (e.code === 'ArrowLeft') visit(slide - 1)
+        if (e.code === 'ArrowRight') visit(slide + 1)
+        if (e.code === 'KeyH' && !e.repeat) hide(!clean)
+      }
       if (e.code === 'KeyQ') rig.azimuth -= 0.24
       if (e.code === 'KeyE') rig.azimuth += 0.24
-      if (e.code === 'Home') Object.assign(rig, initialRig())
+      if (e.code === 'Home') reset()
       if (e.code === 'Equal') zoomAt(rig, 1.15)
       if (e.code === 'Minus') zoomAt(rig, 0.87)
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [dynamic, rig, active])
+  }, [dynamic, rig, active, status, touring, slide, clean, growth])
   return (
-    <div className="campusStage" data-render={status}>
+    <div
+      className="campusStage"
+      data-render={status}
+      data-growth={[growth.gallery, growth.survey, growth.deck, growth.library].join('-')}
+      data-construction={growth.order}
+    >
       <img className="campusPoster" src={poster} alt="海湾实验室园区" draggable={false} />
       {dynamic && (
         <SceneError fail={fallback}>
@@ -96,11 +164,13 @@ export function CampusStage({ lab, show, night, motion, active, labels, quality 
               <Scene
                 show={show}
                 rig={rig}
+                touring={touring}
+                capture={capture}
                 pins={pins}
                 onReady={loaded}
                 onFailure={fallback}
-                banks={Math.min(4, lab.facility.racks.length)}
-                staff={Math.min(4, Math.floor(staff(lab) / 10))}
+                site={growth}
+                buildings={anchors}
                 night={night}
                 motion={motion}
                 active={active || !ready}
@@ -110,26 +180,29 @@ export function CampusStage({ lab, show, night, motion, active, labels, quality 
           </Suspense>
         </SceneError>
       )}
-      <div className="lens" />
-      <div className="pins" hidden={!labels || status !== 'live'}>
-        {anchors.map(({ id, title, icon: Icon, color }, i) => (
-          <button
-            key={id}
-            className="anchor"
-            style={{ '--signal': color } as CSSProperties}
-            onClick={() => show(id)}
-            ref={(el) => {
-              pins[i]!.element = el
-            }}
-            aria-label={'进入' + title}
-          >
-            <span>
-              <Icon size={16} />
-              <b>{title}</b>
-            </span>
-            <i />
-          </button>
-        ))}
+      {!touring && <div className="lens" />}
+      <div className="pins" hidden={touring || !labels || status !== 'live'}>
+        {anchors.map(({ id, title, color }, i) => {
+          const Icon = icons[i]!
+          return (
+            <button
+              key={id}
+              className="anchor"
+              style={{ '--signal': color } as CSSProperties}
+              onClick={() => show(id)}
+              ref={(el) => {
+                pins[i]!.element = el
+              }}
+              aria-label={'进入' + title}
+            >
+              <span>
+                <Icon size={16} />
+                <b>{title}</b>
+              </span>
+              <i />
+            </button>
+          )
+        })}
       </div>
       {status === 'loading' && (
         <span className="stageNote" role="status">
@@ -141,7 +214,28 @@ export function CampusStage({ lab, show, night, motion, active, labels, quality 
           已切换为静态场景
         </span>
       )}
-      {status === 'live' && (
+      {status === 'live' &&
+        touring &&
+        (clean ? (
+          <button className="tourRestore" aria-label="恢复界面" onClick={() => hide(false)} />
+        ) : (
+          <Tour
+            lab={lab}
+            month={month}
+            slide={slide}
+            visit={visit}
+            exit={exit}
+            night={night}
+            toggleNight={toggleNight}
+            hide={() => hide(true)}
+            open={(id) => {
+              exit()
+              show(id)
+            }}
+            capture={() => capture.current?.() ?? Promise.reject()}
+          />
+        ))}
+      {status === 'live' && !touring && (
         <div className="cameraControls glass">
           <button
             aria-label="向左旋转"
@@ -165,6 +259,9 @@ export function CampusStage({ lab, show, night, motion, active, labels, quality 
           </button>
           <button aria-label="镜头复位" title="镜头复位 (Home)" onClick={reset}>
             <Focus />
+          </button>
+          <button className="tourBtn" aria-label="园区巡览" title="巡览与拍照 (P)" onClick={enter}>
+            <Camera />
           </button>
         </div>
       )}
