@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { techs, byId } from '../content/tech.ts'
-import { start, step, rate, gain } from '../src/simulation/game.ts'
-import { begin, quote, bonus, progressResearch, recommend } from '../src/simulation/research.ts'
-import { restore } from '../src/simulation/save.ts'
+import { start, step, rate, gain } from '../packages/simulation/game.ts'
+import { begin, quote, bonus, progressResearch, recommend } from '../packages/simulation/research.ts'
+import { restore } from '../packages/simulation/save.ts'
 
 test('35 个节点可达，跨分支依赖生效，每个节点改变对应参数', () => {
   const g = start()

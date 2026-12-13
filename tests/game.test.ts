@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { labs } from '../content/labs.ts'
-import { market, start, step, rate, limit } from '../src/simulation/game.ts'
-import { restore } from '../src/simulation/save.ts'
+import { market, start, step, rate, limit } from '../packages/simulation/game.ts'
+import { restore } from '../packages/simulation/save.ts'
 import { simulate } from '../tools/simulate.ts'
 
 test('十家阵营均有可获胜的完整对局，结算后停止', () => {

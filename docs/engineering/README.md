@@ -1,6 +1,6 @@
 # 工程与技术栈
 
-v0.1 使用 Node.js 24.2+、npm、TypeScript、React、Vite 和 Canvas/SVG。依赖版本以根目录 package.json 和 package-lock.json 为准。选择依据见 [ADR-0001](../decisions/0001-web-simulation.md)。
+使用 Node.js 24.2+、npm workspaces、TypeScript、React、Vite 与 Zustand。存储采用 Zod 和 Dexie。版本以根目录 [package.json](../../package.json) 和锁文件为准。选型见 [ADR-0002](../decisions/0002-shared-client.md)。
 
 | 命令 | 用途 |
 | --- | --- |
@@ -11,6 +11,13 @@ v0.1 使用 Node.js 24.2+、npm、TypeScript、React、Vite 和 Canvas/SVG。依
 | `npm run format` | 格式化源码 |
 | `npm run standalone` | 将脚本、样式、地图、图像和字体打包进单个 HTML |
 | `npm run preview` | 本地预览已生成的 dist |
+| `npm run qa:web` | 本机创建一次性试玩地址，用已登录的 Chrome 打开它，验证打包后的游戏 |
+| `npm run desktop:run` | 构建并启动桌面客户端 |
+| `npm run desktop:test` | 使用已构建的 dist，在原生桌面客户端中验证交互并截图，写入 output/qa |
+| `npm run desktop:pack` | 构建本机桌面包，追加 `-- win32` 可打包 Windows x64 |
+| `npm run icons` | 从原创矢量标记重新导出桌面图标 |
+
+首次运行桌面版如缺少 Electron 二进制文件，运行 `node node_modules/electron/install.js`。应用产物保存在忽略目录 output。
 
 ## 如何升级
 

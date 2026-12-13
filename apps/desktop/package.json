@@ -1,0 +1,7 @@
+{
+  "name": "@scale-wars/desktop",
+  "productName": "Scale Wars",
+  "author": "Scale Wars",
+  "private": true,
+  "main": "main.cjs"
+}

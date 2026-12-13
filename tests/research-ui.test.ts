@@ -3,13 +3,13 @@ import assert from 'node:assert/strict'
 import { runnerImport } from 'vite'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createElement } from 'react'
-import { start } from '../src/simulation/game.ts'
+import { start } from '../packages/simulation/game.ts'
 import { techs } from '../content/tech.ts'
 
 test('科研界面渲染所有分支、跨分支入口、资金不足与进行中状态', async () => {
   const {
     module: { Research },
-  } = await runnerImport<typeof import('../src/ui/Research.tsx')>('/src/ui/Research.tsx')
+  } = await runnerImport<typeof import('../packages/ui/Research.tsx')>('/packages/ui/Research.tsx')
   const render = (game: ReturnType<typeof start>) =>
     renderToStaticMarkup(createElement(Research, { game, act: () => {} }))
   const g = start()

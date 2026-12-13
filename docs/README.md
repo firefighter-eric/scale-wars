@@ -11,4 +11,4 @@
 | 用什么开发、怎样升级 | [工程与技术栈](engineering/README.md) | 随工程变更同步更新 |
 | 如何协作 | [Agent 入口](../AGENTS.md) · [工作流程](../agents/workflows/change.md) | 以仓库记录交接上下文 |
 
-行业研究有实际材料后放入 `docs/research/`，记录来源、查阅日期与适用范围。首次部署时在 `docs/operations/` 记录发布、验证和回退步骤。
+行业研究有实际材料后放入 `docs/research/`，记录来源、查阅日期与适用范围。部署、验证和回退见[发布说明](operations/README.md)。
