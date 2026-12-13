@@ -1,5 +1,7 @@
 # 系统设计索引
 
+已实现 [SYS-COMPETITION · 竞赛系统](race.md)。
+
 每个系统用一个稳定 ID 和一份[系统说明](../../agents/templates/system-design.md)。初期从同一个[续约场景](../game/README.md)检查三个问题。
 
 | 候选系统 | 玩家需要理解什么 | 关联 |

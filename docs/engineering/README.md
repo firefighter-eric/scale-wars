@@ -1,16 +1,16 @@
 # 工程与技术栈
 
-当前没有包管理器、锁文件、构建命令或 CI。首次实现时补充环境要求、安装、启动、测试和构建命令，并从根 README 链接到这里。
+v0.1 使用 Node.js 24.2+、npm、TypeScript、React、Vite 和 Canvas/SVG。依赖版本以根目录 package.json 和 package-lock.json 为准。选择依据见 [ADR-0001](../decisions/0001-web-simulation.md)。
 
-## 候选项，尚未选定
-
-| 问题 | 候选 | 选型前要验证什么 |
-| --- | --- | --- |
-| 首发方式 | Web、桌面 | 目标设备、离线需求与发行渠道 |
-| Web 工程 | TypeScript、Vite、pnpm | 模拟能否独立执行，开发和构建流程是否清晰 |
-| 界面与场景 | React、按需引入 Phaser | 主要操作是阅读与调度，还是需要地图、镜头和动画 |
-| 内容与存档 | JSON、Zod、IndexedDB | 配置错误提示、版本迁移和存档导出 |
-| 验证 | Vitest、Playwright、GitHub Actions | 固定对局能否重放，关键流程能否自动验证 |
+| 命令 | 用途 |
+| --- | --- |
+| `npm ci` | 按锁文件安装依赖 |
+| `npm run dev -- --host 127.0.0.1` | 启动本地试玩 |
+| `npm run check` | Node 测试、类型检查和生产构建 |
+| `npm run simulate` | 用固定策略与种子比较对局 |
+| `npm run format` | 格式化源码 |
+| `npm run standalone` | 将脚本、样式、地图、图像和字体打包进单个 HTML |
+| `npm run preview` | 本地预览已生成的 dist |
 
 ## 如何升级
 
