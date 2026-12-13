@@ -1,3 +1,4 @@
+import { staff } from '../simulation/talent.ts'
 import {
   Component,
   lazy,
@@ -99,7 +100,7 @@ export function CampusStage({ lab, show, night, motion, active, labels, quality 
                 onReady={loaded}
                 onFailure={fallback}
                 banks={Math.min(4, lab.facility.racks.length)}
-                staff={Math.min(4, Math.floor(lab.team / 10))}
+                staff={Math.min(4, Math.floor(staff(lab) / 10))}
                 night={night}
                 motion={motion}
                 active={active}

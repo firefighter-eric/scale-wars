@@ -1,3 +1,4 @@
+import { staff, contribution } from './talent.ts'
 import { cluster } from './compute.ts'
 import { bonus } from './effects.ts'
 export { bonus } from './effects.ts'
@@ -28,9 +29,10 @@ export function quote(g: Game, l: Lab, t: Tech) {
     1,
     Math.ceil(
       ((2 + t.level) * work) /
-        (Math.sqrt(l.team / 24) *
+        (Math.sqrt(staff(l) / 24) *
           Math.pow(cluster(l).training / 256, 0.25) *
-          (1 + bonus(l, 'lab') / 100)),
+          (1 + bonus(l, 'lab') / 100) *
+          (1 + contribution(l, 'lab') / 100)),
     ),
   )
   return {

@@ -82,6 +82,19 @@ try {
     await click('确认撤销 · 退回 $15.0M')
     await wait(() => has('$75.0M'), '退款错误')
     await click('关闭')
+    await click('人才招募')
+    await wait(
+      () =>
+        document.querySelectorAll('.shortlist .portrait').length === 4 &&
+        [...document.querySelectorAll('.portrait img')].every((i) => i.naturalWidth > 0),
+      '候选人或肖像未就绪',
+    )
+    await click('增加签约金')
+    document.querySelector('.bidActions .main').click()
+    await wait(() => document.querySelector('.withdraw'), '意向未提交')
+    document.querySelector('.withdraw').click()
+    await wait(() => has('$75.0M'), '意向未退还')
+    await click('关闭')
     if (errors.length) throw Error(errors.join(','))
     const info = [
       innerWidth,
@@ -92,6 +105,7 @@ try {
       '地图',
       '科研',
       '集群预订与退款',
+      '人才竞聘',
     ].join(' / ')
     document.title = '✓ 试玩通过 · Scale Wars'
     await submit('PASS ' + info)

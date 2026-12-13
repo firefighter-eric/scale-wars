@@ -1,3 +1,4 @@
+import { contribution } from './talent.ts'
 import {
   blockSize,
   chips,
@@ -62,13 +63,15 @@ export function cluster(l: Lab) {
   const cooling =
     (f.legacyKW + upgrades.cooling.base + upgrades.cooling.increment * f.cooling) *
     (l.known.includes('liquid') ? 1.35 : 1)
-  const request = watts * mode.power
+  const load = 1 - contribution(l, 'power') / 100
+  const request = watts * mode.power * load
   const ratio = Math.min(1, capacity / request, cooling / request)
   const performance = mode.throughput * ratio
   // Even throttled equipment still incurs its fixed equipment maintenance cost.
-  const cost = bill * (0.32 + 0.68 * mode.bill * ratio) + f.power * 0.095 + f.cooling * 0.08
+  const cost = bill * (0.32 + 0.68 * mode.bill * ratio * load) + f.power * 0.095 + f.cooling * 0.08
   const training = train * performance + (f.cloud > 0 ? rental.train : 0)
-  const service = serve * performance + (f.cloud > 0 ? rental.serve : 0)
+  const service =
+    (serve * performance + (f.cloud > 0 ? rental.serve : 0)) * (1 + contribution(l, 'serving') / 100)
   const available = l.project ? 0.8 : 1
   return {
     cost,

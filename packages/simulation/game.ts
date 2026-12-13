@@ -1,4 +1,15 @@
 import {
+  wages,
+  staff,
+  contribution,
+  hiring,
+  manageTalent,
+  peopleMonth,
+  type Hiring,
+  type Contract,
+  type TalentAction,
+} from './talent.ts'
+import {
   facility,
   installed,
   cluster,
@@ -35,6 +46,7 @@ export type Lab = Research & {
   cash: number
   facility: Facility
   team: number
+  leads: Contract[]
   score: number
   progress: number
   allocation: number
@@ -46,7 +58,8 @@ export type Lab = Research & {
   streak: number
 }
 export type Game = {
-  version: 3
+  version: 4
+  hiring: Hiring
   disclosures: Disclosure
   month: number
   player: number
@@ -60,6 +73,7 @@ export type Action =
   | { type: 'research'; id: string; policy: number }
   | { type: 'plan'; value: number }
   | ComputeAction
+  | TalentAction
   | { type: 'tick' | 'team' | 'fund' }
   | { type: 'allocate' | 'price' | 'track' | 'choose'; value: number }
   | { type: 'release'; open: boolean }
@@ -71,7 +85,8 @@ function report(g: Game, text: string, id = g.player) {
 
 export function start(player = 0, seed = 42): Game {
   const game: Game = {
-    version: 3,
+    version: 4,
+    hiring: hiring(seed, 0),
     disclosures: {},
     month: 0,
     player,
@@ -85,6 +100,7 @@ export function start(player = 0, seed = 42): Game {
       score: skill,
       team: id === 3 ? 30 : 24,
       facility: facility(),
+      leads: [],
       progress: id === player ? 36 : 12 + ((seed + id * 17) % 38),
       allocation: 70,
       tier: 0,
@@ -106,11 +122,12 @@ export const talentCost = (l: Lab) => (l.id === 6 ? 6 : 12)
 export const rate = (l: Lab) =>
   (7.8 *
     Math.sqrt((cluster(l).training * l.allocation) / 17920) *
-    Math.pow((l.team / 24) * (l.id === 1 ? 1.25 : 1), 0.45) *
+    Math.pow((staff(l) / 24) * (l.id === 1 ? 1.25 : 1), 0.45) *
     (l.id === 5 ? 1.14 : 1) *
     tracks[l.track]!.speed *
     blueprint(l).speed *
     (1 + bonus(l, 'speed') / 100) *
+    (1 + contribution(l, 'speed') / 100) *
     (l.project ? 0.8 : 1)) /
   (1 + l.tier * 0.19)
 export const gain = (l: Lab) =>
@@ -118,7 +135,7 @@ export const gain = (l: Lab) =>
   bonus(l, 'gain') +
   bonus(l, (['dense', 'reason', 'small'] as const)[l.track]!) +
   blueprint(l).gain
-export const burn = (l: Lab) => (l.id === 9 ? 0.5 : 1) + l.team * 0.07 + cluster(l).cost
+export const burn = (l: Lab) => (l.id === 9 ? 0.5 : 1) + wages(l) + cluster(l).cost
 export const model = (l: Lab, next = false) => labs[l.id]!.line + '-' + (l.tier + (next ? 1 : 0))
 
 export function market(g: Game) {
@@ -128,6 +145,7 @@ export function market(g: Game) {
       : Math.pow(l.score, 1.45) *
         Math.pow(l.appeal, competition.appealExponent) *
         (1 + bonus(l, 'demand') / 100) *
+        (1 + contribution(l, 'demand') / 100) *
         prices[l.price]!.demand *
         Math.pow(cluster(l).serviceUsed, competition.serviceExponent),
   )
@@ -140,7 +158,8 @@ export function market(g: Game) {
       prices[l.price]!.price *
       (l.id === 4 ? 1.15 : 1) *
       (1 - l.funding * 0.12) *
-      (1 + bonus(l, 'revenue') / 100)
+      (1 + bonus(l, 'revenue') / 100) *
+      (1 + contribution(l, 'revenue') / 100)
     return { share: share * 100, income, net: income - burn(l) }
   })
 }
@@ -230,6 +249,7 @@ function advance(g: Game) {
     g.end = { winner: -1, reason: '现金耗尽，实验室停止运营' }
     return
   }
+  peopleMonth(g, (text, id) => report(g, text, id))
   const threat = data.findIndex((m) => m.share >= 30)
   if (threat >= 0 && g.month % 6 === 0)
     report(g, labs[threat]!.name + ' 份额达到 30%，同行发起价格战', threat)
@@ -296,6 +316,13 @@ export function step(state: Game, action: Action): Game {
       break
     case 'release':
       release(g, l, action.open)
+      break
+    case 'bid':
+    case 'withdraw':
+    case 'dismiss':
+    case 'renew':
+    case 'assignment':
+      manageTalent(g, action, (text, id) => report(g, text, id))
       break
     case 'team':
       if (l.cash >= talentCost(l)) {

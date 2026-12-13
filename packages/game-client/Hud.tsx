@@ -1,3 +1,5 @@
+import { myBid, staff, contenders, deadline } from '../simulation/talent.ts'
+import { recruitment } from '../../content/talent.ts'
 import { installed, cluster } from '../simulation/compute.ts'
 import { useEffect, useState } from 'react'
 import {
@@ -81,9 +83,19 @@ export function Hud({
       Icon: Cpu,
       p: 1,
     },
-    { label: '研究团队', value: me.team + ' 人', Icon: UsersRound, p: 2 },
+    { label: '研究团队', value: staff(me) + ' 人', Icon: UsersRound, p: 2 },
     { label: '市场份额', value: finance.share.toFixed(1) + '%', Icon: LineChart, p: 3 },
   ]
+  const offer = myBid(game)
+  const teamNote = offer
+    ? contenders(game, offer.id)[0]?.lab === me.id
+      ? deadline(game.month) + '月'
+      : '落后'
+    : me.leads.some((c) => c.months === 0)
+      ? '入职'
+      : me.leads.some((c) => c.left <= recruitment.renewWindow)
+        ? '续约'
+        : ''
   const last = game.news[0]
   const toggle = () => setWorld((v) => !v)
   useEffect(() => {
@@ -262,6 +274,8 @@ export function Hud({
             >
               <DockArt id={id} />
               <span>{label}</span>
+              {id === 2 && teamNote && <small>{teamNote}</small>}
+              {id === 1 && me.facility.order && <small>{me.facility.order.left}月</small>}
               {id === 14 && me.project && <small>{me.project.left}月</small>}
             </button>
           ))}
