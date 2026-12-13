@@ -66,7 +66,14 @@ const schema = z.object({
   end: z.nullable(z.object({ winner: integer(labs.length - 1, -1), reason: label })),
   disclosures: z.record(technology, z.object({ owner: labId, policy })),
   news: z
-    .array(z.object({ id: integer(labs.length - 1, -1), month, text: label }))
+    .array(
+      z.object({
+        id: integer(labs.length - 1, -1),
+        month,
+        text: label,
+        kind: z.optional(z.enum(['release', 'fleet', 'talent', 'science', 'economy'])),
+      }),
+    )
     .check(z.maxLength(100)),
   labs: z
     .array(

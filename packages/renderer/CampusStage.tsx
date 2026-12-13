@@ -103,7 +103,7 @@ export function CampusStage({ lab, show, night, motion, active, labels, quality 
                 staff={Math.min(4, Math.floor(staff(lab) / 10))}
                 night={night}
                 motion={motion}
-                active={active}
+                active={active || !ready}
                 quality={quality}
               />
             </div>

@@ -1,3 +1,4 @@
+import { hasReleased, releaseProjection } from '../simulation/competition.ts'
 import { advice } from '../simulation/outlook.ts'
 import { myBid, staff, contenders, deadline } from '../simulation/talent.ts'
 import { recruitment } from '../../content/talent.ts'
@@ -103,6 +104,9 @@ export function Hud({
         ? '续约'
         : ''
   const tip = advice(game, stats)
+  const watch = prefs.watch === null || prefs.watch === game.player ? null : game.labs[prefs.watch]
+  const release = watch ? releaseProjection(game, watch) : null
+  const published = watch && hasReleased(game, watch.id)
   const last = game.news[0]
   const toggle = () => setWorld((v) => !v)
   useEffect(() => {
@@ -140,7 +144,13 @@ export function Hud({
           />
         </div>
         {world && (
-          <World key={game.seed} game={game} inspect={inspect} shares={stats.map((s) => s.share)} />
+          <World
+            watch={watch?.id ?? null}
+            key={game.seed}
+            game={game}
+            inspect={inspect}
+            shares={stats.map((s) => s.share)}
+          />
         )}
       </section>
       <header className="commandBar">
@@ -219,6 +229,29 @@ export function Hud({
           <Trophy size={16} />
           <b>#{rank}</b>
         </button>
+        {watch && (
+          <button
+            className={'rivalWatch' + (published ? ' recent' : '')}
+            onClick={() => inspect(watch.id)}
+            aria-label={'追踪 ' + labs[watch.id]!.name}
+            title={
+              labs[watch.id]!.name +
+              ' · ' +
+              (published
+                ? '已发布 ' + model(watch)
+                : release
+                  ? '预计 ' + stamp(release.due) + ' 发布'
+                  : watch.cash < 0
+                    ? '已退出'
+                    : '暂无预估')
+            }
+          >
+            <Logo id={watch.id} />
+            <span>
+              {published ? '已发布' : release ? release.months + ' 个月' : watch.cash < 0 ? '退出' : '–'}
+            </span>
+          </button>
+        )}
       </div>
       {tip && !world && !modal && (prefs.tips || tip.kind === 'urgent') && (
         <button

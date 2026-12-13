@@ -70,6 +70,18 @@ try {
     }
     await click('全球地图')
     await wait(() => document.querySelectorAll('.marker').length === 10, '地图缺少实验室')
+    await click('地图图层')
+    await click('发布预估')
+    await wait(() => document.querySelectorAll('.marker em').length === 10, '发布时间图层未就绪')
+    await click('地图 · Google DeepMind')
+    await click('追踪')
+    await click('预演配置')
+    await wait(() => has('训练 75%'), '抢发预演比例错误')
+    await click('关闭')
+    await wait(() => document.querySelector('.watchedStar'), '追踪标记丢失')
+    await click('追踪 Google DeepMind')
+    await click('已追踪')
+    await click('关闭')
     await click('返回总部')
     await click('科技树')
     await wait(() => button('Decoder-only'), '科技树未显示')
@@ -137,6 +149,14 @@ try {
     await click('研发中心')
     await wait(() => has('训练 80%') && has('36.0%') === false, '配置未应用或训练未推进')
     await click('关闭')
+    await click('实验室排名')
+    await click('查看 Google DeepMind 情报')
+    await click('趋势')
+    await wait(
+      () => document.querySelector('.chartPlot')?.getAttribute('aria-valuemax') === '1',
+      '对比趋势未就绪',
+    )
+    await click('关闭')
     if (errors.length) throw Error(errors.join(','))
     const info = [
       innerWidth,
@@ -150,6 +170,7 @@ try {
       '人才竞聘',
       '指南与训练预演',
       '单月推进',
+      '排名、追踪与抢发预演',
     ].join(' / ')
     document.title = '✓ 试玩通过 · Scale Wars'
     await submit('PASS ' + info)

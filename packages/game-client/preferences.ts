@@ -1,6 +1,9 @@
+import { labs } from '../../content/labs.ts'
 import { useState } from 'react'
 const prefsKey = 'scale-wars:settings'
 type Preferences = {
+  watch: number | null
+  halt: boolean
   night: boolean
   tips: boolean
   labels: boolean
@@ -11,6 +14,8 @@ type Preferences = {
 
 function defaults(): Preferences {
   return {
+    watch: null,
+    halt: true,
     night: false,
     tips: true,
     labels: true,
@@ -23,8 +28,9 @@ function read() {
   const value = defaults()
   try {
     const stored = JSON.parse(localStorage.getItem(prefsKey) ?? '{}')
-    for (const key of ['night', 'labels', 'motion', 'sound', 'tips'] as const)
+    for (const key of ['night', 'labels', 'motion', 'sound', 'tips', 'halt'] as const)
       if (typeof stored[key] === 'boolean') value[key] = stored[key]
+    if (Number.isInteger(stored.watch) && labs[stored.watch]) value.watch = stored.watch
     if (['high', 'low', 'static'].includes(stored.quality)) value.quality = stored.quality
   } catch {
     /* Preferences are optional. */

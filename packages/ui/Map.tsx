@@ -3,7 +3,8 @@ import { geoEquirectangular, geoPath } from 'd3-geo'
 import { feature, mesh } from 'topojson-client'
 import type { Topology, GeometryObject } from 'topojson-specification'
 import atlas from 'world-atlas/countries-50m.json?url'
-import { Crosshair, Minus, Plus, Layers3, Check, ChevronDown } from 'lucide-react'
+import { releaseProjection } from '../simulation/competition.ts'
+import { Star, Crosshair, Minus, Plus, Layers3, Check, ChevronDown } from 'lucide-react'
 import { labs } from '../../content/labs.ts'
 import type { Game } from '../simulation/game.ts'
 import { Logo } from './Logo.tsx'
@@ -171,16 +172,54 @@ const Geography = memo(function Geography() {
   return <canvas ref={ref} width={2400} height={1440} />
 })
 
-const modes = ['实验室分布', '模型能力', '市场份额']
+const modes = ['实验室分布', '模型能力', '市场份额', '发布预估']
+// Pins and their leader lines share the same layout. Offset labels from the hubs on narrow screens.
+const compactPins = [
+  [10, 40],
+  [18, 16],
+  [32, 42],
+  [46, 15],
+  [89, 40],
+  [65, 64],
+  [73, 18],
+  [88, 64],
+  [23, 64],
+  [54, 43],
+] as const
+const landscapePins = [
+  [10, 47],
+  [27, 26],
+  [32, 46],
+  [47, 15],
+  [90, 30],
+  [68, 56],
+  [71, 20],
+  [86, 59],
+  [20, 68],
+  [53, 43],
+] as const
+const defaultPins = labs.map(({ x, y }) => [x, y] as const)
+function positions() {
+  if (window.innerHeight <= 540) return landscapePins
+  return window.innerWidth <= 620 ? compactPins : defaultPins
+}
 export function World({
+  watch,
   game,
   inspect,
   shares,
 }: {
   game: Game
+  watch: number | null
   inspect: (id: number) => void
   shares: number[]
 }) {
+  const [pins, locate] = useState(positions)
+  useEffect(() => {
+    const update = () => locate(positions())
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
+  }, [])
   const [mode, setMode] = useState(0)
   const [menu, showMenu] = useState(false)
   const [scale, zoom] = useState(1)
@@ -192,6 +231,14 @@ export function World({
     move([0, 0])
   }
   const focus = labs[game.player]!.hub
+  function tag(id: number) {
+    const lab = game.labs[id]!
+    if (lab.cash < 0) return '退出'
+    if (mode === 1) return lab.score
+    if (mode === 2) return shares[id]!.toFixed(1) + '%'
+    const due = releaseProjection(game, lab)
+    return due ? due.months + ' 个月' : '–'
+  }
   return (
     <div
       className="map"
@@ -248,7 +295,7 @@ export function World({
           {labs.map((l, i) => (
             <path
               key={i}
-              d={`M${cities[l.hub]!.join(' ')} L${l.x * 12} ${l.y * 7.2}`}
+              d={`M${cities[l.hub]!.join(' ')} L${pins[i]![0] * 12} ${pins[i]![1] * 7.2}`}
               stroke={l.color}
               strokeWidth="1.35"
               opacity=".8"
@@ -264,13 +311,14 @@ export function World({
         {labs.map((l, i) => (
           <button
             key={i}
+            aria-label={'地图 · ' + l.name}
             className={
               'marker ' + (i === game.player ? 'mine' : '') + (game.labs[i]!.cash < 0 ? ' out' : '')
             }
             style={
               {
-                left: l.x + '%',
-                top: l.y + '%',
+                left: pins[i]![0] + '%',
+                top: pins[i]![1] + '%',
                 '--tone': l.color,
                 transform: 'translate(-50%,-50%) scale(' + 1 / scale + ')',
               } as CSSProperties
@@ -279,16 +327,22 @@ export function World({
           >
             <span>
               <Logo id={i} />
+              {watch === i && <Star className="watchedStar" size={15} fill="#ffcf7a" />}
             </span>
             <strong>
               {l.name}
-              {mode > 0 && <em>{mode === 1 ? game.labs[i]!.score : shares[i]!.toFixed(1) + '%'}</em>}
+              {mode > 0 && <em>{tag(i)}</em>}
             </strong>
           </button>
         ))}
       </div>
       <div className="layers">
-        <button className="glass" onClick={() => showMenu(!menu)}>
+        <button
+          className="glass"
+          aria-expanded={menu}
+          aria-label="地图图层"
+          onClick={() => showMenu(!menu)}
+        >
           <Layers3 size={16} />
           {modes[mode]}
           <ChevronDown size={14} />
