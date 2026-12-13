@@ -1,0 +1,1192 @@
+dialog:has(.decisions) {
+  width: min(946px, 96vw);
+  max-width: 98vw;
+  max-height: 95dvh;
+}
+dialog:has(.decisions) .body {
+  padding: 0;
+}
+dialog:has(.decisions) .box header {
+  padding: 12px 21px;
+}
+.decisions {
+  --tone: var(--mint);
+  display: grid;
+  grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.07fr);
+  background: #101c2d;
+  font-size: 14px;
+  --surface: color-mix(in srgb, var(--tone) 9%, #122134);
+  --accentLine: color-mix(in srgb, var(--tone) 55%, #253e54);
+  --pad: clamp(17px, 2.5vw, 26px);
+}
+.decisions
+  :where(
+    .miniStrip,
+    .labSummary,
+    .allocationBar,
+    .optionTile > b,
+    .delta,
+    .priceRow,
+    .budgetItem,
+    .splitButtons,
+    .deskTabs,
+    .rounds,
+    .seedRow,
+    .abilityChange,
+    .outcome,
+    .streakTicks,
+    .costMix
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.decisions :is(.miniStrip, .labSummary, .allocationBar, .optionTile > b) {
+  justify-content: space-between;
+}
+.decisions p {
+  font-size: 13px;
+  line-height: 1.63;
+  color: #aabfd5;
+  margin: 0;
+}
+.decisions h3 {
+  font-size: 16px;
+}
+.decisions h3 svg {
+  color: var(--tone);
+}
+.decisions .main {
+  padding: 12px;
+  min-height: 46px;
+  font-size: 15px;
+  margin: 0;
+  flex: none;
+}
+.decisions .main.costly {
+  background: #ffd488;
+}
+.decisions .secondary {
+  font-size: 13px;
+  padding: 4px;
+}
+.decisions .loss {
+  color: #ffac86;
+}
+.decisions button:not(:disabled):not(.main):hover {
+  color: var(--tone);
+  border-color: var(--accentLine);
+}
+.decisionStage,
+.decisionDesk,
+.decisionStats,
+.decisionActions {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.decisionStage {
+  border-right: 1px solid var(--line);
+  background:
+    radial-gradient(
+      ellipse at 52% 32%,
+      color-mix(in srgb, var(--tone) 17%, transparent),
+      transparent 53%
+    ),
+    linear-gradient(0deg, #102137, #09182a);
+}
+.decisionStage > .storyArt {
+  width: 100%;
+  height: clamp(190px, 29dvh, 285px);
+  object-fit: contain;
+  filter: drop-shadow(0 15px 9px #0005);
+}
+.ribbon {
+  padding: 22px var(--pad) 0;
+  position: relative;
+}
+.ribbon small {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tone);
+}
+.ribbon h2 {
+  font-size: clamp(21px, 1.85vw, 28px);
+  margin-top: 4px;
+}
+.ribbon .underLabel {
+  position: absolute;
+  right: var(--pad);
+  bottom: 3px;
+  font-size: 13px;
+  color: #bdd4e9;
+}
+.decisionStats {
+  padding: 15px var(--pad) 21px;
+  margin-top: auto;
+  gap: 12px;
+}
+.decisionDesk {
+  padding: 23px var(--pad);
+  gap: 15px;
+}
+.decisionActions {
+  margin-top: auto;
+  gap: 10px;
+}
+.miniStrip {
+  padding-block: 15px;
+  border-block: 1px solid #294359;
+  gap: 12px;
+}
+.readout {
+  display: grid;
+  gap: 4px;
+}
+.readout small {
+  color: #a3bcd2;
+  font-size: 12px;
+}
+.readout b {
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.labSummary b {
+  font-size: 15px;
+}
+.labSummary > span {
+  color: var(--tone);
+  font-weight: 700;
+}
+.meter {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  display: block;
+  background: #263d55;
+  border-radius: 6px;
+}
+.meter i {
+  height: 100%;
+  display: block;
+  border-radius: 6px;
+  background: var(--tone);
+  transition: width 0.2s;
+}
+.delta {
+  font-size: 14px;
+  min-height: 22px;
+  gap: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.delta > span,
+.budgetItem {
+  color: #b2c6dc;
+  font-size: 13px;
+}
+.delta > strong {
+  margin-left: auto;
+  font-weight: 600;
+}
+.delta > strong:not(:last-child) {
+  font-size: 13px;
+  color: #97aec5;
+  font-weight: 500;
+}
+.delta svg {
+  color: #728fa8;
+}
+.delta > b {
+  color: var(--mint);
+}
+.splitButtons button,
+.deskTabs button {
+  flex: 1;
+  background: #1c3047;
+  border: 1px solid #324b64;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 8px 3px;
+}
+.deskTabs {
+  gap: 4px;
+  border-radius: 10px;
+  background: #0b1728;
+  padding: 4px;
+}
+.deskTabs button {
+  background: transparent;
+  border: 1px solid transparent;
+  font-size: 14px;
+  color: #b1c7db;
+}
+.deskTabs button svg {
+  width: 17px;
+  height: 17px;
+}
+.splitButtons button[aria-pressed='true'],
+.deskTabs button[aria-pressed='true'],
+.optionTile[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--tone) 12%, #112338);
+  border-color: var(--accentLine);
+  color: var(--tone);
+}
+.trainingLab .allocationBar strong {
+  color: var(--mint);
+}
+.trainingLab .allocationBar strong + strong {
+  color: #b9adff;
+}
+.trainingLab input[type='range'] {
+  margin: 7px 0;
+  height: 7px;
+}
+.trainingLab .splitButtons {
+  margin-bottom: 7px;
+}
+.decisionJump,
+.projectEntry {
+  width: 100%;
+  padding: 12px 15px;
+  background: linear-gradient(96deg, #192e44, #18283d);
+  border: 1px solid #304559;
+  border-radius: 10px;
+  justify-content: flex-start;
+  gap: 11px;
+}
+.decisionJump > span,
+.projectEntry > span,
+.guideList span,
+.advisorMessage span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  text-align: left;
+  flex: 1;
+}
+.decisionJump small,
+.projectEntry small,
+.guideList small,
+.advisorMessage small {
+  color: #a9bed3;
+  line-height: 1.45;
+  font-size: 12px;
+}
+.projectEntry svg:first-child,
+.decisionJump > svg:first-child {
+  color: var(--tone);
+}
+.projectEntry svg:last-child,
+.decisionJump > svg:last-child {
+  color: var(--muted);
+  width: 16px;
+}
+.trackList,
+.priceList {
+  display: grid;
+  gap: 10px;
+}
+.optionTile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  font-size: 14px;
+  text-align: left;
+  background: #17293e;
+  border: 1px solid #314762;
+  padding: 14px 16px;
+  border-radius: 10px;
+}
+.optionTile > b {
+  font-size: 15px;
+}
+.optionTile > b > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.optionTile > b small {
+  color: #93c9dc;
+  font-size: 10px;
+  background: #8fcef216;
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+.optionTile > span {
+  color: #c3dbef;
+  font-size: 13px;
+}
+.optionTile > small,
+.priceRow small {
+  color: #9fb2c8;
+  font-size: 12px;
+}
+.blueprints {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 7px;
+  max-height: clamp(230px, 43dvh, 423px);
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 2px;
+}
+.blueprints .optionTile {
+  padding: 9px;
+  gap: 4px;
+  min-height: 58px;
+}
+.blueprints .optionTile b {
+  font-size: 13px;
+}
+.blueprints .optionTile small {
+  font-size: 12px;
+}
+.decisions .warningText {
+  color: #ffbf87;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.streakTicks i {
+  background: #273e56;
+  height: 9px;
+  border-radius: 3px;
+  flex: 1;
+}
+.streakTicks .met {
+  background: var(--mint);
+}
+.priceRow {
+  gap: 14px;
+  margin-top: 4px;
+}
+.priceRow .meter {
+  flex: 1;
+}
+.priceRow b {
+  min-width: 43px;
+  text-align: right;
+}
+.priceRow small {
+  min-width: 84px;
+  text-align: right;
+}
+.costMix {
+  height: 9px;
+  border-radius: 5px;
+  overflow: hidden;
+  gap: 2px;
+}
+.costMix span {
+  height: 100%;
+}
+.budgetItem i {
+  height: 8px;
+  width: 8px;
+  border-radius: 50%;
+}
+.budgetItem b {
+  margin-left: auto;
+  color: #f1f7fe;
+  font-size: 14px;
+}
+.treasury .income {
+  padding-top: 12px;
+  border-top: 1px solid #334861;
+}
+.rounds > div {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+  background: #142439;
+  border: 1px solid #263b55;
+  padding: 14px 10px;
+  border-radius: 10px;
+  text-align: center;
+  color: #8297af;
+}
+.rounds .paid {
+  color: #75e8c8;
+}
+.rounds .next {
+  color: var(--tone);
+  background: var(--surface);
+  border-color: var(--accentLine);
+}
+.previews {
+  padding: 14px 17px;
+  background: #0c192b;
+  border-radius: 10px;
+  display: grid;
+  gap: 11px;
+}
+
+.labBanner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 24px var(--pad) 19px;
+  min-height: clamp(204px, 31dvh, 303px);
+  background:
+    linear-gradient(10deg, #0c1d31 3%, #0a2335cc 35%, #1320333b 88%),
+    url('../../assets/runtime/campus.webp') center 42% / cover no-repeat;
+  text-shadow: 0 2px 5px #001627;
+}
+.labBanner .logo {
+  width: 52px;
+  height: 52px;
+  margin-bottom: 16px;
+  filter: drop-shadow(0 2px 5px #0003);
+}
+.labBanner h2 {
+  font-size: clamp(24px, 2.3vw, 36px);
+  line-height: 1.25;
+  margin: 4px 0;
+}
+.labBanner small {
+  font-size: 13px;
+}
+.labBanner > b {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--tone);
+}
+.labOptions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.labOptions .optionTile {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 15px 12px;
+}
+.labOptions .optionTile[aria-pressed='true'] {
+  border-color: var(--tone);
+}
+.labOptions .optionTile > span {
+  display: grid;
+  gap: 4px;
+}
+.labOptions .optionTile b {
+  font-size: 14px;
+  color: #f0f6ff;
+}
+.labOptions .optionTile small {
+  font-size: 12px;
+  color: #a1b6cc;
+}
+.labOptions .optionTile .logo {
+  width: 27px;
+  height: 27px;
+}
+.seedRow {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.seedRow label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+}
+.seedRow input,
+.seedRow button {
+  border: 1px solid #39546d;
+  border-radius: 7px;
+  background: #0b192d;
+  padding: 6px 9px;
+  font-size: 13px;
+}
+.seedRow input {
+  width: 86px;
+  user-select: text;
+}
+.seedRow input[aria-invalid='true'] {
+  border-color: #ed917f;
+}
+.seedRow button {
+  height: 32px;
+  color: #bae1f9;
+}
+.seedRow .repeatSeed {
+  margin-left: auto;
+}
+.playbook .decisionStage > .storyArt {
+  height: clamp(167px, 26dvh, 260px);
+}
+.guideText {
+  display: grid;
+  gap: 8px;
+}
+.guideText h3:not(:first-child) {
+  margin-top: 6px;
+}
+.guideText h3 {
+  font-size: 14px;
+  color: var(--mint);
+}
+.guideList {
+  display: grid;
+}
+.guideList button {
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 11px 0;
+}
+.guideList button:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.guideList i {
+  font-style: normal;
+  border: 1px solid #3b5064;
+  color: #a0b7d3;
+  background: #20344e;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+}
+.guideList .done i {
+  border-color: #3ca58c;
+  background: #123635;
+  color: var(--mint);
+}
+.advisorMessage {
+  background: #142f3c;
+  border: 1px solid #2f5e65;
+  border-radius: 10px;
+  padding: 13px;
+  gap: 12px;
+  align-items: start;
+}
+.advisorMessage svg {
+  color: var(--mint);
+  width: 20px;
+}
+.advisorMessage.urgent {
+  background: #35292b;
+  border-color: #91503b;
+}
+.advisorMessage.urgent svg {
+  color: #ffab74;
+}
+.advisorMessage em {
+  font-size: 12px;
+  font-weight: bold;
+}
+.tipToggle {
+  color: #aec7dd;
+  font-size: 12px;
+  padding: 4px 0;
+}
+.tipToggle[aria-pressed='true'] {
+  color: var(--mint);
+}
+.turning .decisionStage > .storyArt {
+  height: clamp(195px, 30dvh, 292px);
+}
+.turning .decisionDesk {
+  justify-content: center;
+}
+.abilityChange {
+  gap: 13px;
+  color: var(--muted);
+}
+.abilityChange b {
+  font-size: 26px;
+  color: white;
+}
+.abilityChange strong {
+  font-size: 32px;
+  color: var(--mint);
+}
+.turning .decisionStats p {
+  font-size: 14px;
+  color: #c8daea;
+}
+.turningChoice {
+  padding: 19px;
+  gap: 10px;
+}
+.turningChoice > b {
+  color: var(--tone);
+  font-size: 16px;
+}
+.turningChoice > span {
+  line-height: 1.55;
+}
+.turningChoice .outcome {
+  display: grid;
+  gap: 5px;
+  padding-top: 10px;
+  border-top: 1px solid #314962;
+}
+.turningChoice .outcome:empty {
+  display: none;
+}
+.turningChoice .delta > strong {
+  color: #d9e9f8;
+}
+
+@media (max-width: 860px), (max-height: 780px) {
+  .decisions {
+    --pad: 17px;
+    font-size: 13px;
+  }
+  .decisionDesk,
+  .decisionStats {
+    gap: 11px;
+    padding-block: 16px;
+  }
+  .decisionActions {
+    gap: 8px;
+  }
+  .decisionStage > .storyArt,
+  .turning .decisionStage > .storyArt {
+    height: clamp(166px, 28dvh, 220px);
+  }
+  .decisions p {
+    font-size: 12px;
+  }
+  .optionTile {
+    padding: 11px 13px;
+    gap: 4px;
+  }
+  .labOptions {
+    gap: 7px;
+  }
+  .labOptions .optionTile {
+    padding: 12px 10px;
+    gap: 8px;
+  }
+  .labOptions .optionTile b {
+    font-size: 13px;
+  }
+  .labOptions .optionTile .logo {
+    width: 22px;
+    height: 22px;
+  }
+  .projectEntry {
+    padding: 9px 12px;
+  }
+  .optionTile > span {
+    font-size: 12px;
+  }
+  .blueprints .optionTile {
+    min-height: 54px;
+  }
+  .turningChoice {
+    gap: 9px;
+    padding: 15px;
+  }
+  .playbook .decisionDesk {
+    gap: 9px;
+  }
+  .guideList button {
+    padding: 9px 0;
+  }
+  .previews {
+    gap: 8px;
+  }
+  .ribbon {
+    padding-top: 16px;
+  }
+  .miniStrip {
+    padding-block: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .decisions {
+    grid-template-columns: 1fr 1.12fr;
+    --pad: 14px;
+  }
+  .decisionStage > .storyArt {
+    height: 178px;
+  }
+  .ribbon .underLabel {
+    position: static;
+    display: block;
+    margin-top: 5px;
+  }
+  .labOptions .optionTile {
+    gap: 6px;
+    padding: 10px 8px;
+  }
+  .labOptions .optionTile > span b {
+    font-size: 12px;
+  }
+  .decisionActions .main {
+    font-size: 13px;
+    padding-inline: 6px;
+  }
+  .readout b {
+    font-size: 15px;
+  }
+  .readout small {
+    font-size: 11px;
+  }
+  .splitButtons {
+    gap: 5px;
+  }
+  .splitButtons button {
+    font-size: 12px;
+  }
+  .seedRow {
+    gap: 6px;
+  }
+  .seedRow label {
+    gap: 6px;
+  }
+  .seedRow .repeatSeed {
+    margin-left: 0;
+  }
+  .delta {
+    gap: 6px;
+  }
+}
+@media (max-width: 680px) {
+  .decisions {
+    display: flex;
+    flex-direction: column;
+  }
+  dialog:has(.decisions) .box header {
+    padding: 8px 15px;
+  }
+  .decisionStage {
+    position: relative;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .decisionStage > .storyArt,
+  .turning .decisionStage > .storyArt,
+  .playbook .decisionStage > .storyArt {
+    width: 42%;
+    height: 109px;
+    position: absolute;
+    top: 3px;
+    right: 2px;
+  }
+  .ribbon {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 12px 0 10px var(--pad);
+    max-width: 60%;
+    min-height: 111px;
+  }
+  .ribbon small {
+    font-size: 11px;
+  }
+  .ribbon h2 {
+    font-size: 19px;
+  }
+  .ribbon .underLabel {
+    font-size: 12px;
+  }
+  .decisionDesk,
+  .decisionStats {
+    padding-block: 13px;
+  }
+  .decisionStats {
+    padding-top: 5px;
+    gap: 9px;
+  }
+  .trainingLab .decisionStats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trainingLab .allocationBar,
+  .trainingLab input,
+  .trainingLab .splitButtons,
+  .trainingLab .delta:last-child {
+    grid-column: 1/-1;
+  }
+  .trainingLab .delta:not(:last-child) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 4px;
+    padding: 4px 9px;
+    background: #0a162874;
+    border-radius: 6px;
+  }
+  .trainingLab .delta:not(:last-child) > span {
+    grid-column: 1/-1;
+  }
+  .trainingLab .delta:not(:last-child) svg {
+    display: none;
+  }
+  .trainingLab .delta:not(:last-child) strong {
+    margin-left: 0;
+  }
+  .trainingLab .delta:not(:last-child) b {
+    text-align: right;
+  }
+  .trainingLab .splitButtons {
+    margin: 0;
+  }
+  .delta,
+  .delta > span {
+    font-size: 12px;
+  }
+  .decisionDesk .main {
+    min-height: 44px;
+  }
+  .decisionJump {
+    padding: 9px 12px;
+  }
+  .priceList,
+  .trackList {
+    gap: 7px;
+  }
+  .blueprints .optionTile {
+    font-size: 12px;
+  }
+  .decisionActions {
+    padding: 8px 0 0;
+    gap: 8px;
+    border-top: 1px solid var(--line);
+  }
+  .turningChoice {
+    gap: 8px;
+  }
+  .labBanner {
+    min-height: 155px;
+    padding: 16px 16px 13px;
+  }
+  .labBanner .logo {
+    width: 35px;
+    height: 35px;
+    margin-bottom: 7px;
+  }
+  .opening .decisionStats {
+    padding-top: 10px;
+  }
+  .labOptions .optionTile > span b {
+    font-size: 13px;
+  }
+  .opening .decisionDesk {
+    gap: 9px;
+  }
+  .guideText h3 {
+    font-size: 14px;
+  }
+  .guideList button {
+    padding: 12px 0;
+  }
+  .guideList small,
+  .advisorMessage small {
+    font-size: 13px;
+  }
+  .decisions .miniStrip {
+    padding-block: 10px;
+  }
+  .decisions .miniStrip b {
+    font-size: 15px;
+  }
+  .turning .decisionStats p {
+    font-size: 13px;
+  }
+  .treasury .decisionStats p {
+    display: none;
+  }
+  .decisions .rounds > div {
+    padding: 8px 5px;
+  }
+  .decisions .income {
+    padding-top: 8px;
+  }
+}
+@media (max-height: 520px) {
+  dialog:has(.decisions) .box header {
+    padding: 5px 15px;
+  }
+  .decisionStage > .storyArt,
+  .turning .decisionStage > .storyArt,
+  .playbook .decisionStage > .storyArt {
+    height: 128px;
+  }
+  .decisionStage {
+    justify-content: flex-start;
+  }
+  .decisionStats {
+    margin-top: 0;
+  }
+  .labBanner {
+    min-height: 142px;
+    padding-block: 12px;
+  }
+  .labBanner .logo {
+    width: 30px;
+    height: 30px;
+    margin-bottom: 4px;
+  }
+  .decisionActions {
+    position: relative;
+  }
+}
+@media (max-width: 365px) {
+  .labOptions .optionTile > span b {
+    font-size: 11px;
+  }
+  .labOptions .optionTile .logo {
+    width: 17px;
+    height: 17px;
+  }
+  .ribbon h2 {
+    font-size: 17px;
+  }
+  .decisionDesk .blueprints .optionTile b {
+    font-size: 12px;
+  }
+  .seedRow input {
+    width: 74px;
+  }
+  .seedRow button {
+    padding-inline: 6px;
+  }
+  .decisionActions .labSummary b {
+    font-size: 12px;
+  }
+  .delta > strong:not(:last-child) {
+    font-size: 12px;
+  }
+}
+
+.chartTabs,
+.chartNames,
+.chartNames span,
+.chartDates,
+.chartDates > div,
+.chartMoments {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chartTabs {
+  background: #0a1728;
+  padding: 4px;
+  border-radius: 9px;
+}
+.chartTabs button {
+  border: 1px solid transparent;
+  color: #b8cde1;
+  border-radius: 6px;
+  min-height: 32px;
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+}
+.chartTabs button[aria-pressed='true'] {
+  color: var(--mint);
+  background: #17423f;
+  border-color: #297961;
+}
+.chartNames {
+  margin-block: 15px 9px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #b8d1e9;
+}
+.chartNames b {
+  font-size: 14px;
+  color: white;
+}
+.chartNames i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #68f0ca;
+}
+.chartNames span + span i {
+  background: #ffbd74;
+}
+.chartPlot {
+  display: block;
+  width: 100%;
+  height: clamp(118px, 18dvh, 192px);
+  cursor: crosshair;
+  touch-action: pan-y;
+  outline-offset: 3px;
+  border-radius: 7px;
+  background: linear-gradient(#0d1928, #0d1c2e);
+}
+.chartPlot:focus-visible {
+  outline: 1px solid var(--mint);
+}
+.chartDates {
+  justify-content: space-between;
+  font-size: 12px;
+  color: #95a9c2;
+  margin: 3px 0 9px;
+}
+.chartDates div {
+  color: #fff;
+}
+.chartDates button {
+  width: 28px;
+  height: 30px;
+  border-radius: 8px;
+  background: #213448;
+}
+.chartMoments {
+  flex-wrap: wrap;
+  margin-bottom: 9px;
+}
+.chartMoments button {
+  border: 1px solid #304863;
+  background: #192c43;
+  padding: 7px 9px;
+  border-radius: 7px;
+  color: #bfd9f2;
+  font-size: 12px;
+}
+.chartMoments button[aria-pressed='true'] {
+  color: var(--mint);
+  border-color: #4cb191;
+}
+.campaignChart p {
+  font-size: 12px;
+}
+.noHistory {
+  padding: 22px 10px;
+  text-align: center;
+  color: var(--muted);
+  background: #11253a;
+  border-radius: 8px;
+}
+.recapNote {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.recapNote b {
+  color: var(--tone);
+}
+.recapNote p {
+  margin-top: 6px;
+}
+.recap .miniStrip.bottom {
+  border-top: 0;
+  padding-top: 2px;
+}
+.recap .decisionStats h3 {
+  line-height: 1.5;
+}
+.recap .decisionStage > .storyArt {
+  height: clamp(195px, 33dvh, 306px);
+}
+@keyframes rewardAppear {
+  from {
+    transform: translateY(11px) scale(0.88);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.champion .storyArt {
+  animation: rewardAppear 0.65s cubic-bezier(0.3, 0.82, 0.43, 1.24) both;
+}
+@media (max-width: 680px) {
+  .recap .decisionStage > .storyArt {
+    height: 108px;
+  }
+  .decisions .decisionActions .main {
+    min-height: 44px;
+  }
+  .opening .labBanner {
+    display: grid;
+    min-height: 106px;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0 14px;
+    justify-content: start;
+    padding: 15px;
+  }
+  .opening .labBanner .logo {
+    grid-row: 1/4;
+    margin: 0;
+  }
+  .opening .labBanner h2 {
+    font-size: 20px;
+    margin: 2px 0;
+  }
+  .opening .labBanner b {
+    font-size: 12px;
+  }
+  .opening .decisionStats {
+    gap: 7px;
+    padding-block: 9px;
+  }
+  .opening .decisionStats .miniStrip {
+    padding-block: 7px;
+  }
+  .opening .decisionStats .seedRow {
+    padding-top: 7px;
+  }
+  .opening .decisionDesk h3 {
+    font-size: 14px;
+  }
+  .opening .labOptions .optionTile {
+    padding: 6px 9px;
+    min-height: 48px;
+  }
+  .opening .labOptions .optionTile span {
+    gap: 1px;
+  }
+  .opening .labOptions .optionTile small {
+    font-size: 11px;
+  }
+  .opening .decisionActions {
+    border: 0;
+    padding-top: 0;
+  }
+  .opening .labOptions {
+    gap: 5px;
+  }
+  .opening .decisionDesk {
+    padding-block: 8px 12px;
+  }
+  .turning .decisionStage > .storyArt {
+    height: 107px;
+  }
+  .chartPlot {
+    height: 118px;
+  }
+  .chartNames {
+    margin-block: 10px 6px;
+  }
+  .chartMoments button {
+    padding: 7px 6px;
+  }
+  .chartNames span {
+    font-size: 11px;
+  }
+  .deskTabs button {
+    font-size: 13px;
+  }
+  .priceList .optionTile {
+    padding: 10px;
+    gap: 3px;
+  }
+  .priceList .priceRow {
+    margin-top: 2px;
+  }
+  .trainingLab .trackList .optionTile {
+    padding: 10px;
+    gap: 3px;
+  }
+}

@@ -1,26 +1,32 @@
+import { Recap } from '../ui/Recap.tsx'
+import { Training } from '../ui/Training.tsx'
+import { Product, Capital } from '../ui/Operations.tsx'
+import { Playbook, NewGame } from '../ui/Start.tsx'
+import { TurningPoint } from '../ui/TurningPoint.tsx'
 import { Talent } from '../ui/Talent.tsx'
-import { expert, staff, wages } from '../simulation/talent.ts'
+import { expert, staff } from '../simulation/talent.ts'
 import '../ui/talent.css'
 import { installed, cluster } from '../simulation/compute.ts'
 import { Compute } from '../ui/Compute.tsx'
 import '../ui/compute.css'
-import { Research, ModelPlans } from '../ui/Research.tsx'
-import { byId, techs } from '../../content/tech.ts'
+import { Research } from '../ui/Research.tsx'
+import { techs } from '../../content/tech.ts'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { useStore } from 'zustand'
 import type { Session } from './session.ts'
 import { SaveSlots } from '../ui/SaveSlots.tsx'
-import { Banknote, Atom, BookOpen, Network, RotateCcw, SlidersHorizontal, Trophy, X } from 'lucide-react'
+import { BookOpen, RotateCcw, SlidersHorizontal, Trophy, X } from 'lucide-react'
 import { Hud } from './Hud.tsx'
 import { usePreferences } from './preferences.ts'
 import { playCue } from './sound.ts'
-import { labs, tracks, prices, events } from '../../content/labs.ts'
-import { market, model, gain, rate, money, start, stamp, burn, type Action } from '../simulation/game.ts'
+import { labs } from '../../content/labs.ts'
+import { market, model, money, stamp, type Action } from '../simulation/game.ts'
 import { Logo } from '../ui/Logo.tsx'
 import '@fontsource/space-grotesk/latin-700.css'
 import './style.css'
 import './hud.css'
 import '../ui/research.css'
+import '../ui/decisions.css'
 
 const metrics = ['模型能力', '市场份额'] as const
 const titles = [
@@ -93,7 +99,6 @@ export function App({ session }: { session: Session }) {
   const [other, focus] = useState(0)
   const [metric, rank] = useState(0)
   const [pick, select] = useState(game.player)
-  const [pending, confirmTrack] = useState(-1)
   const me = game.labs[game.player]!,
     lab = labs[game.player]!
   const stats = market(game),
@@ -111,21 +116,26 @@ export function App({ session }: { session: Session }) {
     send(a)
     show(-1)
     target(undefined)
-    confirmTrack(-1)
   }
   const close = () => {
     show(-1)
     target(undefined)
-    confirmTrack(-1)
   }
-  const left = rate(me) > 0 ? Math.ceil((100 - me.progress) / rate(me)) : '∞'
+  const oneMonth = () => {
+    if (page >= 0) return
+    run(false)
+    send({ type: 'tick' })
+  }
+  const study = (id?: string) => {
+    target(id)
+    show(14)
+  }
   const rows = [...game.labs].sort(
     (a, b) =>
       Number(b.cash >= 0) - Number(a.cash >= 0) ||
       (metric ? stats[b.id]!.share - stats[a.id]!.share : b.score - a.score),
   )
   const opponent = game.labs[other]!
-  const event = events[game.event ?? 0]!
   const newGame = () => {
     select(game.player)
     show(9)
@@ -137,7 +147,20 @@ export function App({ session }: { session: Session }) {
   }, [active, speed, send])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.code === 'Space' && page < 0 && !e.repeat && !(e.target instanceof HTMLInputElement)) {
+      if (
+        page >= 0 ||
+        e.repeat ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.target instanceof HTMLInputElement
+      )
+        return
+      if (e.code === 'Period') {
+        e.preventDefault()
+        oneMonth()
+      }
+      if (e.code === 'Space') {
         e.preventDefault()
         run((r) => !r)
       }
@@ -151,7 +174,12 @@ export function App({ session }: { session: Session }) {
       window.removeEventListener('keydown', key)
       document.removeEventListener('visibilitychange', pause)
     }
-  }, [page])
+  }, [page, send])
+  const atRisk = me.cash + finance.net < 0
+  useEffect(() => {
+    // Pause once upon entering a month with no cash runway. The player can still advance manually.
+    if (atRisk) run(false)
+  }, [game.month, atRisk])
   const news = (all = false) =>
     game.news.slice(0, all ? 100 : 3).map((n, i) => (
       <div key={i} className="headline">
@@ -199,110 +227,18 @@ export function App({ session }: { session: Session }) {
       </div>
     </>
   )
-  const training = (
-    <>
-      <div className="model">
-        <h3>
-          <Atom />
-          {model(me, true)}
-        </h3>
-        <span>
-          <i />
-          {me.allocation ? '训练中' : '已暂停'}
-        </span>
-      </div>
-      <div className="percent">
-        <span>
-          {tracks[me.track]!.title} · 约 {left} 个月
-        </span>
-        <b>{Math.floor(me.progress)}%</b>
-      </div>
-      <div className="progress">
-        <i style={{ width: me.progress + '%' }} />
-      </div>
-      <div className="alloc">
-        <span>
-          训练 <b>{me.allocation}%</b>
-        </span>
-        <span>
-          推理 <b>{100 - me.allocation}%</b>
-        </span>
-      </div>
-      <input
-        aria-label="训练算力占比"
-        type="range"
-        min={0}
-        max={100}
-        step={5}
-        value={me.allocation}
-        style={{
-          background: `linear-gradient(90deg,#55e8bf ${me.allocation}%,#8b95fa ${me.allocation}%)`,
-        }}
-        onChange={(e) => send({ type: 'allocate', value: Number(e.target.value) })}
-      />
-    </>
-  )
   function dialogContent() {
     switch (page) {
       case 14:
         return <Research game={game} act={action} initial={targetTech} />
       case 0:
-        return (
-          <>
-            {training}
-            <p>
-              每月进度 +{rate(me).toFixed(1)}% · 预计发布后能力 {me.score + gain(me)}
-              。切换路线会清空当前进度。
-            </p>
-            <button className="choice" onClick={() => show(14)}>
-              <b>
-                <Network size={17} />
-                科技树 · 已掌握 {me.known.length}/{techs.length}
-              </b>
-              {me.project && (
-                <span>
-                  {byId.get(me.project.id)!.name} · 剩 {me.project.left} 个月
-                </span>
-              )}
-            </button>
-            {tracks.map((t, i) => (
-              <button
-                key={i}
-                className={'choice ' + (i === me.track || pending === i ? 'chosen' : '')}
-                onClick={() => confirmTrack(i === me.track ? -1 : i)}
-              >
-                <b>
-                  {t.title} · 能力 +{gain({ ...me, track: i })} {me.track === i && ' · 当前'}
-                </b>
-                <span>
-                  {t.detail} 速度 ×{t.speed}
-                </span>
-              </button>
-            ))}
-            {pending >= 0 && (
-              <button className="main" onClick={() => action({ type: 'track', value: pending })}>
-                确认清空进度并切换
-              </button>
-            )}
-            <ModelPlans
-              lab={me}
-              act={action}
-              study={(id) => {
-                target(id)
-                show(14)
-              }}
-            />
-          </>
-        )
+        return <Training game={game} act={action} study={study} />
       case 1:
         return (
           <Compute
             game={game}
             send={send}
-            study={(id) => {
-              target(id)
-              show(14)
-            }}
+            study={study}
             onPurchase={() => {
               if (prefs.sound) playCue('purchase')
             }}
@@ -319,59 +255,9 @@ export function App({ session }: { session: Session }) {
           />
         )
       case 3:
-        return (
-          <>
-            <Rows
-              data={[
-                ['在售模型', me.tier ? model(me) : '初代 API'],
-                ['份额达标', me.streak + ' / 6 个月'],
-                ['市场份额', finance.share.toFixed(1) + '%'],
-                ['市场吸引力', me.appeal.toFixed(2)],
-                ['月收入', money(finance.income)],
-              ]}
-            />
-            <p>所有实验室争夺同一个市场。模型能力、推理算力、吸引力与价格共同决定份额。</p>
-            {prices.map((p, i) => (
-              <button
-                key={p.title}
-                className={'choice ' + (me.price === i ? 'chosen' : '')}
-                onClick={() => send({ type: 'price', value: i })}
-              >
-                <b>
-                  {p.title}
-                  {i === me.price && ' · 当前'}
-                </b>
-                <span>
-                  需求 ×{p.demand}　单价 ×{p.price}
-                </span>
-              </button>
-            ))}
-          </>
-        )
+        return <Product game={game} act={action} go={show} />
       case 4:
-        return (
-          <>
-            <Rows
-              data={[
-                ['现金储备', money(me.cash)],
-                ['服务月收入', money(finance.income)],
-                ['运营月支出', money(burn(me))],
-                ['其中 · 机房运维', money(cluster(me).cost)],
-                ['其中 · 人员薪酬', money(wages(me))],
-                ['月净收入', money(finance.net)],
-                [
-                  '现金可维持',
-                  finance.net >= 0 ? '持续盈利' : Math.floor(me.cash / -finance.net) + ' 个月',
-                ],
-                ['已融资', me.funding + ' / 3 轮'],
-              ]}
-            />
-            <p>每次融资增加 $35M，代价是永久让渡服务总收入的 12%。现金低于零将立即出局。</p>
-            <button className="main" disabled={me.funding >= 3} onClick={() => action({ type: 'fund' })}>
-              完成融资 · +$35M
-            </button>
-          </>
-        )
+        return <Capital game={game} act={action} go={show} />
       case 5:
         return <div className="archive">{news(true)}</div>
       case 6:
@@ -415,51 +301,16 @@ export function App({ session }: { session: Session }) {
         )
       case 7:
         return (
-          <>
-            <h3>你执掌 {lab.name}</h3>
-            <p>
-              {lab.bonus}。点击顶部播放键，或按空格开始和暂停。1× 速度下每 2.6
-              秒推进一个月。打开管理面板时暂停，关闭后恢复。
-            </p>
-            <h3>探索园区</h3>
-            <p>
-              点击建筑标签或下方按钮管理实验室。拖动旋转视角，滚轮或双指缩放。放大后拖动平移，也可用 Q、E
-              旋转，Home 复位。数字键 1 至 6 打开对应面板，G 切换全球地图。
-            </p>
-            <h3>科技树</h3>
-            <p>
-              2017 年，十家实验室从 Transformer
-              出发。选择一项科技立项，再点击播放推进。研发中心可以配置已解锁的模型方案。
-            </p>
-            <h3>人才与机房</h3>
-            <p>
-              直接扩招团队，或每季度向一名专家递交意向。专家可负责专项或带教新人。采购设备前检查供电与散热，过载时可先切到节能模式。
-            </p>
-            <h3>技术胜利</h3>
-            <p>
-              抢先发布能力达到 100
-              的模型。拖动研发或算力中心的滑杆分配算力。提高训练占比会压缩推理收入，训练完成后选择商业发布或开源。
-            </p>
-            <h3>市场胜利</h3>
-            <p>
-              连续 6 个月保持至少 40% 份额，同时现金达到 $80M。份额达到 30% 时同行会跟进降价。你已保持{' '}
-              {me.streak} 个月。
-            </p>
-            <h3>生存与终局</h3>
-            <p>
-              现金低于零即出局。十年后按已发布的模型能力决胜，平分比较现金。地图标记和排名可以查看同行情报。
-            </p>
-            <p>平行时间线 · 机构与模型名称用于识别阵营，开局年份、区域、事件和所有数值均属游戏设定。</p>
-            <button
-              className="main"
-              onClick={() => {
-                close()
-                run(true)
-              }}
-            >
-              继续竞赛
-            </button>
-          </>
+          <Playbook
+            game={game}
+            enabled={prefs.tips}
+            toggle={() => change({ tips: !prefs.tips })}
+            go={show}
+            resume={() => {
+              close()
+              run(true)
+            }}
+          />
         )
       case 8:
         return (
@@ -527,107 +378,23 @@ export function App({ session }: { session: Session }) {
         )
       case 9:
         return (
-          <>
-            <p>选择一家实验室，和另外九家竞争。确认开局会替换自动存档，保留手动存档。</p>
-            <div className="pick">
-              {labs.map((l, i) => (
-                <button
-                  key={i}
-                  className={'choice ' + (pick === i ? 'chosen' : '')}
-                  onClick={() => select(i)}
-                >
-                  <b>
-                    <Logo id={i} />
-                    {l.name}
-                  </b>
-                  <span>{l.bonus}</span>
-                </button>
-              ))}
-            </div>
-            <button
-              className="main"
-              onClick={() => {
-                replace(start(pick, Math.floor(Math.random() * 100000)))
-                run(false)
-                setSpeed(1)
-                rank(0)
-                close()
-              }}
-            >
-              确认新游戏 · {labs[pick]!.name}
-            </button>
-          </>
+          <NewGame
+            previous={game}
+            initial={pick}
+            play={(g) => {
+              replace(g)
+              run(false)
+              setSpeed(1)
+              rank(0)
+              close()
+            }}
+          />
         )
       case 10:
-        return (
-          <>
-            <h2>{model(me, true)} 训练完成</h2>
-            <p>
-              模型能力 {me.score} → {me.score + gain(me)}。发布后将自动启动下一代训练。
-            </p>
-            <button className="choice" onClick={() => action({ type: 'release', open: false })}>
-              <b>
-                <Banknote />
-                商业发布
-              </b>
-              <span>获得 $8M 授权费，保留模型权重。</span>
-            </button>
-            <button className="choice" onClick={() => action({ type: 'release', open: true })}>
-              <b>
-                <Network />
-                开源发布
-              </b>
-              <span>
-                市场吸引力 +{me.id === 8 ? '0.90' : '0.45'}，能力落后的对手训练进度 +16 个百分点。
-              </span>
-            </button>
-          </>
-        )
       case 11:
-        return (
-          <>
-            <h2>{event.title}</h2>
-            <p>{event.body}</p>
-            {event.choices.map((c, i) => (
-              <button
-                className="choice"
-                key={i}
-                disabled={game.event === 2 && i === 0 && me.cash < 12}
-                onClick={() => action({ type: 'choose', value: i })}
-              >
-                {c}
-              </button>
-            ))}
-          </>
-        )
+        return <TurningPoint game={game} act={action} />
       case 12:
-        return (
-          <>
-            <h2>
-              {game.end!.winner === me.id
-                ? '你赢得了竞赛'
-                : game.end!.winner === -1
-                  ? '实验室破产'
-                  : labs[game.end!.winner]!.name + ' 赢得竞赛'}
-            </h2>
-            <p>{game.end!.reason}</p>
-            <Rows
-              data={[
-                ['你的实验室', lab.name],
-                ['经营时间', game.month + ' 个月'],
-                ['模型能力', me.score],
-                ['市场份额', finance.share.toFixed(1) + '%'],
-                ['现金', money(me.cash)],
-              ]}
-            />
-            <button className="main" onClick={newGame}>
-              再来一局
-            </button>
-            <button className="choice" onClick={() => show(8)}>
-              查看存档
-            </button>
-          </>
-        )
+        return <Recap game={game} newGame={newGame} slots={() => show(8)} />
       case 13:
         return ranking
     }
@@ -645,6 +412,7 @@ export function App({ session }: { session: Session }) {
     >
       <Hud
         game={game}
+        oneMonth={oneMonth}
         stats={stats}
         newGame={newGame}
         inspect={inspect}

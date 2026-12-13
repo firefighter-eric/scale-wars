@@ -1,6 +1,6 @@
 # 路线图
 
-v0.4 的[海湾总部](design/art/README.md)提供正交 3D、昼夜与全球地图切换。v0.5 加入[机房经营](design/systems/compute.md)。v0.6 加入[人才竞争](design/systems/talent.md)。v0.7 引入[科技图谱与路线规划](design/systems/research.md)。Web 和桌面版共用客户端，iOS 只预留平台边界。
+v0.4 的[海湾总部](design/art/README.md)提供正交 3D、昼夜与全球地图切换。v0.5 加入[机房经营](design/systems/compute.md)。v0.6 加入[人才竞争](design/systems/talent.md)。v0.7 引入[科技图谱与路线规划](design/systems/research.md)。v0.8 补齐[决策预演与对局复盘](design/systems/race.md)。Web 和桌面版共用客户端，iOS 只预留平台边界。
 
 已完成[单人 Web 试玩版](design/game/season-one.md)，进入首轮玩法验证。以下是里程碑及其评估方法，未承诺正式发行日期或平台。
 

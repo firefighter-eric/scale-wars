@@ -6,7 +6,7 @@ import { z } from 'zod/mini'
 import { byId, plans, reserves } from '../../content/tech.ts'
 import { emptyResearch } from './research.ts'
 import { start, limit, type Game } from './game.ts'
-import { events, labs } from '../../content/labs.ts'
+import { events, labs, openings } from '../../content/labs.ts'
 
 // Read-only legacy key used to migrate browsers from v0.1 and v0.2.
 export const saveKey = 'scale-wars:v1'
@@ -36,7 +36,23 @@ const facilitySchema = z.object({
 })
 const candidate = z.string().check(z.refine((id) => expertById.has(id)))
 const schema = z.object({
-  version: z.literal(5),
+  version: z.literal(6),
+  opening: integer(openings.length - 1),
+  history: z
+    .array(
+      z.object({
+        month,
+        scores: z.array(integer(1000, 1)).check(z.length(labs.length)),
+        shares: z.array(z.number().check(z.minimum(0), z.maximum(100))).check(z.length(labs.length)),
+        cash: z.number().check(z.minimum(0)),
+        net: z.number(),
+        team: integer(100000 + recruitment.slots, 1),
+        gpu: integer(blockSize * 8192, blockSize).check(z.refine((n) => n % blockSize === 0)),
+        known: integer(byId.size),
+        tier: month,
+      }),
+    )
+    .check(z.maxLength(limit)),
   hiring: z.object({
     pool: z.array(candidate).check(z.maxLength(recruitment.list)),
     bids: z
@@ -127,7 +143,21 @@ export function restore(raw: string | null): Game {
     for (const l of data.labs) l.agenda = null
     data.version = 5
   }
+  if (data?.version === 5) {
+    data.version = 6
+    data.opening = 1
+    data.history = []
+  }
   const g: Game = schema.parse(data)
+  if (
+    g.history.some((entry, i) => {
+      const total = entry.shares.reduce((n, s) => n + s, 0)
+      return (
+        entry.month !== g.month - g.history.length + i || (total > 0 && Math.abs(total - 100) > 1e-6)
+      )
+    })
+  )
+    throw Error('月度记录不兼容')
   const { pool, bids } = g.hiring
   const signed = g.labs.flatMap((l) => l.leads)
   const identities = [...pool, ...signed.map((c) => c.id)]

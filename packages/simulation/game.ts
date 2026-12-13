@@ -38,7 +38,16 @@ import {
   opponentResearch,
   availablePlans,
 } from './research.ts'
-import { competition, labs, events, prices, tracks } from '../../content/labs.ts'
+import {
+  competition,
+  labs,
+  events,
+  prices,
+  tracks,
+  openings,
+  financing,
+  victory,
+} from '../../content/labs.ts'
 
 export const limit = 120
 export const stamp = (month: number) =>
@@ -60,8 +69,21 @@ export type Lab = Research & {
   funding: number
   streak: number
 }
+export type LedgerEntry = Readonly<{
+  month: number
+  scores: readonly number[]
+  shares: readonly number[]
+  cash: number
+  net: number
+  team: number
+  gpu: number
+  known: number
+  tier: number
+}>
 export type Game = {
-  version: 5
+  version: 6
+  opening: number
+  history: readonly LedgerEntry[]
   hiring: Hiring
   disclosures: Disclosure
   month: number
@@ -72,7 +94,9 @@ export type Game = {
   event: number | null
   end: { winner: number; reason: string } | null
 }
+export type Training = Pick<Lab, 'plan' | 'track' | 'allocation'>
 export type Action =
+  | ({ type: 'configure' } & Training)
   | { type: 'schedule'; id: string; policy: number; reserve: number }
   | { type: 'unschedule' }
   | { type: 'research'; id: string; policy: number }
@@ -88,9 +112,19 @@ function report(g: Game, text: string, id = g.player) {
   if (g.news.length > 100) g.news.pop()
 }
 
-export function start(player = 0, seed = 42): Game {
+export function start(player = 0, seed = 42, opening = 1): Game {
+  if (
+    !Number.isInteger(player) ||
+    !labs[player] ||
+    !Number.isInteger(opening) ||
+    !openings[opening] ||
+    !Number.isSafeInteger(seed)
+  )
+    throw Error('无法识别开局参数')
   const game: Game = {
-    version: 5,
+    version: 6,
+    opening,
+    history: [],
     hiring: hiring(seed, 0),
     disclosures: {},
     month: 0,
@@ -101,12 +135,12 @@ export function start(player = 0, seed = 42): Game {
     labs: labs.map(({ skill }, id) => ({
       ...emptyResearch(),
       id,
-      cash: 80,
+      cash: openings[id === player ? opening : 1]!.cash,
       score: skill,
       team: id === 3 ? 30 : 24,
       facility: facility(),
       leads: [],
-      progress: id === player ? 36 : 12 + ((seed + id * 17) % 38),
+      progress: id === player ? 36 : 12 + (((((seed % 38) + id * 17) % 38) + 38) % 38),
       allocation: 70,
       tier: 0,
       track: 0,
@@ -118,7 +152,7 @@ export function start(player = 0, seed = 42): Game {
     news: [],
   }
   report(game, '全球 AI 竞赛开启，十家实验室入场', -1)
-  report(game, '首轮融资到账，初始资金 $80M')
+  report(game, openings[opening]!.name + ' · 启动资金 ' + money(game.labs[player]!.cash))
   report(game, `${labs[player]!.line}-1 启动预训练`)
   return game
 }
@@ -163,7 +197,7 @@ export function market(g: Game) {
       (37 + g.month * 0.65) *
       prices[l.price]!.price *
       (l.id === 4 ? 1.15 : 1) *
-      (1 - l.funding * 0.12) *
+      (1 - l.funding * financing.cut) *
       (1 + bonus(l, 'revenue') / 100) *
       (1 + contribution(l, 'revenue') / 100) *
       (l.price === 2 ? 1 + bonus(l, 'enterprise') / 100 : 1)
@@ -197,15 +231,15 @@ function release(g: Game, l: Lab, open: boolean) {
     }
   } else l.cash += 8
   report(g, `${labs[l.id]!.name} ${open ? '开源' : '发布'} ${model(l)} · 能力 ${l.score}`, l.id)
-  if (l.score >= 100) g.end = { winner: l.id, reason: '率先发布 AGI 模型' }
+  if (l.score >= victory.score) g.end = { winner: l.id, reason: '率先发布 AGI 模型' }
 }
 
 // Rivals use their own runway, the shared market and their chosen specialization.
 function rival(g: Game, l: Lab, pressure: boolean) {
   if (l.progress >= 100) release(g, l, ([5, 8, 4].includes(l.id) || pressure) && l.cash > 24)
-  if (l.cash < 12 && l.funding < 3) {
+  if (l.cash < 12 && l.funding < financing.max) {
     l.funding++
-    l.cash += 35
+    l.cash += financing.amount
   }
   const invest =
     (g.month + l.id * 2) % (pressure ? competition.pressurePeriod : competition.investmentPeriod) === 0
@@ -229,21 +263,37 @@ function rival(g: Game, l: Lab, pressure: boolean) {
 }
 
 function checkMarket(g: Game) {
-  const leader = g.labs.find((l) => l.cash >= 80 && l.streak >= 6)
+  const leader = g.labs.find((l) => l.cash >= victory.cash && l.streak >= victory.streak)
   if (leader) g.end = { winner: leader.id, reason: '连续 6 个月占据 40% 市场且持有 $80M' }
 }
 
+// A ledger entry describes a settled month at the moment decisions were locked in.
+export function snapshot(g: Game, data = market(g)): LedgerEntry {
+  const l = g.labs[g.player]!
+  return {
+    month: g.month,
+    scores: g.labs.map((l) => l.score),
+    shares: data.map((d) => d.share),
+    cash: l.cash,
+    net: data[g.player]!.net,
+    team: staff(l),
+    gpu: installed(l),
+    known: l.known.length,
+    tier: l.tier,
+  }
+}
 function advance(g: Game) {
   const me = g.labs[g.player]!
   if (me.progress >= 100) return
   const data = market(g)
+  g.history = [...g.history, snapshot(g, data)]
   g.month++
   for (const chip of chipIds) {
     if (chips[chip].month === g.month) report(g, chips[chip].name + ' 开放采购，查看集群升级方案', -1)
   }
   for (const l of g.labs) {
     if (l.cash < 0) continue
-    l.streak = data[l.id]!.share >= 40 ? l.streak + 1 : 0
+    l.streak = data[l.id]!.share >= victory.share ? l.streak + 1 : 0
     l.cash += data[l.id]!.net
     if (l.cash < 0) {
       report(g, labs[l.id]!.name + ' 资金耗尽，退出竞赛', l.id)
@@ -295,9 +345,37 @@ function advance(g: Game) {
 
 export function step(state: Game, action: Action): Game {
   if (state.end || (state.event !== null && action.type !== 'choose')) return state
-  const g = structuredClone(state)
+  // Settled entries are immutable, so previewing an action only clones the live state.
+  const { history, ...live } = state
+  const g: Game = { ...structuredClone(live), history }
   const l = g.labs[g.player]!
   switch (action.type) {
+    case 'configure': {
+      const { allocation, plan, track } = action
+      if (
+        l.progress >= 100 ||
+        !Number.isInteger(allocation) ||
+        allocation < 0 ||
+        allocation > 100 ||
+        !Number.isInteger(track) ||
+        !tracks[track] ||
+        !Number.isInteger(plan) ||
+        !(plan === -1 || availablePlans(l).includes(plans[plan]!))
+      )
+        return state
+      const restart = track !== l.track || blueprint({ ...l, track, plan }) !== blueprint(l)
+      const changed = track !== l.track || plan !== l.plan
+      if (!changed && l.allocation === allocation) return state
+      Object.assign(l, { allocation, plan, track })
+      if (restart) l.progress = 0
+      report(
+        g,
+        changed
+          ? tracks[track]!.title + ' · ' + blueprint(l).name + (restart ? '，重新训练' : '，保留进度')
+          : '训练算力调整至 ' + allocation + '%',
+      )
+      break
+    }
     case 'schedule': {
       const target = byId.get(action.id)
       if (target && schedule(g, l, target, action.policy, action.reserve))
@@ -378,10 +456,10 @@ export function step(state: Game, action: Action): Game {
       if (Number.isInteger(action.value) && modes[action.value]) l.facility.mode = action.value
       break
     case 'fund':
-      if (l.funding < 3) {
-        l.cash += 35
+      if (l.funding < financing.max) {
+        l.cash += financing.amount
         l.funding++
-        report(g, '新一轮融资到账 $35M')
+        report(g, '新一轮融资到账 ' + money(financing.amount))
       }
       break
     case 'choose': {

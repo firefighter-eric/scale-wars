@@ -626,17 +626,6 @@ dialog .box header > button {
   border-radius: 9px;
   background: #91b5dc12;
 }
-dialog:has(.pick) .body {
-  background:
-    linear-gradient(#101d2d8a, #101d2d 144px),
-    url('../../assets/runtime/campus.png') top center/100% auto no-repeat;
-}
-dialog:has(.pick) .body > p {
-  color: #fff;
-  text-shadow: 0 1px 3px black;
-  font-weight: 600;
-  margin-top: 38px;
-}
 @media (max-width: 1270px) {
   :root {
     --top: 59px;
@@ -915,10 +904,6 @@ dialog:has(.pick) .body > p {
   .marker em {
     display: block;
     margin-left: 0;
-  }
-  .pick button {
-    font-size: 12px;
-    padding: 10px 8px;
   }
   .body {
     padding: 15px;
@@ -1324,4 +1309,80 @@ dialog:has(.pick) .body > p {
 }
 .switchView span {
   white-space: nowrap;
+}
+
+.clockBar .stepMonth {
+  width: auto;
+  gap: 0;
+  height: 80%;
+  margin-right: 5px;
+}
+.stepMonth svg {
+  color: #a5c8e1;
+}
+.stepMonth:hover svg {
+  color: var(--mint);
+}
+.stepMonth time {
+  margin-right: 4px;
+}
+.headsUp {
+  position: absolute;
+  top: calc(var(--gap) + var(--top) + 58px);
+  left: var(--gap);
+  max-width: 235px;
+  padding: 8px 12px;
+  color: #e0edfa;
+  border-radius: 10px;
+  font-size: 13px;
+  animation: openDialog 0.22s ease-out;
+}
+.headsUp span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.headsUp svg:first-child {
+  color: #ffd487;
+}
+.headsUp.urgent {
+  border-color: #ff9466;
+  color: #ffceb0;
+  background: #402322f5;
+}
+@media (max-width: 830px) {
+  .headsUp {
+    font-size: 11px;
+    max-width: 185px;
+    padding: 6px 9px;
+    gap: 5px;
+    top: calc(var(--top) + var(--gap) + 52px);
+  }
+}
+@media (max-width: 620px) {
+  .headsUp {
+    top: calc(var(--top) + var(--gap) + 48px);
+  }
+  .clockBar .stepMonth {
+    margin-right: 2px;
+  }
+  .stepMonth time {
+    margin-right: 2px;
+  }
+}
+@media (max-height: 615px) {
+  .headsUp:not(.urgent) {
+    display: none;
+  }
+  .headsUp.urgent {
+    top: calc(var(--top) + var(--gap) + 50px);
+    max-width: 170px;
+    font-size: 11px;
+    padding: 6px 9px;
+  }
+}
+@media (max-width: 355px) {
+  .stepMonth svg {
+    display: none;
+  }
 }

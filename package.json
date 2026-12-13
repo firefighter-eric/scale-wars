@@ -1,6 +1,6 @@
 {
   "name": "scale-wars",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -24,7 +24,9 @@
     "art:hall": "node tools/illustrations.ts hall",
     "art:portraits": "node tools/illustrations.ts portraits",
     "art:disciplines": "node tools/illustrations.ts disciplines",
-    "simulate:routes": "node tools/routes.ts"
+    "simulate:routes": "node tools/routes.ts",
+    "art:stories": "node tools/illustrations.ts stories",
+    "desktop:campaign": "electron apps/desktop --scale-wars-test --campaign"
   },
   "dependencies": {
     "@fontsource/space-grotesk": "^5.2.0",

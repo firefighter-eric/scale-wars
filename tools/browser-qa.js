@@ -120,6 +120,23 @@ try {
       '停止路线误取消实验',
     )
     await click('关闭')
+    await click('竞赛目标')
+    await click('操作指南')
+    await wait(() => has('先分配算力'), '操作指南未就绪')
+    await click('关闭')
+    await click('研发中心')
+    await click('均衡')
+    await wait(() => has('训练 50%') && has('推理 50%'), '训练预演失败')
+    await click('关闭')
+    await click('研发中心')
+    await wait(() => has('训练 70%'), '取消预演错误修改了训练')
+    await click('训练优先')
+    await click('应用训练配置')
+    await click('推进一个月')
+    await wait(() => has('2017.02'), '单步推进失败')
+    await click('研发中心')
+    await wait(() => has('训练 80%') && has('36.0%') === false, '配置未应用或训练未推进')
+    await click('关闭')
     if (errors.length) throw Error(errors.join(','))
     const info = [
       innerWidth,
@@ -131,6 +148,8 @@ try {
       '科研路线与保留资金',
       '集群预订与退款',
       '人才竞聘',
+      '指南与训练预演',
+      '单月推进',
     ].join(' / ')
     document.title = '✓ 试玩通过 · Scale Wars'
     await submit('PASS ' + info)

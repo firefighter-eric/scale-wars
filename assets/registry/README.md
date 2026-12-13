@@ -1,5 +1,7 @@
 # 资产登记
 
+[战役场景](stories.md) · `campaign.plates` 用于经营决策和结算。
+
 [十件科研展品](disciplines.md) · `research.disciplines` 用于科技树。
 
 [十八位专家肖像](team.md) · `people.portraits` 用于招募与团队管理。

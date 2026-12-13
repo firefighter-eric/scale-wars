@@ -21,7 +21,7 @@ assert(js?.type === 'chunk' && css?.type === 'asset' && typeof css.source === 's
 const licenses = files.find((f) => f.fileName === 'licenses.md')
 assert(licenses?.type === 'asset')
 assert.equal(files.length, 3)
-assert(css.source.includes('data:image/png') && css.source.includes('data:font/'))
+assert(css.source.includes('data:image/webp') && css.source.includes('data:font/'))
 assert(js.code.includes('data:application/json') && js.code.includes('data:image/svg+xml'))
 const script = js.code.replace(/<\/script/gi, '<\\/script')
 new Script(script)

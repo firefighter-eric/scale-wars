@@ -2,6 +2,8 @@
 
 存档迁移和故障恢复见[存储测试](storage.test.ts)，跨平台操作检查见[工程命令](../docs/engineering/README.md)。
 
+运行 `npm run desktop:campaign` 验证完整战役与复盘，先构建生产包。核对[预演和时间序列](campaign.test.ts)的规则测试。
+
 当前使用 [Node 测试](game.test.ts) 和 [Chrome 试玩](playtest.md)。运行 `npm run check` 和 `npm run simulate`。后续可按下列职责拆分。
 
 | 位置 | 要验证的问题 |

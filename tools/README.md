@@ -1,5 +1,7 @@
 # 开发工具
 
+[桌面试玩](desktop-smoke.cjs)通过未打包客户端内的临时存储分区操作游戏。用 `npm run desktop:test` 验证日常操作和存读档，用 `npm run desktop:campaign` 启动[完整战役](desktop-campaign.cjs)。均读取 dist，断言失败会中止，截图保存在 output/qa。
+
 执行 `npm run simulate` 调用[批量模拟](simulate.ts)，输出固定策略统计。[路线模拟](routes.ts)由 `npm run simulate:routes -- 1` 启动。参数 0–3 选择成果策略。按十家实验室、八个种子对各第六阶段技术进行独立首月规划试验，输出到终端，不写入存档。
 
 按实际需要添加 `simulation/` 批量对局、`assets/` 资源转换、`content/` 内容校验和 `docs/` 文档检查工具。每个工具说明输入、输出、运行命令、失败条件及是否改写源文件。
