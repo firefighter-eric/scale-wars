@@ -1,7 +1,10 @@
 import { snapshot, type Game, type LedgerEntry } from './game.ts'
 
 export type Metric = 'scores' | 'shares' | 'cash' | 'net' | 'gpu' | 'team' | 'known'
-export const recorded = (g: Game) => [...g.history, snapshot(g)]
+// The live snapshot is a forecast for the next settlement. A concluded campaign
+// has no next month, so the market curve stops at the last actual transaction.
+export const recorded = (g: Game, metric?: Metric) =>
+  g.end && metric === 'shares' && g.history.length ? g.history : [...g.history, snapshot(g)]
 export const level = (p: LedgerEntry, metric: Metric, lab: number) =>
   metric === 'scores' || metric === 'shares' ? p[metric][lab]! : p[metric]
 export const highPoint = (values: number[]) => values.indexOf(Math.max(...values))
@@ -14,7 +17,7 @@ export function closestPeer(g: Game) {
       (a, b) => Number(b.cash >= 0) - Number(a.cash >= 0) || b.score - a.score || b.cash - a.cash,
     )[0]!.id
 }
-export function milestones(g: Game, series: LedgerEntry[], opponent: number, metric: Metric) {
+export function milestones(g: Game, series: readonly LedgerEntry[], opponent: number, metric: Metric) {
   const mine = series.map((p) => level(p, metric, g.player))
   const theirs = series.map((p) => level(p, metric, opponent))
   const first = series.findIndex((p) => p.tier === 1)

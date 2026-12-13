@@ -6,6 +6,8 @@
 
 已实现 [SYS-COMPETITION · 竞赛系统](race.md)，含[战役里程碑](race.md#战役里程碑)。
 
+[SYS-CHALLENGES · 实战挑战](challenges.md) · v0.23 已实现五个经营关卡。
+
 每个系统用一个稳定 ID 和一份[系统说明](../../agents/templates/system-design.md)。初期从同一个[续约场景](../game/README.md)检查三个问题。
 
 | 候选系统 | 玩家需要理解什么 | 关联 |

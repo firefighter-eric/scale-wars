@@ -88,9 +88,40 @@ try {
     )
     await delay(350)
     sessionStorage.setItem('phase', 'restore')
-    location.reload()
+    location.replace('/?challenge=offer')
   } else {
-    await wait(() => has('2017.02'), '自动存档丢失')
+    await wait(
+      () =>
+        document.querySelector('.challengeIndex') &&
+        document.querySelectorAll('.challengeArt').length === 6 &&
+        [...document.querySelectorAll('.challengeArt')].every((im) => im.naturalWidth === 904),
+      '挑战页未加载',
+    )
+    await click('查看三星条件')
+    await wait(
+      () => document.querySelector('.challengeTarget')?.textContent.includes('$73M'),
+      '三星条件不全',
+    )
+    await click('开始挑战')
+    await click('增加签约金')
+    await wait(() => document.querySelector('.stepper')?.textContent.includes('$9.0M'), '报价不正确')
+    document.querySelector('.bidActions .main').click()
+    await wait(() => document.querySelector('.withdraw'), '竞聘未提交')
+    await click('关闭')
+    await click('推进一个月')
+    await wait(() => document.querySelector('.stepMonth')?.textContent.includes('2017.03'), '挑战未推进')
+    await click('推进一个月')
+    await wait(
+      () => document.querySelectorAll('.challengeBrief [data-earned-star=true]').length === 3,
+      '签约挑战未取得三星',
+    )
+    await click('返回原战役')
+    await wait(
+      () =>
+        document.querySelector('.stepMonth')?.textContent.includes('2017.02') &&
+        !document.querySelector('dialog'),
+      '自动存档丢失',
+    )
     await click('游戏设置')
     await wait(() => button('操作音效')?.ariaPressed === 'false', '音效偏好未保存')
     await click('读取 I')
@@ -352,6 +383,7 @@ try {
       '区域租约开标与机房到账',
       '文件预览、取消与读取',
       '发布会双线推演与正式发布',
+      '挑战链接、三星签约与返回原战役',
     ].join(' / ')
     document.title = '✓ 试玩通过 · Scale Wars'
     await submit('PASS ' + info)

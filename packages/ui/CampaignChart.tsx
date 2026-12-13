@@ -25,7 +25,7 @@ export function CampaignChart({
   metrics?: Metric[]
 }) {
   const [metric, choose] = useState<Metric>(metrics[0]!)
-  const series = useMemo(() => recorded(game), [game])
+  const series = useMemo(() => recorded(game, metric), [game, metric])
   const [index, set] = useState(-1)
   const id = useId()
   const last = series.length - 1
@@ -103,7 +103,7 @@ export function CampaignChart({
             tabIndex={0}
             aria-valuetext={access}
             aria-valuemin={series[0]!.month}
-            aria-valuemax={game.month}
+            aria-valuemax={series[last]!.month}
             aria-valuenow={picked.month}
             onKeyDown={key}
             onPointerDown={(e) => {
@@ -158,7 +158,7 @@ export function CampaignChart({
                 <ChevronRight size={15} />
               </button>
             </div>
-            <span>{stamp(game.month)}</span>
+            <span>{stamp(series[last]!.month)}</span>
           </div>
           <div className="chartMoments">
             {moment.map((p) => (
@@ -169,7 +169,10 @@ export function CampaignChart({
           </div>
           <p>
             拖动曲线或用方向键逐月查看。
-            {series[0]!.month > 0 ? '旧局从升级当月开始记录。' : '每月结算前记录，最后一点为当前状态。'}
+            {series[0]!.month > 0 && '旧局从升级当月开始记录。'}
+            {series === game.history
+              ? '份额按实际结算月份记录。'
+              : '每月结算前记录，最后一点为当前状态。'}
           </p>
         </>
       )}

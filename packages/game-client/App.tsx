@@ -20,10 +20,14 @@ import '../ui/compute.css'
 import { Research } from '../ui/Research.tsx'
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, type ReactNode } from 'react'
 import { useStore } from 'zustand'
-import type { Session } from './session.ts'
+import { practiceSession, type Session } from './session.ts'
+import { challenges, type Challenge } from '../../content/challenges.ts'
+import { challengeResult, scenario } from '../simulation/challenges.ts'
+import { bests, record } from '../persistence/records.ts'
+import { Challenges, ChallengeStatus } from '../ui/Challenges.tsx'
 import { Settings } from './Settings.tsx'
 import '../ui/settings.css'
-import { X, CheckCircle2, ArrowLeft } from 'lucide-react'
+import { X, CheckCircle2, ArrowLeft, Flag, Star } from 'lucide-react'
 import { agenda } from '../simulation/outlook.ts'
 import type { OpeningFocus, Exercise } from '../simulation/opening.ts'
 import { Hud } from './Hud.tsx'
@@ -40,6 +44,7 @@ import '../ui/workbench.css'
 import '../ui/decisions.css'
 import '../ui/launch.css'
 import '../ui/intelligence.css'
+import '../ui/challenges.css'
 
 const titles = [
   '研发中心',
@@ -60,6 +65,9 @@ const titles = [
   '区域算力竞价',
   '战役里程碑',
   '经营日历',
+  '实战挑战',
+  '挑战目标',
+  '挑战结算',
 ]
 function Dialog({
   title,
@@ -111,19 +119,39 @@ function Dialog({
     </dialog>
   )
 }
-export function App({ session }: { session: Session }) {
+type Attempt = {
+  item: Challenge
+  session: Session
+  saved: { world: boolean; speed: number; until: number | null; hold: boolean }
+}
+export function App({ session: campaign, brief }: { session: Session; brief?: Challenge }) {
+  const [choice, choose] = useState<Challenge>(brief ?? challenges[0])
+  const [attempt, openAttempt] = useState<Attempt>()
+  const [records, update] = useState(() => bests())
+  const [volatile, localOnly] = useState(false)
+  const session = attempt?.session ?? campaign
   const { game, blocked, manual, save, replace, notice, dismiss, dispatch } = useStore(session.store)
+  const result = attempt ? challengeResult(attempt.item, game) : null
+  const score = result?.stars
+  useEffect(() => {
+    if (!attempt || !score) return
+    const { id } = attempt.item
+    const best = record(id, score)
+    if (best === null) localOnly(true)
+    update((prior) => ({ ...prior, [id]: Math.max(best ?? score, prior[id] ?? 0) }))
+  }, [attempt, score])
   const send = useCallback(
     (action: Action) => {
       const before = session.store.getState().game
       dispatch(action)
       const after = session.store.getState().game
       if (before === after) return
-      const event = outcome(before, after)
+      const progress = attempt && challengeResult(attempt.item, after)
+      const event = progress?.over ? (progress.won ? 'win' : 'finish') : outcome(before, after)
       if (event) playCue(event)
       else if (action.type !== 'tick' && action.type !== 'allocate') playCue('purchase')
     },
-    [session, dispatch],
+    [session, dispatch, attempt],
   )
   useEffect(navigation, [])
   const { prefs, change } = usePreferences()
@@ -135,14 +163,17 @@ export function App({ session }: { session: Session }) {
   const [speed, setSpeed] = useState(1)
   const [until, setUntil] = useState<number | null>(null)
   const [person, highlight] = useState<string>()
-  const [panel, setPanel] = useState(-1)
+  const [panel, setPanel] = useState(brief ? 18 : -1)
   const [route, changeRoute] = useState<OpeningFocus>('science')
   const [exercise, teach] = useState<{ index: number; step: Exercise }>()
   const [hold, setHold] = useState(false)
-  const show = useCallback((page: number) => {
-    teach(undefined)
-    setPanel(page)
-  }, [])
+  const show = useCallback(
+    (page: number) => {
+      teach(undefined)
+      setPanel(attempt && [7, 9, 18].includes(page) ? 19 : page)
+    },
+    [attempt],
+  )
   const practice = (index: number, step: Exercise) => {
     run(false)
     target(step.tech)
@@ -166,7 +197,7 @@ export function App({ session }: { session: Session }) {
     finance = stats[me.id]!
   const ready = me.progress >= 100
   const special = game.end ? 12 : game.event !== null ? 11 : ready ? 10 : -1
-  const page = panel >= 0 ? panel : special
+  const page = result?.over ? 20 : panel >= 0 ? panel : special
   const active = running && page < 0 && !touring
   const inspect = (id: number) => {
     focus(id)
@@ -193,11 +224,15 @@ export function App({ session }: { session: Session }) {
     const before = session.store.getState().game
     send({ type: 'tick' })
     const after = session.store.getState().game
-    if (after.end || (until !== null && after.month >= until)) {
+    if (
+      after.end ||
+      (attempt && challengeResult(attempt.item, after).over) ||
+      (until !== null && after.month >= until)
+    ) {
       run(false)
       setUntil(null)
     } else if (prefs.halt && watchTriggered(before, after, watch)) run(false)
-  }, [send, session, until, prefs.halt, watch])
+  }, [send, session, until, prefs.halt, watch, attempt])
   const oneMonth = useCallback(() => {
     if (page >= 0) return
     run(false)
@@ -225,6 +260,40 @@ export function App({ session }: { session: Session }) {
     run(false)
     setSpeed(1)
     close()
+  }
+  const begin = (item: Challenge) => {
+    const saved = attempt?.saved ?? { world, speed, until, hold }
+    openAttempt({ item, session: practiceSession(campaign.platform, scenario(item)), saved })
+    run(false)
+    setUntil(null)
+    setHold(false)
+    setWorld(false)
+    setSpeed(1)
+    close()
+    setRegion(undefined)
+    // The challenge can be played from any department. Start at the relevant one.
+    if (item.id === 'offer') highlight('kai')
+    if (item.id === 'moe') target('moe')
+    if (item.id !== 'launch') setPanel(item.panel)
+  }
+  const leave = (list: boolean) => {
+    if (!attempt) return
+    run(false)
+    const { world, speed, until, hold } = attempt.saved
+    setWorld(world)
+    setSpeed(speed)
+    setUntil(until)
+    setHold(hold)
+    setRegion(undefined)
+    close()
+    openAttempt(undefined)
+    if (list) setPanel(18)
+  }
+  const access = () => {
+    if (special >= 0) return close()
+    if (attempt?.item.id === 'offer') highlight('kai')
+    if (attempt?.item.id === 'moe') target('moe')
+    if (attempt) show(attempt.item.panel)
   }
   const newGame = () => {
     select(game.player)
@@ -301,6 +370,34 @@ export function App({ session }: { session: Session }) {
   }
   function dialogContent() {
     switch (page) {
+      case 18:
+        return (
+          <Challenges
+            initial={choice}
+            choose={choose}
+            records={records}
+            volatile={volatile}
+            begin={begin}
+          />
+        )
+      case 19:
+      case 20:
+        return (
+          attempt &&
+          result && (
+            <ChallengeStatus
+              item={attempt.item}
+              game={game}
+              result={result}
+              best={Math.max(records[attempt.item.id] ?? 0, result.stars)}
+              volatile={volatile}
+              access={access}
+              restart={() => begin(attempt.item)}
+              exit={() => leave(false)}
+              select={() => leave(true)}
+            />
+          )
+        )
       case 17:
         return (
           <Calendar game={game} speed={speed} watch={watch} until={until} plan={plan} visit={visit} />
@@ -377,6 +474,7 @@ export function App({ session }: { session: Session }) {
       case 8:
         return (
           <Settings
+            challenge={attempt?.item}
             theme={theme}
             game={game}
             manual={manual}
@@ -406,19 +504,32 @@ export function App({ session }: { session: Session }) {
     recommend(undefined)
     show(7)
   }
-  const guide = exercise && (
-    <button
-      className="lesson"
-      aria-label="返回开局指南"
-      title="返回开局指南"
-      onClick={backToGuide}
-      data-complete={practiced}
-    >
-      {practiced ? <CheckCircle2 size={16} /> : <ArrowLeft size={16} />}
-      {practiced ? '已完成 · 返回指南' : '开局指南 ' + (exercise.index + 1) + '/4'}
-      {!practiced && <small>{exercise.step.hint}</small>}
-    </button>
-  )
+  const guide =
+    attempt && page !== 19 && page !== 20 ? (
+      <button className="briefLink" aria-label="挑战目标" onClick={() => show(19)}>
+        <Flag size={15} />
+        挑战 · 剩 {result!.left} 月
+      </button>
+    ) : !attempt && [7, 8, 9].includes(page) ? (
+      <button className="briefLink" aria-label="实战挑战" onClick={() => show(18)}>
+        <Star size={15} />
+        实战挑战
+      </button>
+    ) : (
+      exercise && (
+        <button
+          className="lesson"
+          aria-label="返回开局指南"
+          title="返回开局指南"
+          onClick={backToGuide}
+          data-complete={practiced}
+        >
+          {practiced ? <CheckCircle2 size={16} /> : <ArrowLeft size={16} />}
+          {practiced ? '已完成 · 返回指南' : '开局指南 ' + (exercise.index + 1) + '/4'}
+          {!practiced && <small>{exercise.step.hint}</small>}
+        </button>
+      )
+    )
   return (
     <main
       data-night={prefs.night}
@@ -431,6 +542,8 @@ export function App({ session }: { session: Session }) {
       }}
     >
       <Hud
+        challenge={attempt?.item}
+        result={result}
         theme={theme}
         setWorld={setWorld}
         award={notice?.id}
@@ -455,7 +568,12 @@ export function App({ session }: { session: Session }) {
       />
       {blocked && <div className="warn">本机存档不可用，当前仅在内存运行</div>}
       {page >= 0 && (
-        <Dialog key={page} title={titles[page]!} close={panel >= 0 ? close : undefined} guide={guide}>
+        <Dialog
+          key={page}
+          title={titles[page]!}
+          close={panel >= 0 && page !== 20 ? close : undefined}
+          guide={guide}
+        >
           {dialogContent()}
         </Dialog>
       )}

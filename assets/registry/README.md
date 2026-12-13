@@ -6,6 +6,8 @@
 
 [战役徽章](bay.md#战役徽章) · `campaign.medals` 用于展柜和本局提示。
 
+[实战挑战](stories.md#实战挑战) · `campaign.challenges` 用于选关、提示与挑战结算。
+
 [模型发布会](stories.md#模型发布会) · `campaign.keynote` 为三维发布舞台、主持人与静态替代画面，复用 `people.cast`。
 
 [战役场景](stories.md) · `campaign.plates` 用于经营决策和结算。

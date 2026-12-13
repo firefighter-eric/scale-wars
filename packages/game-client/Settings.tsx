@@ -10,6 +10,7 @@ import {
   VolumeX,
 } from 'lucide-react'
 import { themes, type Theme } from '../../content/score.ts'
+import type { Challenge } from '../../content/challenges.ts'
 import { labs, openings } from '../../content/labs.ts'
 import type { Session } from './session.ts'
 import type { PreferencesControl } from './preferences.ts'
@@ -19,6 +20,7 @@ import { stamp, money, type Game } from '../simulation/game.ts'
 import type { Snapshot, Slot } from '../persistence/archive.ts'
 
 export function Settings({
+  challenge,
   theme,
   game,
   manual,
@@ -31,6 +33,7 @@ export function Settings({
   guide,
   newGame,
 }: PreferencesControl & {
+  challenge?: Challenge
   theme: Theme
   game: Game
   manual: Snapshot[]
@@ -48,7 +51,7 @@ export function Settings({
       <section className="saveHero">
         <div>
           <small>
-            {game.end ? '已结算' : '当前战役'}　/　{stamp(game.month)}
+            {challenge ? '实战挑战' : game.end ? '已结算' : '当前战役'}　/　{stamp(game.month)}
           </small>
           <h3>
             <Logo id={me.id} />
@@ -161,25 +164,37 @@ export function Settings({
               已静音 · 恢复声音
             </button>
           )}
-          <div className={'localStatus' + (blocked ? ' atRisk' : '')}>
-            {blocked ? <TriangleAlert /> : <ShieldCheck />}
-            <div>
-              <b>{blocked ? '自动存档不可用' : '本机自动存档已开启'}</b>
-              <p>{blocked ? '当前进度只在内存中，请导出备份。' : '每次操作后保存，读档时暂停。'}</p>
+          {!challenge && (
+            <div className={'localStatus' + (blocked ? ' atRisk' : '')}>
+              {blocked ? <TriangleAlert /> : <ShieldCheck />}
+              <div>
+                <b>{blocked ? '自动存档不可用' : '本机自动存档已开启'}</b>
+                <p>{blocked ? '当前进度只在内存中，请导出备份。' : '每次操作后保存，读档时暂停。'}</p>
+              </div>
             </div>
-          </div>
+          )}
         </section>
-        <SaveSlots game={game} blocked={blocked} manual={manual} save={save} load={load} />
+        {challenge ? (
+          <section className="temporaryGame">
+            <ShieldCheck size={29} />
+            <h3>{challenge.name}</h3>
+            <p>原战役已暂停。挑战不读写存档，退出或刷新即放弃本次进度。画质、音量等偏好仍会保留。</p>
+          </section>
+        ) : (
+          <SaveSlots game={game} blocked={blocked} manual={manual} save={save} load={load} />
+        )}
       </div>
       <div className="gameShortcuts">
         <button onClick={guide}>
           <BookOpen size={17} />
-          竞赛指南
+          {challenge ? '挑战目标' : '竞赛指南'}
         </button>
-        <button onClick={newGame}>
-          <RotateCcw size={17} />
-          新游戏 · 更换实验室
-        </button>
+        {!challenge && (
+          <button onClick={newGame}>
+            <RotateCcw size={17} />
+            新游戏 · 更换实验室
+          </button>
+        )}
       </div>
       <div className="gameVersion">
         <span>
