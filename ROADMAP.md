@@ -1,6 +1,6 @@
 # 路线图
 
-v0.4 的[海湾总部](design/art/README.md)提供正交 3D、昼夜与全球地图切换。后续重点是集群经营、人才竞争和研究路线。Web 和桌面版共用客户端，iOS 只预留平台边界。
+v0.4 的[海湾总部](design/art/README.md)提供正交 3D、昼夜与全球地图切换。v0.5 加入[机房经营](design/systems/compute.md)。后续重点是人才竞争和研究路线。Web 和桌面版共用客户端，iOS 只预留平台边界。
 
 v0.2 已加入五个分支和 35 项科技。[长期规划](design/systems/research.md)保留到约 125 项的扩展空间。
 

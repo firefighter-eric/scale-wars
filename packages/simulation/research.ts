@@ -1,5 +1,8 @@
+import { cluster } from './compute.ts'
+import { bonus } from './effects.ts'
+export { bonus } from './effects.ts'
 import { tracks } from '../../content/labs.ts'
-import { byId, plans, techs, type Effect, type Tech } from '../../content/tech.ts'
+import { byId, plans, techs, type Tech } from '../../content/tech.ts'
 import type { Lab, Game } from './game.ts'
 
 export type Research = {
@@ -9,11 +12,6 @@ export type Research = {
 }
 export type Disclosure = Record<string, { owner: number; policy: number }>
 export const emptyResearch = (): Research => ({ known: [], project: null, plan: 0 })
-export const bonus = (l: Lab, key: Effect) =>
-  l.known.reduce((v, id) => {
-    const t = byId.get(id)!
-    return v + (t.effect === key ? t.value : 0)
-  }, 0)
 export const availablePlans = (l: Lab) => plans.filter((p) => !p.need || l.known.includes(p.need))
 export function blueprint(l: Lab) {
   if (l.plan >= 0) return plans[l.plan]!
@@ -30,7 +28,9 @@ export function quote(g: Game, l: Lab, t: Tech) {
     1,
     Math.ceil(
       ((2 + t.level) * work) /
-        (Math.sqrt(l.team / 24) * Math.pow(l.gpu / 256, 0.25) * (1 + bonus(l, 'lab') / 100)),
+        (Math.sqrt(l.team / 24) *
+          Math.pow(cluster(l).training / 256, 0.25) *
+          (1 + bonus(l, 'lab') / 100)),
     ),
   )
   return {

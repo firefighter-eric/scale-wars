@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Atom, Cpu, Layers3, Network, Zap, Check, LockKeyhole, ChevronRight, Timer } from 'lucide-react'
 import { branches, techs, byId, policies, plans, describe, type Tech } from '../../content/tech.ts'
+import { chips } from '../../content/compute.ts'
 import { labs } from '../../content/labs.ts'
 import { blueprint, quote, recommend } from '../simulation/research.ts'
 import { money, rate, gain, type Game, type Action, type Lab } from '../simulation/game.ts'
@@ -12,11 +13,29 @@ const rewards = [
   '吸引力 +0.22，同行免项目费且工时减少 75%。',
   '每次授权收入 $3M，同行工时减少 60%。',
 ]
-export function Research({ game, act }: { game: Game; act: (a: Action) => void }) {
+const facilities: Record<string, string> = {
+  cloud: '解锁短租云算力',
+  rack: '新订单的设备交付时间缩短一个月，最短一个月',
+  liquid: '机房散热容量 +35%',
+  ...Object.fromEntries(
+    Object.values(chips)
+      .filter((c) => c.early)
+      .map((c) => [c.early, '提前开放 ' + c.name + ' 采购']),
+  ),
+}
+export function Research({
+  game,
+  act,
+  initial,
+}: {
+  initial?: string
+  game: Game
+  act: (a: Action) => void
+}) {
   const me = game.labs[game.player]!
   const project = me.project
-  const [node, pick] = useState<Tech>(() =>
-    project ? byId.get(project.id)! : (recommend(me, 0) ?? techs[0]!),
+  const [node, pick] = useState<Tech>(
+    () => byId.get(initial ?? '') ?? (project ? byId.get(project.id)! : (recommend(me, 0) ?? techs[0]!)),
   )
   const [policy, choose] = useState(0)
   const owned = (t: Tech) => me.known.includes(t.id)
@@ -120,6 +139,7 @@ export function Research({ game, act }: { game: Game; act: (a: Action) => void }
           </small>
           <h2>{node.name}</h2>
           <strong>{describe(node)}</strong>
+          {facilities[node.id] && <p>{facilities[node.id]}</p>}
           {unlock && <p>解锁模型方案「{unlock.name}」</p>}
           <div className="links">
             前置{node.needs.length ? node.needs.map((id) => link(byId.get(id)!)) : ' · Transformer ✓'}

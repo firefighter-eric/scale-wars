@@ -16,6 +16,7 @@
 | `npm run desktop:test` | 使用已构建的 dist，在原生桌面客户端中验证交互并截图，写入 output/qa |
 | `npm run desktop:pack` | 构建本机桌面包，追加 `-- win32` 可打包 Windows x64 |
 | `npm run art:campus` | 从 Blender 源稿重建园区、校验 GLB 与生成预览，见[资源登记](../../assets/registry/bay.md) |
+| `npm run art:hall` | 用 Blender 和 Sharp 生成四种装机状态的透明机房渲染 |
 | `npm run icons` | 从原创矢量标记重新导出桌面图标 |
 
 首次运行桌面版如缺少 Electron 二进制文件，运行 `node node_modules/electron/install.js`。应用产物保存在忽略目录 output。

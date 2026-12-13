@@ -1,3 +1,4 @@
+import { installed, cluster } from '../simulation/compute.ts'
 import { useEffect, useState } from 'react'
 import {
   ArrowUpRight,
@@ -74,7 +75,12 @@ export function Hud({
   const left = rate(me) > 0 ? Math.ceil((100 - me.progress) / rate(me)) : null
   const resources = [
     { label: '现金储备', value: money(me.cash), Icon: CircleDollarSign, p: 4 },
-    { label: '集群算力', value: me.gpu + ' GPU', Icon: Cpu, p: 1 },
+    {
+      label: cluster(me).bottleneck ? '集群降频' : me.facility.order ? '集群建设中' : '集群算力',
+      value: installed(me) + ' GPU',
+      Icon: Cpu,
+      p: 1,
+    },
     { label: '研究团队', value: me.team + ' 人', Icon: UsersRound, p: 2 },
     { label: '市场份额', value: finance.share.toFixed(1) + '%', Icon: LineChart, p: 3 },
   ]

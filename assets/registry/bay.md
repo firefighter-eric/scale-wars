@@ -13,3 +13,9 @@
 使用 Blender 5.2.1 LTS，执行 `npm run art:campus`，可通过 BLENDER_BIN 指定可执行文件。仓库保留程序源稿与游戏需要的运行时资产。便于查看和手工探索的 .blend 在 .cache/art 中，重建会改写它。材质和几何见[网格工具](../source/campus/geometry.py)、[园区建筑](../source/campus/campus.py)。
 
 以米为绘制单位，Blender Z 向上，glTF Y 向上。模型包含可独立切换的 Bank0 至 Bank3、风机 Rotor、冷却风扇 Chiller、通勤车 Shuttle 与其他独立节点。量化只影响网格，父级锚点保持不变。压缩前、解码后均经 glTF Validator 检查。自动预算以模型检查脚本及[资产测试](../../tests/renderer.test.ts)为准。
+
+## 机房剖面
+
+2026-12-14 · `compute.hall` 已用于算力中心。自制机房、冷却器、工程师与管线，可随游戏分发，未使用第三方模型或图像。参见[场景源稿](../source/hall/build.py)、[灯光与相机](../source/campus/studio.py)及[导出脚本](../../tools/illustrations.ts)。
+
+执行 `npm run art:hall` 生成 .cache/art/hall.blend 及[四份透明 WebP](../runtime/hall/)。每间机房依据装机数选择一张，软件渲染也可以操作。保留独立于文字与机型的剖面，避免在管理窗口创建第二个 WebGL 上下文。

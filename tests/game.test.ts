@@ -49,7 +49,7 @@ test('算力约束、开销、融资上限与竞争市场', () => {
   assert.equal(funded.labs[0]!.cash, 185)
   assert.equal(g.labs[0]!.cash, 80)
   g.labs[0]!.cash = 1
-  assert.deepEqual(step(g, { type: 'gpu' }), g)
+  assert.deepEqual(step(g, { type: 'order', item: 'v100' }), g)
   assert.deepEqual(step(g, { type: 'team' }), g)
 })
 test('发布时机、开源追赶、付费授权、技术胜利', () => {

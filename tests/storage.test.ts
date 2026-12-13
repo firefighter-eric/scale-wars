@@ -92,7 +92,7 @@ test('存档校验拒绝不可用的运营数据和未知依赖', () => {
   for (const invalid of [
     { funding: 4 },
     { tier: -1 },
-    { gpu: 1.5 },
+    { facility: { racks: [] } },
     { score: -2 },
     { known: ['constructor'] },
     { price: 10 },

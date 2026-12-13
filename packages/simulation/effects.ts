@@ -1,0 +1,8 @@
+import { byId, type Effect } from '../../content/tech.ts'
+import type { Lab } from './game.ts'
+
+export const bonus = (l: Lab, key: Effect) =>
+  l.known.reduce((v, id) => {
+    const t = byId.get(id)!
+    return v + (t.effect === key ? t.value : 0)
+  }, 0)
