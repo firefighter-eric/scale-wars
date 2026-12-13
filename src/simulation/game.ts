@@ -1,10 +1,22 @@
+import { byId, policies, plans } from '../../content/tech.ts'
+import {
+  type Research,
+  type Disclosure,
+  emptyResearch,
+  progressResearch,
+  begin,
+  bonus,
+  blueprint,
+  opponentResearch,
+  availablePlans,
+} from './research.ts'
 import { labs, events, prices, tracks } from '../../content/labs.ts'
 
 export const limit = 120
 export const stamp = (month: number) =>
   `${2017 + Math.floor(month / 12)}.${String((month % 12) + 1).padStart(2, '0')}`
 export const money = (n: number) => (n < 0 ? '−' : '') + '$' + Math.abs(n).toFixed(1) + 'M'
-export type Lab = {
+export type Lab = Research & {
   id: number
   cash: number
   gpu: number
@@ -20,7 +32,8 @@ export type Lab = {
   streak: number
 }
 export type Game = {
-  version: 1
+  version: 2
+  disclosures: Disclosure
   month: number
   player: number
   seed: number
@@ -30,6 +43,8 @@ export type Game = {
   end: { winner: number; reason: string } | null
 }
 export type Action =
+  | { type: 'research'; id: string; policy: number }
+  | { type: 'plan'; value: number }
   | { type: 'tick' | 'gpu' | 'team' | 'fund' }
   | { type: 'allocate' | 'price' | 'track' | 'choose'; value: number }
   | { type: 'release'; open: boolean }
@@ -41,13 +56,15 @@ function report(g: Game, text: string, id = g.player) {
 
 export function start(player = 0, seed = 42): Game {
   const game: Game = {
-    version: 1,
+    version: 2,
+    disclosures: {},
     month: 0,
     player,
     seed,
     event: null,
     end: null,
     labs: labs.map(({ skill }, id) => ({
+      ...emptyResearch(),
       id,
       cash: 80,
       score: skill,
@@ -70,16 +87,25 @@ export function start(player = 0, seed = 42): Game {
   return game
 }
 
-export const capacityCost = (l: Lab) => (l.id === 2 ? 14 : 20)
+export const capacityCost = (l: Lab) =>
+  Math.round((l.id === 2 ? 14 : 20) * (1 - bonus(l, 'cost') / 100) * 10) / 10
 export const talentCost = (l: Lab) => (l.id === 6 ? 6 : 12)
+export const operatingGPU = (l: Lab) => l.gpu * (l.project ? 0.8 : 1)
 export const rate = (l: Lab) =>
   (7.8 *
     Math.sqrt((l.gpu * l.allocation) / 17920) *
     Math.pow((l.team / 24) * (l.id === 1 ? 1.25 : 1), 0.45) *
     (l.id === 5 ? 1.14 : 1) *
-    tracks[l.track]!.speed) /
+    tracks[l.track]!.speed *
+    blueprint(l).speed *
+    (1 + bonus(l, 'speed') / 100) *
+    (l.project ? 0.8 : 1)) /
   (1 + l.tier * 0.19)
-export const gain = (l: Lab) => Math.round(tracks[l.track]!.gain * (l.id === 0 ? 1.1 : 1))
+export const gain = (l: Lab) =>
+  Math.round(tracks[l.track]!.gain * (l.id === 0 ? 1.1 : 1)) +
+  bonus(l, 'gain') +
+  bonus(l, (['dense', 'reason', 'small'] as const)[l.track]!) +
+  blueprint(l).gain
 export const burn = (l: Lab) => (l.id === 9 ? 0.5 : 1) + l.team * 0.07 + (l.gpu / 128) * 0.6
 export const model = (l: Lab, next = false) => labs[l.id]!.line + '-' + (l.tier + (next ? 1 : 0))
 
@@ -89,8 +115,9 @@ export function market(g: Game) {
       ? 0
       : Math.pow(l.score, 1.45) *
         l.appeal *
+        (1 + bonus(l, 'demand') / 100) *
         prices[l.price]!.demand *
-        Math.pow((l.gpu * (100 - l.allocation)) / 100, 0.78),
+        Math.pow((operatingGPU(l) * (100 - l.allocation)) / 100, 0.78),
   )
   const total = weights.reduce((a, b) => a + b, 0) || 1
   return g.labs.map((l, i) => {
@@ -100,7 +127,8 @@ export function market(g: Game) {
       (37 + g.month * 0.65) *
       prices[l.price]!.price *
       (l.id === 4 ? 1.15 : 1) *
-      (1 - l.funding * 0.12)
+      (1 - l.funding * 0.12) *
+      (1 + bonus(l, 'revenue') / 100)
     return { share: share * 100, income, net: income - burn(l) }
   })
 }
@@ -141,6 +169,8 @@ function rival(g: Game, l: Lab, pressure: boolean) {
   if (l.progress === 0) l.track = [3, 1].includes(l.id) ? 1 : [4, 7].includes(l.id) ? 2 : 0
   l.allocation = l.cash < 24 ? 35 : l.cash > 68 ? 75 : 60
   l.price = l.cash < 18 ? 2 : pressure || [7, 4].includes(l.id) ? 0 : 1
+  opponentResearch(g, l, pressure)
+  if (l.progress === 0) l.plan = -1
   if (pressure) l.allocation = Math.min(l.allocation, 55)
 }
 
@@ -163,6 +193,14 @@ function advance(g: Game) {
       continue
     }
     l.progress = Math.min(100, l.progress + rate(l))
+    const project = l.project
+    const mode = progressResearch(g, l)
+    if (project && mode !== undefined && (l.id === g.player || mode > 0))
+      report(
+        g,
+        labs[l.id]!.name + ' · ' + byId.get(project.id)!.name + ' · ' + (policies[mode] ?? '研究完成'),
+        l.id,
+      )
   }
   if (me.cash < 0) {
     g.end = { winner: -1, reason: '现金耗尽，实验室停止运营' }
@@ -194,6 +232,27 @@ export function step(state: Game, action: Action): Game {
   const g = structuredClone(state)
   const l = g.labs[g.player]!
   switch (action.type) {
+    case 'research': {
+      const t = byId.get(action.id)
+      if (t && !l.project) {
+        begin(g, l, t, action.policy)
+        if (l.project) report(g, '立项 · ' + t.name)
+      }
+      break
+    }
+    case 'plan': {
+      const p = plans[action.value]
+      if (
+        l.progress < 100 &&
+        l.plan !== action.value &&
+        (action.value === -1 || (p && availablePlans(l).includes(p)))
+      ) {
+        const old = blueprint(l)
+        l.plan = action.value
+        if (old !== blueprint(l)) l.progress = 0
+      }
+      break
+    }
     case 'tick':
       advance(g)
       break

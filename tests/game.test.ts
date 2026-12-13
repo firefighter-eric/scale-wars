@@ -81,7 +81,7 @@ test('战略事件锁定时间，存档恢复能确定性续玩', () => {
   const loaded = restore(JSON.stringify(g))
   assert.deepEqual(step(loaded, { type: 'choose', value: 1 }), step(g, { type: 'choose', value: 1 }))
   assert.throws(() => restore('{'))
-  assert.throws(() => restore(JSON.stringify({ ...g, version: 2 })))
+  assert.throws(() => restore(JSON.stringify({ ...g, version: 99 })))
   assert.throws(() => restore(JSON.stringify({ ...g, player: 99 })))
 })
 test('出局和期限结算', () => {

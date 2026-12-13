@@ -1,3 +1,4 @@
+import { recommend } from '../src/simulation/research.ts'
 import { start, step, type Action } from '../src/simulation/game.ts'
 import { labs } from '../content/labs.ts'
 
@@ -16,6 +17,7 @@ export function simulate(player: number, seed: number, strategy: 'tech' | 'marke
   }
   for (let n = 0; n < 300 && !g.end; n++) {
     const l = g.labs[player]!
+    const target = recommend(l, strategy === 'tech' ? 2 : 3)
     if (g.event !== null)
       act({
         type: 'choose',
@@ -25,6 +27,8 @@ export function simulate(player: number, seed: number, strategy: 'tech' | 'marke
       act({ type: 'release', open: strategy === 'market' || (strategy === 'tech' && l.tier === 0) })
     else if (strategy === 'tech' && l.tier === 1 && l.track !== 1 && l.id === 1)
       act({ type: 'track', value: 1 })
+    else if (strategy !== 'baseline' && target && !l.project && l.cash > 35 && l.known.length < 7)
+      act({ type: 'research', id: target.id, policy: strategy === 'tech' ? 1 : 2 })
     else if (strategy !== 'baseline' && l.cash < 10 && l.funding < 3) act({ type: 'fund' })
     else if (strategy === 'market' && l.cash > 105 && l.gpu < 1024) act({ type: 'gpu' })
     else if (strategy === 'tech' && l.cash > 47 && l.team < 42) act({ type: 'team' })

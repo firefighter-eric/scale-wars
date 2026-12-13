@@ -1,5 +1,9 @@
 # 产品决策清单
 
+## v0.2 的起点
+
+用户选择从 Transformer 发明的年份开始。首局以 2017 年 1 月为时间原点，默认已掌握 Transformer。实际机制见[科技树](../../design/systems/research.md)。
+
 ## v0.1 的选择
 
 用户指定采用真实名称，首批十个。OpenAI、Anthropic、xAI、Google DeepMind、Qwen、DeepSeek、GLM、MiniMax 来自指定名单，Meta AI 和 Mistral AI 为本轮补选。品牌名称与虚构开局数据分开，详见[首版设计](../../design/game/season-one.md)。

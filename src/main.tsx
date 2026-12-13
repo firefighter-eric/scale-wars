@@ -1,3 +1,5 @@
+import { Research, ModelPlans } from './ui/Research.tsx'
+import { byId } from '../content/tech.ts'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -39,6 +41,7 @@ import {
   burn,
   talentCost,
   capacityCost,
+  operatingGPU,
   type Action,
 } from './simulation/game.ts'
 import { restore, saveKey } from './simulation/save.ts'
@@ -46,6 +49,7 @@ import { World } from './ui/Map.tsx'
 import { Logo } from './ui/Logo.tsx'
 import '@fontsource/space-grotesk/latin-700.css'
 import './style.css'
+import './ui/research.css'
 
 const dock = [
   ['研发中心', FlaskConical],
@@ -70,6 +74,7 @@ const titles = [
   '战略决策',
   '竞赛结算',
   '实验室排名',
+  '科技树',
 ]
 function Dialog({ title, children, close }: { title: string; children: ReactNode; close?: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -293,6 +298,8 @@ function App() {
   ]
   function dialogContent() {
     switch (page) {
+      case 14:
+        return <Research game={game} act={action} />
       case 0:
         return (
           <>
@@ -301,6 +308,17 @@ function App() {
               每月进度 +{rate(me).toFixed(1)}% · 预计发布后能力 {me.score + gain(me)}
               。切换路线会清空当前进度。
             </p>
+            <button className="choice" onClick={() => show(14)}>
+              <b>
+                <Network size={17} />
+                科技树 · 已掌握 {me.known.length}/35
+              </b>
+              {me.project && (
+                <span>
+                  {byId.get(me.project.id)!.name} · 剩 {me.project.left} 个月
+                </span>
+              )}
+            </button>
             {tracks.map((t, i) => (
               <button
                 key={i}
@@ -320,6 +338,7 @@ function App() {
                 确认清空进度并切换
               </button>
             )}
+            <ModelPlans lab={me} act={action} />
           </>
         )
       case 1:
@@ -330,7 +349,8 @@ function App() {
             <Rows
               data={[
                 ['当前集群', me.gpu + ' GPU'],
-                ['训练算力', Math.round((me.gpu * me.allocation) / 100) + ' GPU'],
+                ['科研预留', Math.round(me.gpu - operatingGPU(me)) + ' GPU'],
+                ['训练算力', Math.round((operatingGPU(me) * me.allocation) / 100) + ' GPU'],
                 ['每月净收入', money(finance.net)],
                 ['现金', money(me.cash)],
               ]}
@@ -436,6 +456,7 @@ function App() {
             </p>
             <Rows
               data={[
+                ['掌握科技', opponent.known.length + ' / 35'],
                 ['已发布模型', opponent.tier ? model(opponent) : '初代 API'],
                 ['模型能力', opponent.score + ' / 100'],
                 ['市场份额', stats[other]!.share.toFixed(1) + '%'],
@@ -467,6 +488,11 @@ function App() {
             <p>
               {lab.bonus}。点击顶部播放键，或按空格开始和暂停。1× 速度下每 2.6
               秒推进一个月。打开管理面板时暂停，关闭后恢复。
+            </p>
+            <h3>科技树</h3>
+            <p>
+              2017 年，十家实验室从 Transformer
+              出发。选择一项科技立项，再点击播放推进。研发中心可以配置已解锁的模型方案。
             </p>
             <h3>技术胜利</h3>
             <p>
@@ -519,7 +545,7 @@ function App() {
               </b>
             </button>
             <p>
-              Scale Wars v0.1 · 平行时间线 · 种子 {game.seed}
+              Scale Wars v0.2 · 平行时间线 · 种子 {game.seed}
               。所有能力、事件及经营数据均为虚构模拟，与现实机构无关。
             </p>
           </>
@@ -698,6 +724,10 @@ function App() {
           {news()}
         </div>
         <nav className="glass">
+          <button className="science" onClick={() => show(14)}>
+            <Network />
+            {me.project ? `科研 ${me.project.left}月` : '科技树'}
+          </button>
           {dock.map(([s, Icon], i) => (
             <button key={s} onClick={() => show(i)}>
               <Icon />

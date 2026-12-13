@@ -1,5 +1,7 @@
 # 游戏实现
 
+[科研组件](ui/Research.tsx)与[科研逻辑](simulation/research.ts)通过模拟指令连接。旧版存档沿用原键名，加载后迁移为 v2。
+
 | 入口 | 职责 |
 | --- | --- |
 | [main.tsx](main.tsx) · [样式](style.css) | 时间控制、管理面板、阵营选择、事件与结算 |

@@ -1,5 +1,7 @@
 # 内容与数据
 
+[科研内容表](tech.ts)定义节点、前置、分支与模型方案。存档引用稳定节点 ID。
+
 当前阵营、策略及事件集中在 [labs.ts](labs.ts)，阵营索引同时用于存档，调整顺序需迁移。
 
 未来按需创建 `labs/`、`technologies/`、`models/`、`events/`、`scenarios/`、`balance/`、`locales/` 和 `schemas/`。这里的 models 表示游戏内模型条目，不保存真实模型权重。
