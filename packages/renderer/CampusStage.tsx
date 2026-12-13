@@ -98,7 +98,7 @@ export function CampusStage({ lab, show, night, motion, active, labels, quality 
                 pins={pins}
                 onReady={loaded}
                 onFailure={fallback}
-                banks={Math.min(4, Math.ceil(lab.gpu / 128))}
+                banks={Math.min(4, lab.facility.racks.length)}
                 staff={Math.min(4, Math.floor(lab.team / 10))}
                 night={night}
                 motion={motion}

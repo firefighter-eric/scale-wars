@@ -74,6 +74,14 @@ try {
     await click('科技树')
     await wait(() => has('启动研究'), '科技树未显示')
     await click('关闭')
+    await click('算力中心')
+    await wait(() => document.querySelector('.rackStage img')?.naturalWidth > 0, '机房素材加载失败')
+    await click('新增 128 张 V100 · $20.0M')
+    await wait(() => has('2017.02 投运'), '交付时间错误')
+    await click('撤销工程 · 可退回 75% 预付款')
+    await click('确认撤销 · 退回 $15.0M')
+    await wait(() => has('$75.0M'), '退款错误')
+    await click('关闭')
     if (errors.length) throw Error(errors.join(','))
     const info = [
       innerWidth,
@@ -83,6 +91,7 @@ try {
       backgroundTab ? '静态园区 (页面隐藏)' : 'WebGL 园区',
       '地图',
       '科研',
+      '集群预订与退款',
     ].join(' / ')
     document.title = '✓ 试玩通过 · Scale Wars'
     await submit('PASS ' + info)

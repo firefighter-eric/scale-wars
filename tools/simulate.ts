@@ -1,3 +1,4 @@
+import { installed, suggestBuild } from '../packages/simulation/compute.ts'
 import { recommend } from '../packages/simulation/research.ts'
 import { start, step, type Action } from '../packages/simulation/game.ts'
 import { labs } from '../content/labs.ts'
@@ -8,7 +9,7 @@ export function simulate(player: number, seed: number, strategy: 'tech' | 'marke
     g = step(g, a)
   }
   if (strategy !== 'baseline') {
-    act({ type: 'gpu' })
+    act({ type: 'order', item: 'v100' })
     act({ type: 'allocate', value: strategy === 'tech' ? 70 : 45 })
     if (strategy === 'market') {
       act({ type: 'track', value: 2 })
@@ -18,11 +19,21 @@ export function simulate(player: number, seed: number, strategy: 'tech' | 'marke
   for (let n = 0; n < 300 && !g.end; n++) {
     const l = g.labs[player]!
     const target = recommend(l, strategy === 'tech' ? 2 : 3)
+    const build =
+      strategy !== 'baseline' &&
+      l.cash > 47 &&
+      !l.facility.order &&
+      installed(l) < (strategy === 'market' ? 1024 : 768)
+        ? suggestBuild(g, l, strategy === 'market')
+        : null
+    const powerMode = l.cash > 24 && installed(l) <= 384 ? 2 : 1
     if (g.event !== null)
       act({
         type: 'choose',
         value: strategy === 'tech' && l.cash >= 15 ? [1, 1, 0, 1, 0][g.event]! : g.event === 2 ? 1 : 0,
       })
+    else if (strategy === 'tech' && l.facility.mode !== powerMode)
+      act({ type: 'power-mode', value: powerMode })
     else if (l.progress >= 100)
       act({ type: 'release', open: strategy === 'market' || (strategy === 'tech' && l.tier === 0) })
     else if (strategy === 'tech' && l.tier === 1 && l.track !== 1 && l.id === 1)
@@ -30,9 +41,9 @@ export function simulate(player: number, seed: number, strategy: 'tech' | 'marke
     else if (strategy !== 'baseline' && target && !l.project && l.cash > 35 && l.known.length < 7)
       act({ type: 'research', id: target.id, policy: strategy === 'tech' ? 1 : 2 })
     else if (strategy !== 'baseline' && l.cash < 10 && l.funding < 3) act({ type: 'fund' })
-    else if (strategy === 'market' && l.cash > 105 && l.gpu < 1024) act({ type: 'gpu' })
+    else if (strategy === 'market' && l.cash > 105 && build) act({ type: 'order', item: build })
     else if (strategy === 'tech' && l.cash > 47 && l.team < 42) act({ type: 'team' })
-    else if (strategy === 'tech' && l.cash > 68 && l.gpu < 768) act({ type: 'gpu' })
+    else if (strategy === 'tech' && l.cash > 68 && build) act({ type: 'order', item: build })
     else act({ type: 'tick' })
   }
   if (!g.end) throw new Error('对局没有结束')

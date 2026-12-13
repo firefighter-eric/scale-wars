@@ -1,3 +1,6 @@
+import { installed, cluster } from '../simulation/compute.ts'
+import { Compute } from '../ui/Compute.tsx'
+import '../ui/compute.css'
 import { Research, ModelPlans } from '../ui/Research.tsx'
 import { byId } from '../../content/tech.ts'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
@@ -19,8 +22,6 @@ import {
   stamp,
   burn,
   talentCost,
-  capacityCost,
-  operatingGPU,
   type Action,
 } from '../simulation/game.ts'
 import { Logo } from '../ui/Logo.tsx'
@@ -96,6 +97,7 @@ export function App({ session }: { session: Session }) {
   const [running, run] = useState(false)
   const [speed, setSpeed] = useState(1)
   const [panel, show] = useState(-1)
+  const [targetTech, target] = useState<string>()
   const [other, focus] = useState(0)
   const [metric, rank] = useState(0)
   const [pick, select] = useState(game.player)
@@ -116,10 +118,12 @@ export function App({ session }: { session: Session }) {
     if (prefs.sound) playCue(a.type === 'release' ? 'milestone' : 'purchase')
     send(a)
     show(-1)
+    target(undefined)
     confirmTrack(-1)
   }
   const close = () => {
     show(-1)
+    target(undefined)
     confirmTrack(-1)
   }
   const left = rate(me) > 0 ? Math.ceil((100 - me.progress) / rate(me)) : '∞'
@@ -249,7 +253,7 @@ export function App({ session }: { session: Session }) {
   function dialogContent() {
     switch (page) {
       case 14:
-        return <Research game={game} act={action} />
+        return <Research game={game} act={action} initial={targetTech} />
       case 0:
         return (
           <>
@@ -293,27 +297,17 @@ export function App({ session }: { session: Session }) {
         )
       case 1:
         return (
-          <>
-            {training}
-            <p>调高训练比例会挤占推理算力。扩容后每月支出增加 $0.6M。</p>
-            <Rows
-              data={[
-                ['当前集群', me.gpu + ' GPU'],
-                ['科研预留', Math.round(me.gpu - operatingGPU(me)) + ' GPU'],
-                ['训练算力', Math.round((operatingGPU(me) * me.allocation) / 100) + ' GPU'],
-                ['每月净收入', money(finance.net)],
-                ['现金', money(me.cash)],
-              ]}
-            />
-            <button
-              className="main"
-              disabled={me.cash < capacityCost(me)}
-              onClick={() => action({ type: 'gpu' })}
-            >
-              扩容 128 GPU · {'$'}
-              {capacityCost(me)}M
-            </button>
-          </>
+          <Compute
+            game={game}
+            send={send}
+            study={(id) => {
+              target(id)
+              show(14)
+            }}
+            onPurchase={() => {
+              if (prefs.sound) playCue('purchase')
+            }}
+          />
         )
       case 2:
         return (
@@ -378,6 +372,7 @@ export function App({ session }: { session: Session }) {
                 ['现金储备', money(me.cash)],
                 ['服务月收入', money(finance.income)],
                 ['运营月支出', money(burn(me))],
+                ['其中 · 机房运维', money(cluster(me).cost)],
                 ['月净收入', money(finance.net)],
                 [
                   '现金可维持',
@@ -412,7 +407,8 @@ export function App({ session }: { session: Session }) {
                 ['市场份额', stats[other]!.share.toFixed(1) + '%'],
                 ['训练进度', opponent.cash < 0 ? '已退出' : Math.floor(opponent.progress) + '%'],
                 ['研究员', opponent.team + ' 人'],
-                ['集群规模', opponent.gpu + ' GPU'],
+                ['集群规模', installed(opponent) + ' GPU'],
+                ['有效训练算力', Math.round(cluster(opponent).training) + ' 等效卡'],
                 ['现金', money(opponent.cash)],
               ]}
             />

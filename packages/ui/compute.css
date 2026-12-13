@@ -1,0 +1,538 @@
+dialog:has(.compute) {
+  width: min(1016px, 96vw);
+  max-height: 94dvh;
+}
+dialog:has(.compute) .body {
+  padding: 0;
+}
+.compute {
+  display: grid;
+  grid-template-columns: 0.97fr 1.03fr;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+.compute section {
+  min-width: 0;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+}
+.machineRoom {
+  background: linear-gradient(145deg, #182e45, #0d1928 75%);
+  border-right: 1px solid var(--line);
+}
+.rackTitle,
+.rackTitle b,
+.supplier,
+.capacity > div:first-child,
+.rackSlots button,
+.modeRow,
+.modeRow span,
+.offer,
+.refund,
+.cloudRent,
+.supply {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.rackTitle,
+.supplier,
+.capacity,
+.offer,
+.modeRow {
+  font-size: 13px;
+  color: #a9bfd2;
+}
+.rackTitle b {
+  font-size: 19px;
+  color: #f2f6ff;
+  margin-right: 4px;
+}
+.rackTitle svg {
+  width: 17px;
+  height: 17px;
+}
+.rackTitle b svg {
+  color: #aeabff;
+  width: 22px;
+  height: 22px;
+}
+.rackTitle button {
+  width: 28px;
+  height: 30px;
+  border-radius: 6px;
+  background: #24384f;
+  color: white;
+}
+.rackTitle button:first-of-type {
+  margin-left: auto;
+}
+.rackStage {
+  position: relative;
+  background: radial-gradient(ellipse, #37638895, transparent 72%);
+  display: grid;
+  place-items: center;
+  flex: 1;
+}
+.rackStage img {
+  width: 100%;
+  display: block;
+  max-height: 253px;
+  aspect-ratio: 1136/652;
+  object-fit: contain;
+  filter: drop-shadow(0 9px 7px #01091399);
+}
+.rackSlots,
+.utilities {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.rackSlots button {
+  min-height: 36px;
+  color: var(--chip, #a5b6cc);
+  border: 1px dashed #39556b;
+  border-radius: 7px;
+  font-size: 13px;
+}
+.rackSlots button[style] {
+  border-style: solid;
+  background: #1a3044;
+}
+.rackSlots button[style]:disabled {
+  opacity: 0.84;
+}
+.rackSlots button[aria-pressed='true'],
+.rackSlots button:enabled:hover {
+  border-color: var(--chip, var(--mint));
+  background: #2a444f;
+}
+.rackSlots small {
+  color: #97a6ba;
+}
+.utilities {
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin: 20px 0;
+}
+.capacity b {
+  margin-left: auto;
+  font-size: 13px;
+  color: #eefaff;
+}
+.capacity svg {
+  width: 16px;
+  height: 18px;
+  color: #ffd379;
+}
+.capacity + .capacity svg {
+  color: #7dc0f0;
+}
+.capacity .progress {
+  margin-top: 8px;
+  height: 5px;
+}
+.capacity .progress i {
+  background: #ffd583;
+}
+.capacity + .capacity .progress i {
+  background: #79c4fa;
+}
+.compute .caution,
+.capacity.caution svg,
+.capacity.caution b {
+  color: #ffad87;
+}
+.capacity.caution .progress i {
+  background: #ff9668;
+}
+.modeRow,
+.supplier,
+.offer {
+  justify-content: space-between;
+}
+.modeRow svg {
+  width: 16px;
+  height: 16px;
+}
+.controlStrip {
+  display: flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: #081421;
+  border: 1px solid #22384c;
+}
+.controlStrip button {
+  padding: 7px 15px;
+  border-radius: 6px;
+  color: #afc2d7;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 30px;
+}
+.controlStrip button[aria-pressed='true'] {
+  background: #254455;
+  color: #7cf6d9;
+  box-shadow: 0 1px 4px #0002;
+}
+.compute .alloc {
+  margin: 18px 0 12px;
+}
+.roomNote {
+  font-size: 12px;
+  color: #9db3c9;
+  line-height: 1.54;
+}
+.purchase {
+  gap: 15px;
+}
+.supplier b,
+.offer b {
+  color: #f6faff;
+  font-size: 15px;
+  margin-left: 4px;
+}
+.gpuLine {
+  display: grid;
+  grid-template-columns: 1.34fr 0.82fr 0.84fr 0.93fr 1.12fr;
+  width: 100%;
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+  color: #bed0e6;
+  padding: 0 11px;
+}
+.gpuLine:first-child {
+  font-size: 12px;
+  padding-bottom: 4px;
+  color: var(--muted);
+}
+.gpuLine > :first-child {
+  text-align: left;
+}
+.gpuLine > :last-child {
+  text-align: right;
+}
+button.gpuLine,
+.supply {
+  font-size: 13px;
+  height: 43px;
+  margin-top: 4px;
+  border: 1px solid #2b3f55;
+  border-radius: 7px;
+  background: #18283c;
+}
+button.gpuLine[aria-pressed='true'],
+.supply[aria-pressed='true'],
+button.gpuLine:hover,
+.supply:hover {
+  background: #16373a;
+  border-color: var(--mint);
+  color: white;
+}
+button.gpuLine > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--chip);
+  font-size: 14px;
+}
+button.gpuLine svg {
+  width: 18px;
+  height: 18px;
+}
+button.gpuLine.unavailable {
+  color: #9eb0c6;
+}
+button.gpuLine.unavailable span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: end;
+  font-size: 12px;
+}
+button.gpuLine.unavailable span:last-child svg {
+  height: 12px;
+  width: 12px;
+}
+.previewOrder {
+  margin-top: auto;
+}
+.offer {
+  padding-top: 14px;
+  border-top: 1px solid #314358;
+}
+.offer b {
+  margin-left: 0;
+}
+.offer button {
+  color: #ffcf91;
+  font-size: 12px;
+}
+.fleetEstimate {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  padding: 12px 0 10px;
+}
+.fleetEstimate div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.fleetEstimate div:not(:first-child) {
+  margin: auto;
+}
+.fleetEstimate div:last-child {
+  margin-right: 0;
+}
+.fleetEstimate b {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #ecf5fb;
+  font-size: 13px;
+}
+.fleetEstimate svg {
+  width: 13px;
+  height: 13px;
+  color: #81baa9;
+}
+.purchase .main {
+  margin-top: 12px;
+  padding: 12px;
+}
+.supply,
+.cloudRent {
+  width: 100%;
+  text-align: left;
+  justify-content: start;
+  padding: 14px 12px;
+  min-height: 64px;
+  gap: 13px;
+}
+.supply svg,
+.cloudRent svg {
+  width: 22px;
+  color: #8bc9ff;
+}
+.supply:first-child svg {
+  color: #ffca70;
+}
+.supply b,
+.cloudRent button {
+  margin-left: auto;
+}
+.supply span,
+.cloudRent span {
+  font-size: 14px;
+  color: #e0eaf3;
+}
+.supply small,
+.cloudRent small {
+  display: block;
+  font-size: 12px;
+  color: #9eb7d3;
+}
+.cloudRent {
+  border-top: 1px solid #344c61;
+  margin-top: 10px;
+}
+.cloudRent button {
+  font-size: 13px;
+  gap: 4px;
+  color: var(--mint);
+  min-height: 33px;
+}
+.cloudRent button svg {
+  width: 14px;
+  color: inherit;
+}
+.workSite {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at top, #1c404c, #112131);
+  color: #b7cadf;
+}
+.workSite svg {
+  color: #ffc271;
+}
+.workSite h3 {
+  font-size: 19px;
+  color: #f2f7ff;
+}
+.workSite span {
+  font-size: 13px;
+}
+.workSite .progress {
+  width: 88%;
+}
+.refund {
+  padding-top: 14px;
+  justify-content: center;
+}
+.refund button {
+  min-height: 42px;
+  flex: auto;
+  color: #d0dce9;
+  background: #20364a;
+  border-radius: 8px;
+  font-size: 13px;
+}
+@media (max-height: 780px), (max-width: 950px) {
+  .compute section {
+    padding: 14px 17px;
+  }
+  dialog:has(.compute) .box header {
+    padding: 12px 17px;
+  }
+  .rackStage img {
+    max-height: 202px;
+  }
+  .utilities {
+    margin: 14px 0;
+    gap: 15px;
+  }
+  .purchase {
+    gap: 10px;
+  }
+  button.gpuLine {
+    height: 39px;
+  }
+  .modeRow,
+  .controlStrip button,
+  .supplier,
+  .rackSlots button,
+  .rackTitle,
+  .compute .alloc,
+  .capacity,
+  .capacity b,
+  .fleetEstimate b {
+    font-size: 12px;
+  }
+  .controlStrip button {
+    padding: 5px 11px;
+  }
+  .fleetEstimate {
+    padding: 10px 0;
+  }
+  .compute .alloc {
+    margin-top: 13px;
+  }
+}
+@media (max-width: 860px) {
+  .gpuLine {
+    padding: 0 6px;
+  }
+  .rackTitle,
+  .modeRow,
+  .rackTitle b {
+    gap: 4px;
+  }
+  .capacity > div:first-child {
+    gap: 3px;
+  }
+  .utilities {
+    gap: 9px;
+  }
+  .rackTitle b {
+    font-size: 16px;
+  }
+  .controlStrip button {
+    padding: 5px 8px;
+  }
+  .fleetEstimate b {
+    font-size: 11px;
+    gap: 1px;
+  }
+}
+@media (max-width: 775px) {
+  dialog:has(.compute) {
+    width: min(520px, 96vw);
+  }
+  .compute {
+    display: flex;
+    flex-direction: column;
+  }
+  .machineRoom {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .compute section {
+    padding: 13px;
+  }
+  .rackStage img {
+    max-height: 180px;
+  }
+  button.gpuLine > span:first-child {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .supply,
+  .cloudRent {
+    padding: 10px 6px;
+    gap: 6px;
+  }
+  button.gpuLine {
+    height: 43px;
+  }
+  .capacity b {
+    font-size: 11px;
+  }
+  .machineRoom .roomNote {
+    font-size: 11px;
+  }
+  .rackSlots button {
+    gap: 3px;
+  }
+  .compute .alloc {
+    font-size: 11px;
+  }
+}
+@media (max-width: 378px) {
+  .rackTitle b svg,
+  .rackSlots small,
+  .capacity svg,
+  button.gpuLine svg,
+  .modeRow svg,
+  .cloudRent > svg,
+  .supply > svg {
+    display: none;
+  }
+  .supplier {
+    flex-wrap: wrap;
+  }
+  .supplier b,
+  .offer b {
+    font-size: 13px;
+  }
+  .fleetEstimate b {
+    flex-wrap: wrap;
+    max-width: 90px;
+  }
+  .controlStrip button,
+  .modeRow span,
+  button.gpuLine {
+    font-size: 11px;
+  }
+  .rackTitle button {
+    width: 22px;
+  }
+  .utilities {
+    gap: 6px;
+  }
+  .compute section {
+    padding: 10px;
+  }
+  .offer {
+    flex-wrap: wrap;
+  }
+}

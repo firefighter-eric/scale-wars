@@ -129,7 +129,7 @@ export const events = [
     month: 6,
     title: '云厂商的独家邀约',
     body: '一笔预付款，还是一批紧缺的训练卡？两份合同只能选一份。',
-    choices: ['签下长约 · 现金 +$18M', '接收设备 · GPU +128，月支出 +$0.60M'],
+    choices: ['签下长约 · 现金 +$18M', '接收设备 · V100 +128，立即投运'],
   },
   {
     month: 22,
@@ -153,6 +153,15 @@ export const events = [
     month: 88,
     title: '产业基金开放申请',
     body: '基金提供两种互斥的支持，需即刻答复。',
-    choices: ['研发资助 · 现金 +$25M', '算力补贴 · GPU +256，月支出 +$1.20M'],
+    choices: ['研发资助 · 现金 +$25M', '算力补贴 · V100 +256，立即投运'],
   },
 ] as const
+
+// 收益递减与价格战期间的调度上限。正常经营保持各自的投资节奏。
+export const competition = {
+  appealExponent: 0.8,
+  serviceExponent: 0.65,
+  pressureAllocation: 45,
+  investmentPeriod: 11,
+  pressurePeriod: 8,
+}

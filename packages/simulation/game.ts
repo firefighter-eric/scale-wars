@@ -1,3 +1,17 @@
+import {
+  facility,
+  installed,
+  cluster,
+  placeOrder,
+  cancelOrder,
+  reserveCloud,
+  nameOf,
+  runFacility,
+  suggestBuild,
+  type ComputeAction,
+  type Facility,
+} from './compute.ts'
+import { chips, chipIds, modes, rental } from '../../content/compute.ts'
 import { byId, policies, plans } from '../../content/tech.ts'
 import {
   type Research,
@@ -10,7 +24,7 @@ import {
   opponentResearch,
   availablePlans,
 } from './research.ts'
-import { labs, events, prices, tracks } from '../../content/labs.ts'
+import { competition, labs, events, prices, tracks } from '../../content/labs.ts'
 
 export const limit = 120
 export const stamp = (month: number) =>
@@ -19,7 +33,7 @@ export const money = (n: number) => (n < 0 ? '−' : '') + '$' + Math.abs(n).toF
 export type Lab = Research & {
   id: number
   cash: number
-  gpu: number
+  facility: Facility
   team: number
   score: number
   progress: number
@@ -32,7 +46,7 @@ export type Lab = Research & {
   streak: number
 }
 export type Game = {
-  version: 2
+  version: 3
   disclosures: Disclosure
   month: number
   player: number
@@ -45,7 +59,8 @@ export type Game = {
 export type Action =
   | { type: 'research'; id: string; policy: number }
   | { type: 'plan'; value: number }
-  | { type: 'tick' | 'gpu' | 'team' | 'fund' }
+  | ComputeAction
+  | { type: 'tick' | 'team' | 'fund' }
   | { type: 'allocate' | 'price' | 'track' | 'choose'; value: number }
   | { type: 'release'; open: boolean }
 
@@ -56,7 +71,7 @@ function report(g: Game, text: string, id = g.player) {
 
 export function start(player = 0, seed = 42): Game {
   const game: Game = {
-    version: 2,
+    version: 3,
     disclosures: {},
     month: 0,
     player,
@@ -69,7 +84,7 @@ export function start(player = 0, seed = 42): Game {
       cash: 80,
       score: skill,
       team: id === 3 ? 30 : 24,
-      gpu: 256,
+      facility: facility(),
       progress: id === player ? 36 : 12 + ((seed + id * 17) % 38),
       allocation: 70,
       tier: 0,
@@ -87,13 +102,10 @@ export function start(player = 0, seed = 42): Game {
   return game
 }
 
-export const capacityCost = (l: Lab) =>
-  Math.round((l.id === 2 ? 14 : 20) * (1 - bonus(l, 'cost') / 100) * 10) / 10
 export const talentCost = (l: Lab) => (l.id === 6 ? 6 : 12)
-export const operatingGPU = (l: Lab) => l.gpu * (l.project ? 0.8 : 1)
 export const rate = (l: Lab) =>
   (7.8 *
-    Math.sqrt((l.gpu * l.allocation) / 17920) *
+    Math.sqrt((cluster(l).training * l.allocation) / 17920) *
     Math.pow((l.team / 24) * (l.id === 1 ? 1.25 : 1), 0.45) *
     (l.id === 5 ? 1.14 : 1) *
     tracks[l.track]!.speed *
@@ -106,7 +118,7 @@ export const gain = (l: Lab) =>
   bonus(l, 'gain') +
   bonus(l, (['dense', 'reason', 'small'] as const)[l.track]!) +
   blueprint(l).gain
-export const burn = (l: Lab) => (l.id === 9 ? 0.5 : 1) + l.team * 0.07 + (l.gpu / 128) * 0.6
+export const burn = (l: Lab) => (l.id === 9 ? 0.5 : 1) + l.team * 0.07 + cluster(l).cost
 export const model = (l: Lab, next = false) => labs[l.id]!.line + '-' + (l.tier + (next ? 1 : 0))
 
 export function market(g: Game) {
@@ -114,10 +126,10 @@ export function market(g: Game) {
     l.cash < 0
       ? 0
       : Math.pow(l.score, 1.45) *
-        l.appeal *
+        Math.pow(l.appeal, competition.appealExponent) *
         (1 + bonus(l, 'demand') / 100) *
         prices[l.price]!.demand *
-        Math.pow((operatingGPU(l) * (100 - l.allocation)) / 100, 0.78),
+        Math.pow(cluster(l).serviceUsed, competition.serviceExponent),
   )
   const total = weights.reduce((a, b) => a + b, 0) || 1
   return g.labs.map((l, i) => {
@@ -156,22 +168,25 @@ function rival(g: Game, l: Lab, pressure: boolean) {
     l.funding++
     l.cash += 35
   }
-  const invest = (g.month + l.id * 2) % 11 === 0
+  const invest =
+    (g.month + l.id * 2) % (pressure ? competition.pressurePeriod : competition.investmentPeriod) === 0
   if (invest && l.cash > 44) {
-    if ([1, 3, 6].includes(l.id) || l.gpu > l.team * 12) {
+    if (([1, 3, 6].includes(l.id) && l.team < 42) || installed(l) > l.team * 12) {
       l.cash -= talentCost(l)
       l.team += 6
     } else {
-      l.cash -= capacityCost(l)
-      l.gpu += 128
+      const item = suggestBuild(g, l, pressure || [4, 7].includes(l.id))
+      if (item) placeOrder(g, l, item)
     }
   }
+  l.facility.mode =
+    l.cash < 20 || cluster({ ...l, facility: { ...l.facility, mode: 1 } }).ratio < 0.82 ? 0 : 1
   if (l.progress === 0) l.track = [3, 1].includes(l.id) ? 1 : [4, 7].includes(l.id) ? 2 : 0
   l.allocation = l.cash < 24 ? 35 : l.cash > 68 ? 75 : 60
   l.price = l.cash < 18 ? 2 : pressure || [7, 4].includes(l.id) ? 0 : 1
   opponentResearch(g, l, pressure)
   if (l.progress === 0) l.plan = -1
-  if (pressure) l.allocation = Math.min(l.allocation, 55)
+  if (pressure) l.allocation = Math.min(l.allocation, competition.pressureAllocation)
 }
 
 function checkMarket(g: Game) {
@@ -184,6 +199,9 @@ function advance(g: Game) {
   if (me.progress >= 100) return
   const data = market(g)
   g.month++
+  for (const chip of chipIds) {
+    if (chips[chip].month === g.month) report(g, chips[chip].name + ' 开放采购，查看集群升级方案', -1)
+  }
   for (const l of g.labs) {
     if (l.cash < 0) continue
     l.streak = data[l.id]!.share >= 40 ? l.streak + 1 : 0
@@ -195,6 +213,12 @@ function advance(g: Game) {
     l.progress = Math.min(100, l.progress + rate(l))
     const project = l.project
     const mode = progressResearch(g, l)
+    const cloudEnding = l.facility.cloud === 1
+    const delivered = runFacility(l)
+    if (delivered && (l.id === g.player || ['h100', 'mi300x', 'b200'].includes(delivered.item)))
+      report(g, labs[l.id]!.name + ' · ' + nameOf(delivered.item) + ' 已投运', l.id)
+    if (cloudEnding && l.id === g.player) report(g, '云算力租期已结束')
+
     if (project && mode !== undefined && (l.id === g.player || mode > 0))
       report(
         g,
@@ -280,12 +304,17 @@ export function step(state: Game, action: Action): Game {
         report(g, '6 位研究员加入团队')
       }
       break
-    case 'gpu':
-      if (l.cash >= capacityCost(l)) {
-        l.cash -= capacityCost(l)
-        l.gpu += 128
-        report(g, '新增 128 张 GPU')
-      }
+    case 'order':
+      if (placeOrder(g, l, action.item, action.replace)) report(g, nameOf(action.item) + ' · 工程启动')
+      break
+    case 'cancel-order':
+      if (cancelOrder(l)) report(g, '工程已撤销，退回 75% 预付款')
+      break
+    case 'rent':
+      if (reserveCloud(l)) report(g, '云算力已接入 · ' + rental.months + ' 个月')
+      break
+    case 'power-mode':
+      if (Number.isInteger(action.value) && modes[action.value]) l.facility.mode = action.value
       break
     case 'fund':
       if (l.funding < 3) {
@@ -300,7 +329,7 @@ export function step(state: Game, action: Action): Game {
       if (g.event === 2 && !second && l.cash < 12) break
       switch (g.event) {
         case 0:
-          if (second) l.gpu += 128
+          if (second) l.facility.racks.push('v100')
           else l.cash += 18
           break
         case 1:
@@ -319,7 +348,7 @@ export function step(state: Game, action: Action): Game {
           else l.appeal += 0.8
           break
         case 4:
-          if (second) l.gpu += 256
+          if (second) l.facility.racks.push('v100', 'v100')
           else l.cash += 25
           break
       }

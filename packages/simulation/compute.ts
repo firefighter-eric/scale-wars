@@ -1,0 +1,173 @@
+import {
+  blockSize,
+  chips,
+  maxLevel,
+  modes,
+  upgrades,
+  rental,
+  type Chip,
+  type Upgrade,
+} from '../../content/compute.ts'
+import type { Game, Lab } from './game.ts'
+import { bonus } from './effects.ts'
+
+export type Build = Chip | Upgrade
+export type Order = { item: Build; replace: number | null; cost: number; left: number; total: number }
+export type Facility = {
+  racks: Chip[]
+  legacyKW: number
+  power: number
+  cooling: number
+  mode: number
+  order: Order | null
+  cloud: number
+}
+export type ComputeAction =
+  | { type: 'order'; item: Build; replace?: number }
+  | { type: 'cancel-order' | 'rent' }
+  | { type: 'power-mode'; value: number }
+
+export function facility(count = 2): Facility {
+  return {
+    racks: Array<Chip>(count).fill('v100'),
+    legacyKW: Math.max(0, count - 4) * chips.v100.kw,
+    power: 0,
+    cooling: 0,
+    mode: 1,
+    order: null,
+    cloud: 0,
+  }
+}
+export const installed = (l: Lab) => l.facility.racks.length * blockSize
+export const isChip = (id: Build): id is Chip => Object.hasOwn(chips, id)
+export const nameOf = (id: Build) => (isChip(id) ? chips[id].name : upgrades[id].name)
+export const hasAccess = (g: Game, l: Lab, c: Chip) =>
+  g.month >= chips[c].month || l.known.includes(chips[c].early)
+
+export function cluster(l: Lab) {
+  const f = l.facility
+  let train = 0,
+    serve = 0,
+    watts = 0,
+    bill = 0
+  for (const id of f.racks) {
+    const chip = chips[id]
+    train += chip.train * blockSize
+    serve += chip.serve * blockSize
+    watts += chip.kw
+    bill += chip.bill
+  }
+  const mode = modes[f.mode]!
+  const capacity = f.legacyKW + upgrades.power.base + upgrades.power.increment * f.power
+  const cooling =
+    (f.legacyKW + upgrades.cooling.base + upgrades.cooling.increment * f.cooling) *
+    (l.known.includes('liquid') ? 1.35 : 1)
+  const request = watts * mode.power
+  const ratio = Math.min(1, capacity / request, cooling / request)
+  const performance = mode.throughput * ratio
+  // Even throttled equipment still incurs its fixed equipment maintenance cost.
+  const cost = bill * (0.32 + 0.68 * mode.bill * ratio) + f.power * 0.095 + f.cooling * 0.08
+  const training = train * performance + (f.cloud > 0 ? rental.train : 0)
+  const service = serve * performance + (f.cloud > 0 ? rental.serve : 0)
+  const available = l.project ? 0.8 : 1
+  return {
+    cost,
+    capacity,
+    cooling,
+    request,
+    ratio,
+    draw: request * ratio,
+    bottleneck: ratio === 1 ? null : capacity < cooling ? 'power' : 'cooling',
+    training,
+    service,
+    trainUsed: (training * available * l.allocation) / 100,
+    serviceUsed: (service * available * (100 - l.allocation)) / 100,
+  } as const
+}
+
+export function canReplace(trade: Chip, next: Chip) {
+  return next !== trade && chips[next].tier >= chips[trade].tier
+}
+export function proposal(g: Game, l: Lab, item: Build, replace: number | null = null) {
+  const f = l.facility
+  const chip = isChip(item)
+  const data = chip ? chips[item] : upgrades[item]
+  const trade = replace === null ? undefined : f.racks[replace]
+  let issue: string | null = null
+  if (f.order) issue = '已有工程在进行'
+  else if (chip && !hasAccess(g, l, item)) issue = '供应尚未开放'
+  else if (!chip && f[item] >= maxLevel) issue = '已达最高等级'
+  else if (
+    replace !== null &&
+    (!chip || !trade || !Number.isInteger(replace) || !canReplace(trade, item))
+  )
+    issue = '请选择不同的同代或更新设备'
+  const factor = (l.id === 2 ? 0.7 : 1) * (1 - Math.min(60, bonus(l, 'cost')) / 100)
+  const cost = chip
+    ? Math.max(2, Math.round((data.cost * factor - (trade ? chips[trade].cost * 0.22 : 0)) * 10) / 10)
+    : data.cost + f[item] * 3
+  if (!issue && l.cash < cost) issue = '资金不足'
+  const total = Math.max(1, data.months - (chip && l.known.includes('rack') ? 1 : 0))
+  return { order: { item, replace, cost, total, left: total }, issue }
+}
+export function placeOrder(g: Game, l: Lab, item: Build, replace: number | null = null) {
+  if (!isChip(item) && !Object.hasOwn(upgrades, item)) return false
+  const { order, issue } = proposal(g, l, item, replace)
+  if (issue !== null) return false
+  l.cash -= order.cost
+  l.facility.order = order
+  return true
+}
+export const refund = (o: Order) => Math.floor(o.cost * 0.75 * 10) / 10
+export function cancelOrder(l: Lab) {
+  const f = l.facility
+  if (!f.order) return false
+  l.cash += refund(f.order)
+  f.order = null
+  return true
+}
+export function reserveCloud(l: Lab) {
+  if (!l.known.includes(rental.need) || l.facility.cloud > 0 || l.cash < rental.cost) return false
+  l.cash -= rental.cost
+  l.facility.cloud = rental.months
+  return true
+}
+function commission(f: Facility, order: Order) {
+  const { item, replace } = order
+  if (!isChip(item)) f[item]++
+  else if (replace !== null) f.racks[replace] = item
+  else f.racks.push(item)
+  f.order = null
+}
+export function projectLab(l: Lab, order: Order) {
+  const f = { ...l.facility, racks: [...l.facility.racks] }
+  commission(f, order)
+  return { ...l, facility: f }
+}
+export function runFacility(l: Lab) {
+  const f = l.facility
+  if (f.cloud) f.cloud--
+  const order = f.order
+  if (!order || --order.left > 0) return null
+  commission(f, order)
+  return order
+}
+
+export function suggestBuild(g: Game, l: Lab, serve = false): Build | null {
+  if (l.facility.order) return null
+  const live = cluster(l)
+  // Invest in the limiting utility before buying idle capacity.
+  if (live.bottleneck && !proposal(g, l, live.bottleneck).issue) return live.bottleneck
+  const preferred: Chip[] = serve
+    ? ['mi300x', 'b200', 'a100', 'h100', 'v100']
+    : ['b200', 'h100', 'a100', 'mi300x', 'v100']
+  for (const id of preferred) {
+    const { issue, order } = proposal(g, l, id)
+    if (issue || l.cash - order.cost < 16) continue
+    const after = cluster(projectLab(l, order))
+    if (after.ratio < 0.88 && after.bottleneck && !proposal(g, l, after.bottleneck).issue)
+      return after.bottleneck
+    if (serve ? after.service > live.service : after.training > live.training) return id
+  }
+  return null
+}

@@ -76,7 +76,7 @@ test('旧存档可迁移，损坏的科研依赖和项目不加载', () => {
     ...g,
     version: 1,
     disclosures: undefined,
-    labs: g.labs.map(({ known, project, plan, ...base }) => base),
+    labs: g.labs.map(({ known, project, plan, facility, ...base }) => ({ ...base, gpu: 256 })),
   }
   assert.deepEqual(restore(JSON.stringify(old)), g)
   g.labs[0]!.known = ['moe']
