@@ -46,3 +46,15 @@ v0.17 使用同一源稿导出[机房模型](../runtime/hall/hall.glb)与[静态
 2026-12-14 · v0.16，`audio.bay` 与 `audio.ui` 为自制音乐和音效。使用[原创乐谱](../../content/score.ts)、[合成乐器](../../packages/game-client/instruments.ts)和 [Web Audio 播放器](../../packages/game-client/sound.ts)。无第三方歌曲、音色库或采样，可随项目分发。
 
 32 小节，84 BPM。三种配器为晴湾、星潮和长波，分别对应日间、夜间与全球地图。背景音乐按需启用。六种单声道音色在本地以 24 kHz 合成，使用音高变换、左右声像和一次延迟混合。事件提示音独立于配乐音量。执行 `npm run audio:preview` 可生成约 91 秒的双声道试听 WAV。
+
+## 可编辑的海湾园区
+
+2026-12-14 · `campus.studio` 使用同一套原始网格、[昼夜光源](../source/campus/dusk.py)与[游戏内运动](../../packages/renderer/model.ts)。[取样工具](../../tools/studio.ts)读取开局和扩建战役，每秒取八个关键帧，写入建模缓存。[Blender 脚本](../source/campus/tour.py)将轴心从 Y 向上转换为 Z 向上，以每秒 24 帧还原五处镜头。两个场景的相机回到原构图，车船和吊钩仍按实际时间前进。离线水面使用程序纹理，和实时材质略有差异。
+
+运行 [art:studio](../../docs/engineering/README.md#可编辑园区) 在本地生成可编辑的 .blend。两套场景的物体与材质均在文件内。运行时无需下载或读取此工程。[工程校验与海报导出](../source/campus/review.py)在新进程中打开工程。加上 `-- --posters` 可分别导出日间开局和夜间扩建的 4K PNG，不写入源文件路径。
+
+## 海湾巡览演示
+
+2026-12-14 · `campus.reel`。以本项目的实时园区、界面及室内模型录制，片头与片尾叠加游戏标记和文字。游戏中的品牌与标记沿用各自的来源和范围。配乐从《海湾来信》的日景、地图、夜景各取八小节，并按剧情加入游戏提示音。无外部影片、配音或采样。
+
+[分镜与交互](../../tools/desktop-reel.cjs)由游戏画面生成 14 章实机演示，使用[中文解说字幕与重新编排的原声](../../tools/reel.ts)。按[工程说明](../../docs/engineering/README.md#实机演示)生成本地 MP4，不随网页或桌面包分发。

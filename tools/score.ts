@@ -45,7 +45,7 @@ export function levels(wave: Float32Array) {
   }
   return { peak, rms: Math.sqrt(sum / wave.length) }
 }
-function waveFile([left, right]: ReturnType<typeof mixdown>) {
+export function waveFile([left, right]: ReturnType<typeof mixdown>) {
   const bytes = left.length * 4
   const out = Buffer.alloc(44 + bytes)
   out.write('RIFF')

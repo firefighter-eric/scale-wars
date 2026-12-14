@@ -1,6 +1,8 @@
 import { useState, type CSSProperties } from 'react'
 import {
   Aperture,
+  Play,
+  Pause,
   Atom,
   Camera,
   Check,
@@ -28,6 +30,8 @@ type Props = {
   lab: Lab
   month: number
   slide: number
+  automatic: boolean
+  toggle?: () => void
   night: boolean
   visit: (slide: number) => void
   exit: () => void
@@ -40,6 +44,8 @@ export function Tour({
   lab,
   month,
   slide,
+  automatic,
+  toggle,
   night,
   visit,
   exit,
@@ -95,6 +101,18 @@ export function Tour({
         </div>
       </div>
       <div className="tourTools glass">
+        {toggle && (
+          <button
+            className="tourPlay"
+            aria-label={automatic ? '停止自动巡览' : '自动巡览'}
+            aria-pressed={automatic}
+            title={automatic ? '停止自动巡览 (R)' : '自动巡览 (R)'}
+            onClick={toggle}
+          >
+            {automatic ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
+            <span>{automatic ? '停止' : '自动巡览'}</span>
+          </button>
+        )}
         <button aria-label="重置取景" title="重置取景 (Home)" onClick={() => visit(slide)}>
           <Focus />
         </button>
@@ -105,7 +123,7 @@ export function Tour({
         >
           {night ? <Sun /> : <Moon />}
         </button>
-        <button aria-label="隐藏界面" title="隐藏界面 (H)，点击恢复" onClick={hide}>
+        <button aria-label="隐藏界面" title="隐藏界面 (H)，可拖动取景，轻点恢复" onClick={hide}>
           <EyeOff />
         </button>
         <button

@@ -112,7 +112,21 @@
   bottom: calc(var(--gap) + 74px);
   padding: 10px 20px;
 }
+.tourTools .tourPlay {
+  color: var(--mint);
+  min-width: 106px;
+}
+.tourTools .tourPlay[aria-pressed='true'] {
+  color: var(--mint);
+  background: #55efc421;
+}
+@media (max-width: 800px) {
+  .tourTools .tourPlay {
+    min-width: 0;
+  }
+}
 .tourRestore {
+  pointer-events: none;
   position: absolute;
   inset: 0;
   cursor: pointer;

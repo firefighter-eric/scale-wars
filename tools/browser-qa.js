@@ -250,6 +250,16 @@ try {
     await click('竞赛目标')
     await click('操作指南')
     await wait(() => has('先分配算力'), '操作指南未就绪')
+    await click('标准手柄')
+    await wait(
+      () => document.querySelector('.bindings')?.textContent.includes('巡览 Y'),
+      '手柄巡览说明缺失',
+    )
+    await click('键盘与鼠标')
+    await wait(
+      () => document.querySelector('.bindings')?.textContent.includes('R自动巡览'),
+      '键盘巡览说明缺失',
+    )
     await click('关闭')
     await click('研发中心')
     await click('均衡')
@@ -375,7 +385,7 @@ try {
       '科研实验台、路线与保留资金',
       '机房特写、预演与退款',
       '专家面谈与竞聘',
-      '指南与训练预演',
+      '指南、按键表与训练预演',
       '里程碑与图鉴',
       '声音偏好与主题',
       '单月推进',

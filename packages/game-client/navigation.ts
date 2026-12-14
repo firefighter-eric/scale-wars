@@ -134,6 +134,7 @@ function operate(command: Command) {
   if (!touring && command === 'map') return press('.switchView')
   if (!touring && command === 'tour' && !root.querySelector('.map')) return press('.tourBtn')
   const shortcuts: Partial<Record<Command, string>> = {
+    play: 'KeyR',
     rotateLeft: 'KeyQ',
     rotateRight: 'KeyE',
     zoomIn: 'Equal',

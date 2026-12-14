@@ -32,6 +32,53 @@ module.exports = async ({ win, click, js, until, shot }) => {
       console.log('layout', id, JSON.stringify(info))
     }
   }
+  if (process.argv.includes('--inputs')) {
+    await show('竞赛目标')
+    await click('.deskTabs button:last-child')
+    await read('.bindings', '自动巡览')
+    for (const [w, h] of [
+      [320, 568],
+      [390, 844],
+      [568, 320],
+      [681, 560],
+      [768, 1024],
+      [801, 600],
+      [844, 390],
+      [1024, 600],
+      [1280, 720],
+      [1440, 900],
+    ]) {
+      await size(w, h)
+      for (const pad of [false, true]) {
+        await click('.inputChoice button:' + (pad ? 'last' : 'first') + '-child')
+        await read('.bindings', pad ? '巡览 Y' : 'Home')
+        await read('.inputChoice button[aria-pressed="true"]', pad ? '标准手柄' : '键盘与鼠标')
+        assert.deepEqual(
+          await js(
+            "[...document.querySelectorAll('.inputChoice button')].map(b=>getComputedStyle(b).boxShadow!=='none')",
+          ),
+          [!pad, pad],
+        )
+        await measure(
+          '.guideText,.inputChoice,.bindings,.bindings>div,.bindings kbd,.reference,.playbook .decisionDesk',
+          '.inputChoice button,.deskTabs button',
+          w + ' ' + pad,
+        )
+        const height = await js(
+          "Math.max(...Array.from(document.querySelectorAll('.bindings dd'),el=>el.getBoundingClientRect().height))",
+        )
+        assert.ok(height < 24, w + 'px wraps keys ' + pad)
+        if ([320, 681, 1280].includes(w)) {
+          await js("document.querySelector('.reference').scrollIntoView({block:'center'})")
+          await shot('reference-' + w + (pad ? '-pad' : ''))
+        }
+      }
+    }
+    await show('关闭')
+    assert.deepEqual(issues, [])
+    console.log('Input reference QA passed')
+    return
+  }
   if (process.argv.includes('--brands')) {
     await show('游戏设置')
     await click('.qualityGroup button:nth-child(3)')
