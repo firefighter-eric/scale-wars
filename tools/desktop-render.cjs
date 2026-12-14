@@ -57,7 +57,7 @@ module.exports = async ({ win, click, js, until, shot }) => {
   await show('切换夜景')
   await shot('still-night')
   await show('园区巡览')
-  await moved(() => show('巡览人才中心'))
+  await moved(() => show('巡览人才招募'))
   await shot('still-tour')
   await show('退出巡览')
   await show('切换日景')
@@ -133,7 +133,7 @@ module.exports = async ({ win, click, js, until, shot }) => {
   }
   await show('切换夜景')
   assert.deepEqual(await check(390, 844, 'poster-portrait-night'), [])
-  await show('进入科研中心')
+  await show('进入科技树')
   await until('!!document.querySelector(".research")')
   await show('关闭')
   assert.deepEqual(await check(1440, 900, 'poster-night'), [])
@@ -146,7 +146,7 @@ module.exports = async ({ win, click, js, until, shot }) => {
     "document.querySelector('.viewport canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()",
   )
   await until("document.querySelector('.campusStage')?.dataset.render==='poster'")
-  await show('进入计算集群')
+  await show('进入算力中心')
   await until("!!document.querySelector('.workSite')")
   await until("document.querySelector('.rackStage')?.dataset.render==='live'")
   assert((await measure('hall live', '.hallLens canvas')) > 0)

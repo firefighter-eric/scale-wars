@@ -49,6 +49,14 @@ try {
   } else await wait(() => document.querySelector('[data-render="live"] canvas'), '实时场景未就绪')
   if (sessionStorage.getItem('phase') !== 'restore') {
     await click('游戏设置')
+    await wait(() => document.querySelector('.wordmark img')?.naturalWidth > 0, '观测站图标未就绪')
+    await click('炭灰')
+    await wait(
+      () =>
+        document.querySelector('main').dataset.appearance === 'night' &&
+        document.querySelector('.arena').dataset.theme === 'day',
+      '固定炭灰不应切换场景',
+    )
     await wait(() => button('背景音乐')?.ariaPressed === 'false', '配乐默认值错误')
     await click('操作音效')
     await wait(() => button('操作音效')?.ariaPressed === 'false', '音效偏好未关闭')
@@ -124,14 +132,18 @@ try {
     )
     await click('游戏设置')
     await wait(() => button('操作音效')?.ariaPressed === 'false', '音效偏好未保存')
+    await wait(() => button('炭灰')?.ariaPressed === 'true', '明暗设置未保留')
+    await click('随园区')
+    await wait(() => document.querySelector('main').dataset.appearance === 'day', '未恢复暖白界面')
     await click('读取 I')
     await click('确认')
     await wait(() => has('2017.01'), '读取失败')
     await click('切换夜景')
     await wait(() => document.querySelector('.arena')?.dataset.theme === 'night', '夜景配乐主题未更新')
+    await wait(() => document.querySelector('main').dataset.appearance === 'night', '界面未跟随夜景')
     if (backgroundTab) {
       await wait(() => document.querySelector('.campusPoster').naturalWidth > 0, '静态夜景未就绪')
-      await click('进入科研中心')
+      await click('进入科技树')
       await wait(() => document.querySelector('.research'), '静态画质未保留建筑标签入口')
       await click('关闭')
     }
@@ -140,7 +152,7 @@ try {
       await click('放大园区')
       await click('镜头复位')
       await click('园区巡览')
-      await click('巡览计算集群')
+      await click('巡览算力中心')
       await wait(() => has('2 组机柜'), '巡览未显示已装机组')
       await click('隐藏界面')
       await click('恢复界面')
@@ -261,17 +273,17 @@ try {
       '键盘巡览说明缺失',
     )
     await click('关闭')
-    await click('研发中心')
+    await click('模型研发')
     await click('均衡')
     await wait(() => has('训练 50%') && has('推理 50%'), '训练预演失败')
     await click('关闭')
-    await click('研发中心')
+    await click('模型研发')
     await wait(() => has('训练 70%'), '取消预演错误修改了训练')
     await click('训练优先')
     await click('应用训练配置')
     await click('推进一个月')
     await wait(() => has('2017.02'), '单步推进失败')
-    await click('研发中心')
+    await click('模型研发')
     await wait(() => has('训练 80%') && has('36.0%') === false, '配置未应用或训练未推进')
     await click('关闭')
     await click('实验室排名')

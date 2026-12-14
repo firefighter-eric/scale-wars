@@ -250,17 +250,14 @@ def blob(x, y, z, rx, ry, rz, c, n=7):
 
 
 def mark(x, y, z, w, material="cyan", side=False):
-    # Scale Wars crest, mounted on a facade. Points are counter-clockwise as seen from the bay.
-    for points in [
-        [(0, 0), (8, 0), (25, 29), (17, 29)],
-        [(12, 0), (20, 0), (31, 18), (27, 25)],
-        [(24, 0), (34, 0), (38, 7), (33, 15)],
-    ]:
+    from observatory import contours
+
+    for points in contours(18):
         vertices = []
         for a, b in points:
-            s = (a - 19) * w / 38
+            s = (a - 49) * w / 98
             vertices.append(
-                (x if side else x + s, y + s if side else y, z + (b - 14.5) * w / 38)
+                (x if side else x + s, y + s if side else y, z + (b - 39) * w / 98)
             )
         mesh(vertices, [tuple(range(len(vertices)))], material)
 

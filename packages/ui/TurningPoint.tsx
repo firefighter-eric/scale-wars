@@ -1,4 +1,4 @@
-import { ArrowRight, Banknote, ChevronRight, GitBranch, TriangleAlert } from 'lucide-react'
+import { ArrowRight, Banknote, Send, GitBranch, TriangleAlert } from 'lucide-react'
 import { useState, useMemo, useLayoutEffect, useRef } from 'react'
 import { launchReport } from '../simulation/launch.ts'
 import type { ScenePreferences } from '../renderer/SceneGuard.tsx'
@@ -14,7 +14,7 @@ import {
   percent,
   Ribbon,
   Delta,
-  signed,
+  NetChange,
   duration,
   tone,
   type DecisionProps,
@@ -89,7 +89,7 @@ export function TurningPoint({ game, act, prefs }: DecisionProps & { prefs: Scen
         ) : (
           <>
             <div className="launchTools">
-              <h3>{decision ? '选择一份方案' : '选择发布策略'}</h3>
+              <h3>{decision ? '点选即执行' : '点选即发布'}</h3>
               {report && !report.won && <ImpactButton report={report} open={() => expand(true)} />}
             </div>
             {[0, 1].map((i) => {
@@ -123,7 +123,7 @@ export function TurningPoint({ game, act, prefs }: DecisionProps & { prefs: Scen
                       {!event && (i ? <GitBranch size={17} /> : <Banknote size={17} />)}
                       {title}
                     </span>
-                    <ChevronRight size={16} />
+                    <Send size={16} />
                   </b>
                   <span>{detail}</span>
                   {blocked ? (
@@ -141,14 +141,7 @@ export function TurningPoint({ game, act, prefs }: DecisionProps & { prefs: Scen
                           bad={outcome.share < now.share}
                         />
                       )}
-                      {now.net !== outcome.net && (
-                        <Delta
-                          label="月净额"
-                          a={signed(now.net)}
-                          b={signed(outcome.net)}
-                          bad={outcome.net < now.net}
-                        />
-                      )}
+                      {now.net !== outcome.net && <NetChange before={now.net} after={outcome.net} />}
                       {event && now.months !== outcome.months && (
                         <Delta
                           label="训练剩余"
@@ -168,7 +161,7 @@ export function TurningPoint({ game, act, prefs }: DecisionProps & { prefs: Scen
                 </button>
               )
             })}
-            <p>点选后立即生效。预演按当前市场估算，后续经营会随同行策略变化。</p>
+            <p>预演按当前市场估算，后续经营会随同行策略变化。</p>
           </>
         )}
       </div>

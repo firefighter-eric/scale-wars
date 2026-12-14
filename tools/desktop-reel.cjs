@@ -47,14 +47,14 @@ module.exports = async (tools) => {
       const layer=document.createElement('div')
       layer.id='filmTitle'
       layer.style.cssText='position:fixed;inset:0;pointer-events:none;color:white;display:flex;flex-direction:column;justify-content:flex-end;padding:0 68px 68px;z-index:30;background:linear-gradient(15deg,#031320f2 1%,#03132080 25%,#03132000 53%)'
-      const mark=document.querySelector('.brand svg').cloneNode(true)
-      mark.style.cssText='width:62px;height:54px;color:#62f2c5;margin-right:17px'
+      const mark=document.createElement('img')
+      mark.src=document.querySelector('link[rel=icon]').href
+      mark.style.cssText='width:62px;height:62px;margin-right:17px'
       const word=document.createElement('div')
-      word.style.cssText='display:flex;align-items:center;font-weight:700;letter-spacing:-.075em;font-size:74px;line-height:1.1'
+      word.style.cssText='display:flex;align-items:center;font-weight:700;letter-spacing:-.035em;font-size:74px;line-height:1.1'
       word.append(mark)
       const text=document.createElement('span')
-      text.style.cssText='transform:skewX(-10deg)'
-      text.innerHTML='SCALE <span style="color:#62f2c5">WARS</span>'
+      text.textContent='SCALE WARS'
       word.append(text)
       const tag=document.createElement('div')
       tag.style.cssText='margin-top:14px;font-size:22px;letter-spacing:.14em;color:#e6f5fe;font-weight:600'
@@ -170,7 +170,7 @@ module.exports = async (tools) => {
     await segment('forecast', 71)
     await show('返回发布策略')
     await click('[data-choice="0"]')
-    await show('研发中心')
+    await show('模型研发')
     await slider('.trainingLab input[type=range]', 90)
     await segment('training', 74)
     await click('.trainingLab .main')
@@ -194,7 +194,7 @@ module.exports = async (tools) => {
     await until("document.querySelector('.campusStage').dataset.growth==='2-2-2-2'")
     await segment('grow', 85.5)
     await show('园区巡览')
-    await show('巡览计算集群')
+    await show('巡览算力中心')
     await show('自动巡览')
     await segment('crane', 89)
     await click('.tourTools button[aria-label="切换夜景"]')

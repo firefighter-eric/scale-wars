@@ -294,7 +294,7 @@ def hq():
             floor(-3.6, 4.54, 9.69, 11.1, 7.86, 1.74)
             box(-3.6, 4.54, 11.48, 11.69, 8.42, 0.18, "chalk", 0.56, 0.072)
             box(-3.6, 4.54, 11.583, 10.94, 7.78, 0.05, "trim", 0.39)
-            # Vertical ceramic sun fins and the two faces of the illuminated crest.
+            # Ceramic sun fins and the illuminated observatory sign.
             for x in [-8.82, -8.35, -7.88, -7.41, -6.94]:
                 box(x, 0.474, 9.61, 0.11, 0.45, 3.46, "shell")
             for y in [5.77, 6.25, 6.73, 7.21]:
@@ -302,9 +302,13 @@ def hq():
             box(-2.7, 0.36, 9.72, 4.1, 0.43, 3.59, "ink", 0.14, 0.045)
             box(-2.7, 0.115, 9.72, 3.86, 0.08, 3.35, "dark")
             box(2.02, 2.86, 9.72, 0.39, 3.49, 3.59, "ink", 0.14)
+            # Side elevation continues the window rhythm instead of a second sign.
+            for i in range(4):
+                box(2.23, 1.56 + i * 0.84, 9.73, 0.13, 0.73, 3.47, "pane")
+                box(2.31, 1.13 + i * 0.84, 9.72, 0.11, 0.09, 3.5, "shell")
+            box(2.32, 2.83, 9.72, 0.1, 3.49, 0.18, "shell")
         with group("Identity"):
-            mark(-2.7, 0.059, 9.71, 2.94)
-            mark(2.231, 2.83, 9.72, 2.59, "ice", True)
+            mark(-2.7, 0.059, 9.71, 2.61)
             # Edge lights are recoloured together with the crest in the real-time scene.
             box(-3.6, 0.323, 11.376, 10.62, 0.033, 0.082, "cyan")
             box(2.247, 4.54, 11.376, 0.04, 7.14, 0.082, "cyan")

@@ -1,6 +1,6 @@
 import { useId, useMemo, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { labs } from '../../content/labs.ts'
+import { labs, victory } from '../../content/labs.ts'
 import { stamp, money, type Game } from '../simulation/game.ts'
 import { level, recorded, milestones, type Metric } from '../simulation/recap.ts'
 import { percent } from './DecisionKit.tsx'
@@ -19,12 +19,14 @@ export function CampaignChart({
   game,
   opponent,
   metrics = standard,
+  initialMetric,
 }: {
   game: Game
   opponent: number
   metrics?: Metric[]
+  initialMetric?: Metric
 }) {
-  const [metric, choose] = useState<Metric>(metrics[0]!)
+  const [metric, choose] = useState<Metric>(initialMetric ?? metrics[0]!)
   const series = useMemo(() => recorded(game, metric), [game, metric])
   const [index, set] = useState(-1)
   const id = useId()
@@ -73,7 +75,14 @@ export function CampaignChart({
     <section className="campaignChart">
       <div className="chartTabs">
         {metrics.map((k) => (
-          <button key={k} aria-pressed={metric === k} onClick={() => choose(k)}>
+          <button
+            key={k}
+            aria-pressed={metric === k}
+            onClick={() => {
+              choose(k)
+              set(-1)
+            }}
+          >
             {labels[k]}
           </button>
         ))}
@@ -116,36 +125,71 @@ export function CampaignChart({
           >
             <defs>
               <linearGradient id={id} x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0" stopColor="#5cddc1" stopOpacity=".33" />
-                <stop offset="1" stopColor="#5cddc1" stopOpacity=".01" />
+                <stop offset="0" stopColor="var(--gain)" stopOpacity=".33" />
+                <stop offset="1" stopColor="var(--gain)" stopOpacity=".01" />
               </linearGradient>
             </defs>
             {[20, 60, 100, 140].map((v) => (
               <path
                 key={v}
                 d={'M10 ' + v + 'H490'}
-                stroke="#284156"
+                stroke="var(--line)"
                 strokeWidth={1}
                 strokeDasharray="3 3"
               />
             ))}
-            {negative < 0 && <path d={'M10 ' + y(0) + 'H490'} stroke="#96a7b4" strokeWidth={1} />}
+            {metric === 'shares' && initialMetric === 'shares' && (
+              <g className="winningMonths">
+                <rect
+                  x={x(Math.max(0, last - victory.streak + 1))}
+                  y="10"
+                  width={490 - x(Math.max(0, last - victory.streak + 1))}
+                  height="130"
+                  fill="var(--gain)"
+                  opacity="0.13"
+                />
+                <path
+                  d={'M10 ' + y(victory.share) + 'H490'}
+                  stroke="var(--gain)"
+                  strokeDasharray="5 4"
+                />
+              </g>
+            )}
+            {negative < 0 && <path d={'M10 ' + y(0) + 'H490'} stroke="var(--muted)" strokeWidth={1} />}
             <path d={path(main) + 'L490 140H10Z'} fill={'url(#' + id + ')'} />
             {rivals && (
               <path
                 d={path(secondary)}
-                stroke="#ffbd74"
+                stroke="var(--ochre)"
                 fill="none"
                 strokeWidth={2.7}
                 strokeDasharray="6 3"
               />
             )}
-            <path d={path(main)} stroke="#68f0ca" strokeLinejoin="round" fill="none" strokeWidth={3.2} />
-            <path d={'M' + x(cursor) + ' 6V150'} stroke="#a8c5e8" strokeDasharray="4 3" />
+            <path
+              d={path(main)}
+              stroke="var(--gain)"
+              strokeLinejoin="round"
+              fill="none"
+              strokeWidth={3.2}
+            />
+            <path d={'M' + x(cursor) + ' 6V150'} stroke="var(--muted)" strokeDasharray="4 3" />
             {rivals && (
-              <circle cx={x(cursor)} cy={y(secondary[cursor]!)} r={5} fill="#ffbd74" stroke="#081625" />
+              <circle
+                cx={x(cursor)}
+                cy={y(secondary[cursor]!)}
+                r={5}
+                fill="var(--ochre)"
+                stroke="var(--paper)"
+              />
             )}
-            <circle cx={x(cursor)} cy={y(main[cursor]!)} r={5.5} fill="#62eccc" stroke="#eafffb" />
+            <circle
+              cx={x(cursor)}
+              cy={y(main[cursor]!)}
+              r={5.5}
+              fill="var(--gain)"
+              stroke="var(--paper)"
+            />
           </svg>
           <div className="chartDates">
             <span>{stamp(series[0]!.month)}</span>

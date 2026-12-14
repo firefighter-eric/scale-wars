@@ -56,7 +56,7 @@ module.exports = async ({ win, click, js, until, shot }) => {
   await key('E')
   assert(!(await active()))
   await key('R')
-  await show('巡览计算集群')
+  await show('巡览算力中心')
   assert(!(await active()))
   const issues = []
   for (const [w, h] of [

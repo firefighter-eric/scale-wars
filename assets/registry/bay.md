@@ -8,12 +8,14 @@
 | campus.poster | 同一工程的 Cycles 正交渲染导出为 [WebP](../runtime/campus.webp)，加载中或关闭 3D 时显示，不代表动态机柜数量 |
 | campus.posterVariants | v0.13 自制，沿用上述 Blender 工程。横屏[夜景](../runtime/campus-night.webp)和竖屏[日景](../runtime/campus-tall.webp)、[夜景](../runtime/campus-night-tall.webp)，支持离线使用。材质、补光和构图仅用于静态图 |
 | campus.shore | [海岸轮廓](../source/campus/coast.py)计算[水深纹理](../runtime/shore.png)，用于着色器中的浅海与泡沫 |
-| hud.dock | [矢量绘制](../../packages/ui/DockArt.tsx)，六个经营入口 |
+| hud.dock | [矢量绘制](../../packages/ui/DockArt.tsx)，六个经营入口，前四个也用于建筑标签 |
 | audio.ui | [Web Audio 合成](../../packages/game-client/sound.ts)，首次交互启用，设置中可关闭 |
 
 使用 Blender 5.2.1 LTS，执行 `npm run art:campus`，可通过 BLENDER_BIN 指定可执行文件。仓库保留程序源稿与游戏需要的运行时资产。便于查看和手工探索的 .blend 在 .cache/art 中，重建会改写它。材质和几何见[网格工具](../source/campus/geometry.py)、[园区建筑](../source/campus/campus.py)。
 
 以米为绘制单位，Blender Z 向上，glTF Y 向上。模型包含可独立切换的 Bank0 至 Bank3、风机 Rotor、冷却风扇 Chiller、通勤车 Shuttle 与其他独立节点。量化只影响网格，父级锚点保持不变。压缩前、解码后均经 glTF Validator 检查。自动预算以模型检查脚本及[资产测试](../../tests/renderer.test.ts)为准。
+
+v0.26 将总部标牌改为[观测站](../source/campus/observatory.py)轮廓。正面使用阵营灯色，侧面恢复窗格。园区模型含 120,144 个三角形，压缩后 1,762,076 字节。静态横竖屏日夜渲染和使用同一标牌的场景同步导出。
 
 ## 日历台钟
 

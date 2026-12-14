@@ -1,3 +1,4 @@
+import { victory } from '../../content/labs.ts'
 import { snapshot, type Game, type LedgerEntry } from './game.ts'
 
 export type Metric = 'scores' | 'shares' | 'cash' | 'net' | 'gpu' | 'team' | 'known'
@@ -9,6 +10,16 @@ export const level = (p: LedgerEntry, metric: Metric, lab: number) =>
   metric === 'scores' || metric === 'shares' ? p[metric][lab]! : p[metric]
 export const highPoint = (values: number[]) => values.indexOf(Math.max(...values))
 export const lowPoint = (values: number[]) => values.indexOf(Math.min(...values))
+// Use the winning lab and the same precedence as the monthly settlement.
+// Localized reason strings and the player's losing strategy cannot select the chart.
+export function resultMetric(g: Game): 'scores' | 'cash' | 'shares' {
+  if (!g.end) return 'scores'
+  const winner = g.labs[g.end.winner]
+  if (!winner) return 'cash'
+  if (winner.score >= victory.score) return 'scores'
+  return winner.streak >= victory.streak && winner.cash >= victory.cash ? 'shares' : 'scores'
+}
+
 export function closestPeer(g: Game) {
   if (g.end && g.end.winner >= 0 && g.end.winner !== g.player) return g.end.winner
   return g.labs

@@ -5,6 +5,7 @@ type Preferences = {
   watch: number | null
   halt: boolean
   night: boolean
+  appearance: 'auto' | 'day' | 'night'
   tips: boolean
   labels: boolean
   motion: boolean
@@ -20,6 +21,7 @@ function defaults(): Preferences {
     watch: null,
     halt: true,
     night: false,
+    appearance: 'auto',
     tips: true,
     labels: true,
     sound: true,
@@ -36,6 +38,7 @@ function read() {
     const stored = JSON.parse(localStorage.getItem(prefsKey) ?? '{}')
     for (const key of ['night', 'labels', 'motion', 'sound', 'music', 'muted', 'tips', 'halt'] as const)
       if (typeof stored[key] === 'boolean') value[key] = stored[key]
+    if (['auto', 'day', 'night'].includes(stored.appearance)) value.appearance = stored.appearance
     if (Number.isInteger(stored.volume) && stored.volume >= 0 && stored.volume <= 100)
       value.volume = stored.volume
     if (Number.isInteger(stored.watch) && labs[stored.watch]) value.watch = stored.watch

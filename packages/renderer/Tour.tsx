@@ -1,3 +1,4 @@
+import { ink } from '../ui/ink.ts'
 import { useState, type CSSProperties } from 'react'
 import {
   Aperture,
@@ -81,7 +82,7 @@ export function Tour({
     window.setTimeout(() => setStatus(null), 2000)
   }
   return (
-    <div className="tour" style={{ '--spot': here.color } as CSSProperties}>
+    <div className="tour" style={{ '--spot': ink(here.color) } as CSSProperties}>
       <div className="tourStory glass" aria-live="polite">
         <div className="tourDate">
           <i /> {stamp(month)} · 已暂停
@@ -160,7 +161,7 @@ export function Tour({
               key={title}
               aria-label={'巡览' + title}
               aria-pressed={slide === i}
-              style={{ '--spot': color } as CSSProperties}
+              style={{ '--spot': ink(color) } as CSSProperties}
               onClick={() => visit(i)}
             >
               <Icon />

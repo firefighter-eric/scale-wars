@@ -1,3 +1,4 @@
+import { ink } from './ink.ts'
 import { useState, type CSSProperties } from 'react'
 import {
   ArrowDownRight,
@@ -28,7 +29,7 @@ import arctic from '../../assets/runtime/regions/regions-1.webp'
 import sea from '../../assets/runtime/regions/regions-2.webp'
 import city from '../../assets/runtime/regions/regions-3.webp'
 export const regionArt = { reykjavik: arctic, singapore: sea, saopaulo: city }
-const accent = (id: Region) => ({ '--accent': regions[id].color }) as CSSProperties
+const accent = (id: Region) => ({ '--accent': ink(regions[id].color) }) as CSSProperties
 type TenderProps = {
   game: Game
   initial?: Region

@@ -41,7 +41,7 @@ dialog:has(.research) .box header {
 .atlasBar {
   padding: 10px 19px;
   border-bottom: 1px solid var(--line);
-  background: #0d192a;
+  background: var(--paper);
 }
 .atlasBar .atlasStats {
   gap: 20px;
@@ -52,21 +52,21 @@ dialog:has(.research) .box header {
   font-size: 14px;
 }
 .atlasStats span {
-  color: #ffda92;
+  color: var(--ochre);
 }
 .atlasSearch,
 .toggleAvailable,
 .policyOptions button,
 .reserveOptions button {
-  border: 1px solid #334960;
-  background: #192b3e;
-  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel-bg);
+  border-radius: 6px;
   padding: 0 10px;
   min-height: 34px;
 }
 .atlasSearch {
   width: clamp(200px, 22vw, 280px);
-  background: #091626;
+  background: var(--well);
   color: var(--muted);
 }
 .atlasSearch input {
@@ -75,19 +75,19 @@ dialog:has(.research) .box header {
   border: 0;
   flex: 1;
   width: 0;
-  color: white;
+  color: var(--ink);
 }
 .atlasSearch input::-webkit-search-cancel-button {
   display: none;
 }
 .atlasSearch:focus-within {
-  border-color: var(--mint);
+  border-color: var(--gain);
 }
 .atlasActivity {
   margin-left: auto;
 }
 .atlasActivity button {
-  color: var(--mint);
+  color: var(--gain);
 }
 .atlasActivity span {
   color: var(--muted);
@@ -96,9 +96,9 @@ dialog:has(.research) .box header {
   width: 16px;
 }
 .atlasActivity .routeLink {
-  color: #ffcf84;
+  color: var(--ochre);
   padding-left: 10px;
-  border-left: 1px solid #3b4c65;
+  border-left: 1px solid var(--line);
 }
 .atlasBody {
   display: grid;
@@ -111,27 +111,27 @@ dialog:has(.research) .box header {
   grid-template-rows: repeat(10, minmax(0, 1fr));
   gap: 3px;
   padding: 8px;
-  background: #101e2e;
+  background: var(--paper);
   border-right: 1px solid var(--line);
 }
 .scienceFields button {
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 6px;
   padding: 0 8px 0 0;
   justify-content: flex-start;
-  color: #c1d4e8;
+  color: var(--text);
   gap: 5px;
   font-weight: 600;
 }
 .scienceFields button img {
   width: clamp(36px, 6.25dvh, 51px);
   height: auto;
-  filter: drop-shadow(0 3px 4px #040b19b3);
+  filter: drop-shadow(0 3px 3px #171f211c);
 }
 .scienceFields button small {
   margin-left: auto;
   font-weight: 500;
-  color: #88a2bf;
+  color: var(--muted);
   font-size: 12px;
 }
 .scienceFields button:hover:not(:disabled),
@@ -155,7 +155,7 @@ dialog:has(.research) .box header {
   background:
     radial-gradient(#47648345 0.85px, transparent 0.95px) center/16px 16px,
     radial-gradient(ellipse at 50% 0%, var(--wash), transparent 68%),
-    #081526;
+    var(--panel-bg);
 }
 .scienceRoot,
 .scienceLegend {
@@ -170,7 +170,7 @@ dialog:has(.research) .box header {
   font-size: 13px;
   font-weight: bold;
   color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 6%, #0c182a);
+  background: color-mix(in srgb, var(--accent) 6%, var(--paper));
   border: 1px solid var(--tint);
   padding: 1px 13px;
   border-radius: 99px;
@@ -189,16 +189,15 @@ dialog:has(.research) .box header {
 }
 .wires path {
   fill: none;
-  stroke: #405b76;
+  stroke: var(--muted);
   stroke-width: 1.6;
 }
 .wires .illuminated {
   stroke: var(--accent);
   stroke-width: 2.4;
-  filter: drop-shadow(0 0 4px var(--tint));
 }
 .wires .connected {
-  stroke: #58d4a5;
+  stroke: var(--gain);
 }
 .scienceNode {
   position: absolute;
@@ -206,65 +205,71 @@ dialog:has(.research) .box header {
   width: 30%;
   height: 10.15%;
   max-width: 185px;
-  border-radius: 9px;
+  border-radius: 6px;
   flex-direction: column;
-  border: 1px solid #34485f;
+  border: 1px solid var(--line);
   gap: 3px;
-  background: linear-gradient(#192c42, #112337);
-  box-shadow: 0 4px 10px #0003;
+  background: var(--well);
+  box-shadow: 0 2px 2px #15170812;
   font-size: clamp(12px, 1.05vw, 15px);
-  color: #bfd1e3;
+  color: var(--text);
 }
 .scienceNode small {
-  color: #94abc1;
+  color: var(--text);
   font-size: 12px;
 }
 .scienceNode b {
   line-height: 1.25;
 }
+.scienceNode.locked {
+  background: var(--panel-bg);
+}
+.scienceNode.owned {
+  background: var(--positive-bg);
+}
+.scienceNode.working {
+  background: var(--warm-bg);
+}
 .scienceNode.ready {
-  color: white;
-  border-color: #69bcfb;
+  color: var(--ink);
+  border-color: var(--sea);
 }
 .scienceNode.ready small,
 .scienceLegend span:first-child {
-  color: #8ecff9;
+  color: var(--ink);
 }
 .scienceNode.owned,
 .scienceNode.owned small,
 .scienceLegend span:last-child {
-  color: var(--mint);
-  border-color: #3e9884;
+  color: var(--gain);
+  border-color: var(--gain);
 }
 .scienceNode.working,
 .scienceNode.working small {
-  color: #ffd78c;
-  border-color: #ffbf55;
+  color: var(--ochre);
+  border-color: var(--ochre);
 }
-.scienceNode.onPath {
+.scienceNode.locked.onPath {
   border-color: var(--tint);
-  color: #f4faff;
+  color: var(--ink);
 }
-.scienceNode[aria-pressed='true'],
+.atlasNetwork .scienceNode[aria-pressed='true'],
 .scienceNode:hover:not(:disabled) {
-  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 23%, #11263a), #102232);
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--primary);
   box-shadow:
-    0 0 0 2px var(--wash),
-    0 0 24px var(--wash),
-    inset 0 0 14px var(--wash);
+    0 0 0 1.5px var(--primary),
+    var(--lift);
 }
 .scienceNode[aria-pressed='true'] small {
   color: inherit;
 }
 .scienceNode small .cross,
 .scienceLegend span:nth-child(3) {
-  color: #b7a4ff;
+  color: var(--iris);
 }
 .atlasNetwork .scienceLegend {
   bottom: 0.85%;
-  color: #9eb4cc;
+  color: var(--text);
   font-size: 11px;
   gap: 17px;
 }
@@ -282,10 +287,10 @@ dialog:has(.research) .box header {
   color: var(--muted);
 }
 .scienceResults button {
-  background: #13253a;
-  border: 1px solid #2d425c;
+  background: var(--panel-bg);
+  border: 1px solid var(--line);
   padding: 4px 12px 4px 5px;
-  border-radius: 8px;
+  border-radius: 6px;
   width: 100%;
   margin: 6px 0;
   min-height: 45px;
@@ -304,7 +309,7 @@ dialog:has(.research) .box header {
 .scienceResults small {
   display: block;
   font-size: 12px;
-  color: #9fb4ca;
+  color: var(--text);
   margin-top: 3px;
 }
 .scienceResults span + span {
@@ -313,7 +318,7 @@ dialog:has(.research) .box header {
 }
 .scienceDetail {
   border-left: 1px solid var(--line);
-  background: linear-gradient(0deg, #0f1b2a, #132338);
+  background: linear-gradient(0deg, var(--paper), var(--panel-bg));
   overflow: auto;
   scrollbar-width: thin;
   display: flex;
@@ -329,7 +334,7 @@ dialog:has(.research) .box header {
       color-mix(in srgb, var(--accent) 22%, transparent),
       transparent 69%
     ),
-    linear-gradient(110deg, #142a3a66, #0d1927);
+    linear-gradient(110deg, var(--haze), var(--panel-bg));
   border-bottom: 1px solid var(--tint);
   padding: 6px 14px 6px 5px;
   gap: 2px;
@@ -337,7 +342,7 @@ dialog:has(.research) .box header {
 .scienceHero img {
   width: clamp(94px, 14dvh, 126px);
   height: auto;
-  filter: drop-shadow(0 5px 7px #0006);
+  filter: drop-shadow(0 3px 3px #171f211c);
 }
 .scienceHero h2 {
   font-size: clamp(18px, 1.5vw, 23px);
@@ -345,7 +350,7 @@ dialog:has(.research) .box header {
   margin: 5px 0;
 }
 .scienceHero small {
-  color: #a8bed8;
+  color: var(--text);
   font-size: 12px;
 }
 .scienceHero b,
@@ -363,12 +368,12 @@ dialog:has(.research) .box header {
 }
 .scienceText p {
   margin: 0;
-  color: #d0e0f5;
+  color: var(--ink);
   line-height: 1.7;
   font-size: 14px;
 }
 .unlocks {
-  color: #ffce76;
+  color: var(--ochre);
   font-weight: 600;
 }
 .relations {
@@ -386,26 +391,26 @@ dialog:has(.research) .box header {
   flex-wrap: wrap;
 }
 .relations button {
-  background: #1e354b;
+  background: var(--inset);
   border-radius: 5px;
   padding: 5px 5px 5px 8px;
   gap: 3px;
   font-size: 12px;
 }
 .relations button svg:last-child {
-  color: #8099b0;
+  color: var(--muted);
 }
 .scienceText .researchQuote {
-  border-block: 1px solid #2e4259;
+  border-block: 1px solid var(--line);
   justify-content: space-between;
   padding: 13px 0;
   margin-top: auto;
 }
 .researchQuote span:nth-child(2) {
-  color: #ffda8e;
+  color: var(--ochre);
 }
 .researchQuote span:last-child {
-  color: #9fc4eb;
+  color: var(--text);
   font-size: 12px;
 }
 .researchQuote svg {
@@ -424,14 +429,14 @@ dialog:has(.research) .box header {
   padding: 6px 2px;
 }
 .scienceNote {
-  color: #a4bad1;
+  color: var(--text);
   line-height: 1.55;
 }
 .scienceNote svg {
   vertical-align: middle;
 }
 .scienceNote.amber {
-  color: #ffc673;
+  color: var(--ochre);
 }
 .scienceDetail .main {
   margin: 0;
@@ -442,10 +447,10 @@ dialog:has(.research) .box header {
 .underway {
   margin-top: auto;
   padding: 15px;
-  background: #53f7d417;
-  color: var(--mint);
+  background: var(--mist);
+  color: var(--gain);
   font-weight: 600;
-  border-radius: 9px;
+  border-radius: 6px;
 }
 .underway .progress {
   margin: 12px 0;
@@ -458,7 +463,7 @@ dialog:has(.research) .box header {
   justify-content: space-between;
 }
 .policyLabel small {
-  color: #94abc5;
+  color: var(--text);
   font-size: 12px;
 }
 .routePlan {
@@ -496,13 +501,13 @@ dialog:has(.research) .box header {
   place-items: center;
   width: 19px;
   height: 19px;
-  background: #293d53;
+  background: var(--inset);
   border-radius: 50%;
-  color: #bdcee1;
+  color: var(--text);
 }
 .routeStages span {
   margin-left: auto;
-  color: #9fb2ca;
+  color: var(--text);
   white-space: nowrap;
 }
 .routeStages li:last-child button {
@@ -510,7 +515,7 @@ dialog:has(.research) .box header {
   font-weight: 700;
 }
 .abandon {
-  color: #ffb18a;
+  color: var(--ochre);
   padding: 4px 0;
 }
 @media (max-height: 775px) {
@@ -658,8 +663,8 @@ dialog:has(.research) .box header {
     justify-content: flex-start;
     padding: 10px 15px;
     font-size: 13px;
-    color: var(--mint);
-    background: #0e1e2d;
+    color: var(--gain);
+    background: var(--paper);
   }
   .scienceFields {
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -741,18 +746,18 @@ dialog:has(.research) .box header {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 4px;
-  color: #b1cce5;
+  color: var(--text);
   font-size: 12px;
 }
 .researchBudget b,
 .scienceNote strong {
   display: block;
   margin-top: 3px;
-  color: #ffcb80;
+  color: var(--ochre);
   font-weight: 500;
 }
 .researchBudget.urgent {
-  color: #ff9b7e;
+  color: var(--loss);
 }
 .routePlan:has(.researchBudget) {
   gap: 8px;

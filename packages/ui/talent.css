@@ -30,7 +30,7 @@ dialog:has(.people) .body {
 }
 .peopleMenu {
   gap: 18px;
-  color: #a8bdd9;
+  color: var(--text);
   padding: 16px 24px 0;
 }
 .peopleMenu > span,
@@ -40,10 +40,10 @@ dialog:has(.people) .body {
 .peopleMenu > b {
   margin-left: auto;
   font-size: 17px;
-  color: white;
+  color: var(--ink);
 }
 .peopleMenu > b svg {
-  color: #ffce62;
+  color: var(--ochre);
 }
 .peopleMenu > span svg,
 .peopleMenu > b svg,
@@ -64,8 +64,8 @@ dialog:has(.people) .body {
   gap: 9px;
 }
 .shortlist button {
-  background: #16293e;
-  border: 1px solid #304359;
+  background: var(--panel-bg);
+  border: 1px solid var(--line);
   border-radius: 10px;
   justify-content: start;
   text-align: left;
@@ -75,11 +75,15 @@ dialog:has(.people) .body {
 }
 .shortlist button[aria-pressed='true'],
 .shortlist button:hover {
-  border-color: var(--tone, var(--mint));
-  background: linear-gradient(90deg, color-mix(in srgb, var(--tone, var(--mint)) 17%, #0e1c2d), #193349);
+  border-color: var(--tone, var(--gain));
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--tone, var(--gain)) 17%, var(--paper)),
+    var(--inset)
+  );
 }
 .shortlist button[aria-pressed='true'] {
-  box-shadow: 0 4px 12px #05101a3d;
+  box-shadow: var(--lift);
 }
 .shortlist button > svg:last-child {
   margin-left: auto;
@@ -88,7 +92,7 @@ dialog:has(.people) .body {
 }
 .shortlist button > span:nth-child(2) {
   flex: 1;
-  color: #d6e3ee;
+  color: var(--ink);
   line-height: 1.55;
   font-size: 13px;
 }
@@ -96,32 +100,36 @@ dialog:has(.people) .body {
   display: flex;
   gap: 8px;
   align-items: baseline;
-  color: #f0f7fd;
+  color: var(--ink);
   font-size: 16px;
   flex-wrap: wrap;
 }
 .shortlist small {
   font-weight: 500;
-  color: var(--tone, #9bc4ec);
+  color: var(--tone, var(--ink));
   font-size: 12px;
   display: block;
 }
 .shortlist b small {
-  color: #9cb4ca;
+  color: var(--text);
 }
 .shortlist small.tender {
-  color: var(--mint);
+  color: var(--gain);
 }
 .portrait {
   display: block;
   overflow: hidden;
   position: relative;
   flex-shrink: 0;
-  border-radius: 9px;
+  border-radius: 6px;
   width: 72px;
   aspect-ratio: 1;
-  background: linear-gradient(145deg, #18293e, color-mix(in srgb, var(--tone) 58%, #183348));
-  box-shadow: inset 0 0 0 1px #edf4ff18;
+  background: linear-gradient(
+    145deg,
+    var(--panel-bg),
+    color-mix(in srgb, var(--tone) 58%, var(--inset))
+  );
+  box-shadow: inset 0 0 0 1px #fff5;
 }
 .portrait img {
   display: block;
@@ -130,7 +138,7 @@ dialog:has(.people) .body {
   position: absolute;
   bottom: 0;
   left: 0;
-  filter: drop-shadow(3px 3px 4px #152e4852);
+  filter: drop-shadow(0 3px 3px #171f211c);
 }
 .shortlist .portrait img {
   width: 106%;
@@ -138,23 +146,23 @@ dialog:has(.people) .body {
   bottom: -7%;
 }
 .shortlist .openSlot {
-  background: #0e1a29;
+  background: var(--paper);
   min-height: 86px;
-  border: 1px dashed #365572;
+  border: 1px dashed var(--edge-line);
   justify-content: center;
   padding-left: 24px;
 }
 .openSlot svg {
-  color: var(--mint);
+  color: var(--gain);
   width: 26px;
   height: 26px;
 }
 .profile {
   min-width: 0;
-  border-radius: 12px;
+  border-radius: 6px;
   border: 1px solid var(--line);
   overflow: hidden;
-  background: #0c1828;
+  background: var(--paper);
   display: flex;
   flex-direction: column;
 }
@@ -169,17 +177,17 @@ dialog:has(.people) .body {
   background:
     radial-gradient(
       ellipse at bottom left,
-      color-mix(in srgb, var(--tone) 27%, #183043),
+      color-mix(in srgb, var(--tone) 27%, var(--panel-bg)),
       transparent 90%
     ),
-    #142335;
+    var(--panel-bg);
 }
 .staffIdentity:before {
   content: '';
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(120deg, #b6e1ff0a 0 1px, transparent 1px 16px);
-  mask-image: linear-gradient(90deg, white, transparent 75%);
+  background: repeating-linear-gradient(120deg, var(--haze) 0 1px, transparent 1px 16px);
+  mask-image: linear-gradient(90deg, #ffffff, transparent 75%);
 }
 .staffIdentity > div {
   z-index: 0;
@@ -195,7 +203,7 @@ dialog:has(.people) .body {
 .staffIdentity .portrait img {
   width: 100%;
   left: 0;
-  filter: drop-shadow(0 3px 11px #04111777);
+  filter: drop-shadow(0 3px 3px #171f211c);
 }
 .staffIdentity small {
   font-size: 13px;
@@ -213,7 +221,7 @@ dialog:has(.people) .body {
 }
 .body .staffIdentity p {
   font-size: 13px;
-  color: #bdcede;
+  color: var(--text);
   margin: 4px 0;
   line-height: 1.5;
 }
@@ -221,7 +229,7 @@ dialog:has(.people) .body {
   gap: 8px;
   justify-content: space-between;
   font-size: 13px;
-  color: #a9bbd1;
+  color: var(--text);
   padding: 11px 0;
   border-bottom: 1px solid var(--line);
 }
@@ -229,7 +237,7 @@ dialog:has(.people) .body {
   gap: 5px;
 }
 .salaryLine b {
-  color: #deecff;
+  color: var(--ink);
 }
 .profile .fleetEstimate {
   padding: 12px 0;
@@ -248,13 +256,13 @@ dialog:has(.people) .body {
   align-items: center;
   gap: 10px;
   font-size: 13px;
-  color: #b4c7de;
+  color: var(--text);
 }
 .stepper {
-  border-radius: 8px;
+  border-radius: 6px;
   overflow: hidden;
-  border: 1px solid #2c445b;
-  color: white;
+  border: 1px solid var(--line);
+  color: var(--ink);
 }
 .stepper b {
   min-width: 68px;
@@ -262,7 +270,7 @@ dialog:has(.people) .body {
   font-size: 15px;
 }
 .stepper button {
-  background: #1c324a;
+  background: var(--inset);
   width: 33px;
   height: 36px;
 }
@@ -272,7 +280,7 @@ dialog:has(.people) .body {
 .bidRatings {
   font-size: 12px;
   line-height: 1.7;
-  color: #b3c8dd;
+  color: var(--text);
   min-width: 40%;
 }
 .bidRatings div {
@@ -283,18 +291,18 @@ dialog:has(.people) .body {
   gap: 6px;
 }
 .bidRatings b {
-  color: white;
+  color: var(--ink);
   white-space: nowrap;
 }
 .bidRatings div:first-child b {
-  color: #ffcd73;
+  color: var(--ochre);
 }
 .bidRatings small {
   font-size: 12px;
 }
 .offerStatus {
   font-size: 12px;
-  color: #a0b4c8;
+  color: var(--text);
   gap: 10px;
   flex-wrap: wrap;
 }
@@ -303,10 +311,10 @@ dialog:has(.people) .body {
 }
 .advantage,
 .jobs button[aria-pressed='true'] b {
-  color: var(--mint);
+  color: var(--gain);
 }
 .behind {
-  color: #ffac82;
+  color: var(--ochre);
 }
 .bidActions {
   margin-top: auto;
@@ -322,13 +330,13 @@ dialog:has(.people) .body {
   padding: 11px;
   white-space: nowrap;
   font-size: 13px;
-  color: #ffba9d;
-  border-radius: 8px;
-  border: 1px solid #37455a;
+  color: var(--ochre);
+  border-radius: 6px;
+  border: 1px solid var(--line);
 }
 .teamHint,
 .teamDisclaimer {
-  color: #98afc6;
+  color: var(--text);
   font-size: 12px;
 }
 .profile .teamHint {
@@ -337,24 +345,24 @@ dialog:has(.people) .body {
 .expandTeam {
   gap: 12px;
   padding: 13px 24px;
-  background: #192b40;
+  background: var(--panel-bg);
 }
 .expandTeam > svg {
-  color: #ffbc76;
+  color: var(--ochre);
 }
 .expandTeam button {
-  color: #ffcf91;
+  color: var(--ochre);
   font-size: 14px;
   white-space: nowrap;
-  background: #37333a;
-  border: 1px solid #856142;
+  background: var(--panel-bg);
+  border: 1px solid var(--edge-line);
   padding: 10px 13px;
   margin-left: auto;
-  border-radius: 9px;
+  border-radius: 6px;
 }
 .expandTeam span {
   display: block;
-  color: #aec1d7;
+  color: var(--text);
   margin-top: 3px;
   font-size: 12px;
 }
@@ -370,25 +378,25 @@ dialog:has(.people) .body {
 .jobs button {
   padding: 13px 5px;
   border-radius: 10px;
-  border: 1px solid #32526b;
-  background: #11253c;
+  border: 1px solid var(--edge-line);
+  background: var(--panel-bg);
   flex-direction: column;
   gap: 4px;
 }
 .jobs button span {
   font-size: 12px;
-  color: #bedcee;
+  color: var(--ink);
 }
 .jobs button[aria-pressed='true'] {
-  border-color: var(--mint);
-  background: #15393c;
+  border-color: var(--gain);
+  background: var(--panel-bg);
 }
 .jobs button svg {
-  color: #7bc1ff;
+  color: var(--sea);
   width: 21px;
 }
 .jobs button[aria-pressed='true'] svg {
-  color: var(--mint);
+  color: var(--gain);
 }
 .profile > .main {
   margin-top: auto;
@@ -405,7 +413,7 @@ dialog:has(.people) .body {
   gap: 8px;
 }
 .vacancy svg {
-  color: var(--mint);
+  color: var(--gain);
 }
 @media (max-height: 825px), (max-width: 980px) {
   dialog:has(.people) .box header {
@@ -660,15 +668,15 @@ dialog:has(.people) .body {
 }
 .contractRow .main:disabled {
   opacity: 1;
-  color: #acc1d3 !important;
-  background: #1a2c41;
+  color: var(--text) !important;
+  background: var(--panel-bg);
 }
 .confirmExit {
   flex: 1;
-  background: #602e2b;
-  color: #ffe4d7;
-  border: 1px solid #ac6051;
-  border-radius: 8px;
+  background: var(--alarm-bg);
+  color: var(--ink);
+  border: 1px solid var(--loss);
+  border-radius: 6px;
 }
 @media (max-width: 490px) {
   .contractRow .main,

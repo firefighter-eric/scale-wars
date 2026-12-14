@@ -1,3 +1,4 @@
+import { ink } from './ink.ts'
 import { Workbench } from './Workbench.tsx'
 import { focusPanel } from './focus.ts'
 import type { ScenePreferences } from '../renderer/SceneGuard.tsx'
@@ -58,7 +59,7 @@ const colors = [
   '#ffdc76',
   '#b9b9ff',
 ]
-const tint = (id: number) => ({ '--accent': colors[id] }) as CSSProperties
+const tint = (id: number) => ({ '--accent': ink(colors[id]!) }) as CSSProperties
 const exhibit = (id: number) =>
   exhibits['../../assets/runtime/disciplines/disciplines-' + (id + 1) + '.webp']
 const facilities: Record<string, string> = {
@@ -499,9 +500,11 @@ function Details({ game, act, node, go, plot, plan, back, prefs, send }: FocusPr
               ) : (
                 <>
                   <span className="scienceNote">
-                    {path.stages.length > 1 ? '含 ' + (path.stages.length - 1) + ' 项待研前置，' : ''}
-                    {me.project ? '计入当前项目剩余时间，' : ''}整条路线预计 {path.months} 个月 ·{' '}
-                    {money(path.cost)}。
+                    {path.stages.length > 1 ? '含 ' + (path.stages.length - 1) + ' 项待研前置。' : ''}
+                    {me.project ? '含当前项目剩余时间。' : ''}
+                    <strong>
+                      整条路线预计 {path.months} 个月 · {money(path.cost)}
+                    </strong>
                   </span>
                   <button className="main" onClick={() => plan(true)}>
                     <Route size={17} />

@@ -75,7 +75,7 @@ export const challenges = [
     color: '#c9adff',
     story: 'Llama-6 训练完毕。GLM 紧随其后，一次开源就可能把下一代模型的胜负交给对手。',
     goal: `抢先发布能力达到 ${victory.score} 的模型`,
-    hint: '发布前先看十八个月推演。返回策略并发布后，在研发中心实际调整训练占比，注意推理资源减少带来的现金压力。',
+    hint: '发布前先看十八个月推演。返回策略并发布后，在模型研发实际调整训练占比，注意推理资源减少带来的现金压力。',
     bonuses: [
       { kind: 'time', months: 12 },
       { kind: 'cash', amount: 25 },

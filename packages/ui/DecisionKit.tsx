@@ -1,3 +1,4 @@
+import { ink } from './ink.ts'
 import type { CSSProperties, ReactNode } from 'react'
 import { ChevronRight, ArrowRight } from 'lucide-react'
 import { money, type Action, type Game } from '../simulation/game.ts'
@@ -21,11 +22,24 @@ export function Illustration({ name }: { name: ThemeTarget }) {
     />
   )
 }
-export const tone = (color: string) => ({ '--tone': color }) as CSSProperties
+export const tone = (color: string) => ({ '--tone': ink(color) }) as CSSProperties
 export const signed = (n: number) => (n > 0 ? '+' : '') + money(n)
 export const duration = (n: number) => (Number.isFinite(n) ? n + ' 个月' : '已暂停')
 export const percent = (n: number) => n.toFixed(1) + '%'
 export const capitalLife = (n: number) => (Number.isFinite(n) ? n + ' 个月' : '可持续')
+export function NetChange({ before, after }: { before: number; after: number }) {
+  const was = signed(before)
+  const now = signed(after)
+  const improved = before < after && was !== now
+  return (
+    <Delta
+      label={after < 0 ? (improved ? '月亏损缩小' : '月亏损') : '月净额'}
+      a={was}
+      b={now}
+      bad={after < 0 || after < before}
+    />
+  )
+}
 export function Delta({
   label,
   a,
@@ -40,7 +54,7 @@ export function Delta({
   return (
     <div className="delta">
       <span>{label}</span>
-      <strong>{a}</strong>
+      <strong className={bad && a === b ? 'loss' : undefined}>{a}</strong>
       {a !== b && (
         <>
           <ArrowRight size={14} />
@@ -62,7 +76,10 @@ export function Meter({ value, max = 100, color }: { value: number; max?: number
   return (
     <span className="meter" aria-hidden="true">
       <i
-        style={{ width: Math.min(100, Math.max(0, (value / max) * 100)) + '%', backgroundColor: color }}
+        style={{
+          width: Math.min(100, Math.max(0, (value / max) * 100)) + '%',
+          backgroundColor: color ? ink(color) : undefined,
+        }}
       />
     </span>
   )

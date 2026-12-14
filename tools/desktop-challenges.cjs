@@ -45,8 +45,8 @@ module.exports = async ({ win, click, js, until, shot, origin }) => {
     })()`)
     const image = await win.webContents.capturePage(rect)
     const pixels = image.toBitmap()
-    // BGRA on desktop. Verify mint even in the smallest window.
-    if (!pixels.length || pixels[1] < 180 || pixels[2] > 170 || pixels[3] !== 255)
+    // Verify the clay action fill in the actual BGRA compositor output.
+    if (!pixels.length || [32, 62, 166, 255].some((expected, i) => Math.abs(pixels[i] - expected) > 8))
       issues.push([key, w, 'empty start button', Array.from(pixels.slice(0, 4))])
     if (w === 1440) {
       const pids = require('electron').app.getAppMetrics()
@@ -232,7 +232,7 @@ module.exports = async ({ win, click, js, until, shot, origin }) => {
   await shot('challenge-keynote')
   await show('返回发布策略')
   await click('[data-choice="0"]')
-  await show('研发中心')
+  await show('模型研发')
   await js(`{
    const slider=document.querySelector('.trainingLab input[type=range]')
    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(slider,'90')

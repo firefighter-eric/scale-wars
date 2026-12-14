@@ -40,7 +40,7 @@ const destinations = [
   ['前往科技树', 14],
   ['前往人才招募', 2],
   ['前往算力中心', 1],
-  ['前往研发中心', 0],
+  ['前往模型研发', 0],
 ] as const
 export function MedalRoom({
   game,

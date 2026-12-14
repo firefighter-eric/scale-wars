@@ -1,15 +1,11 @@
 // Render the original vector mark for the local app targets.
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
+import { mkdir, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
-const icon = await readFile('public/icon.svg', 'utf8')
-const desktop = icon
-  .replace(
-    '<path fill="url(#sky)" d="M0 0h256v256H0z"/>',
-    '<clipPath id="bounds"><rect x="18" y="18" width="220" height="220" rx="47"/></clipPath><g clip-path="url(#bounds)"><path fill="url(#sky)" d="M0 0h256v256H0z"/>',
-  )
-  .replace('</svg>', '</g></svg>')
-  .replace('translate(33 39) scale(5)', 'translate(46 53) scale(4.3)')
+const icon = execFileSync('python3', ['assets/source/campus/observatory.py'], { encoding: 'utf-8' })
+await writeFile('public/icon.svg', icon)
+const desktop = icon.replace('viewBox="0 0 128 128"', 'viewBox="-10 -10 148 148"')
 const data = await Promise.all(
   [16, 32, 64, 128, 256, 512, 1024].map((n) =>
     sharp(Buffer.from(desktop), { density: 288 }).resize(n).png().toBuffer(),

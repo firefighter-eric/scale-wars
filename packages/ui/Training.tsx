@@ -18,8 +18,8 @@ import {
   Illustration,
   Ribbon,
   Delta,
+  NetChange,
   duration,
-  signed,
   percent,
   Meter,
   type DecisionProps,
@@ -78,9 +78,9 @@ export function Training({ game, act, study, suggested }: Props) {
             value={draft.allocation}
             style={{
               background:
-                'linear-gradient(90deg,#65f1c5 ' +
+                'linear-gradient(90deg,var(--gain) ' +
                 draft.allocation +
-                '%,#aa9ffe ' +
+                '%,var(--iris) ' +
                 draft.allocation +
                 '%)',
             }}
@@ -121,7 +121,7 @@ export function Training({ game, act, study, suggested }: Props) {
             b={percent(result.share)}
             bad={result.share < now.share}
           />
-          <Delta label="月净额" a={signed(now.net)} b={signed(result.net)} bad={result.net < now.net} />
+          <NetChange before={now.net} after={result.net} />
         </div>
       </div>
       <div className="decisionDesk">

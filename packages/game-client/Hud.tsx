@@ -51,7 +51,7 @@ import type { PreferencesControl } from './preferences.ts'
 
 const dock = [
   [14, '科技树'],
-  [0, '研发中心'],
+  [0, '模型研发'],
   [1, '算力中心'],
   [2, '人才招募'],
   [3, '产品运营'],
@@ -59,6 +59,7 @@ const dock = [
 ] as const
 
 type Props = PreferencesControl & {
+  appearance: 'day' | 'night'
   challenge?: Challenge
   result: ChallengeResult | null
   theme: Theme
@@ -85,6 +86,7 @@ export function Hud({
   challenge,
   result,
   theme,
+  appearance,
   setWorld,
   game,
   award,
@@ -192,6 +194,7 @@ export function Hud({
             trade={trade}
             watch={watch?.id ?? null}
             key={game.seed}
+            appearance={appearance}
             game={game}
             inspect={inspect}
             shares={stats.map((s) => s.share)}
@@ -199,16 +202,8 @@ export function Hud({
         )}
       </section>
       <div hidden={touring}>
-        <header className="commandBar">
-          <div className="identity glass">
-            <div className="brand" aria-label="Scale Wars">
-              <svg width="32" height="28" viewBox="0 0 40 34" fill="currentColor">
-                <path d="M0 31 17 2h8L8 31zm12 0L27 6l4 7-11 18zm12 0 9-15 5 8-4 7z" />
-              </svg>
-              <b>
-                SCALE <em>WARS</em>
-              </b>
-            </div>
+        <header className="commandBar glass">
+          <div className="identity">
             <button
               className="currentLab"
               onClick={newGame}
@@ -220,7 +215,7 @@ export function Hud({
               <ChevronDown size={14} />
             </button>
           </div>
-          <div className="resources glass">
+          <div className="resources">
             {resources.map(({ label, value, Icon, p }) => (
               <button key={p} onClick={() => show(p)} title={label}>
                 <Icon />
@@ -231,7 +226,7 @@ export function Hud({
               </button>
             ))}
           </div>
-          <div className="clockBar glass">
+          <div className="clockBar">
             <button
               className="stepMonth"
               title="向前推进一个月并暂停（句号键）"
@@ -471,32 +466,6 @@ export function Hud({
             title={world ? '返回实验室总部' : '查看全球地图'}
             onClick={toggle}
           >
-            <div className={'minimap ' + (world ? 'local' : '')}>
-              {!world && (
-                <svg viewBox="0 0 160 62" fill="none">
-                  <path
-                    fill="#4481aa"
-                    d="M4 8l14-3 16 2 15-3 17 7-10 3-4 9-12 4-9 8-6-7-6-11-11-3ZM36 31l12 2 10 6-4 9-6 3-2 9-5-8-1-9-6-4ZM70 19l10-9 12 1 9-6 26 4 20-1 7 4-15 6-6 12-10 5-5-7-10 9-4-9-10-5-6 2 6 10-10 19-6-8-3-8-9-3 3-9 11-2-6-4ZM125 47l9-7 9 3 2 9-10 3-9-2Z"
-                  />
-                  <path
-                    stroke="#70f7de"
-                    d="M25 20Q62-12 82 17T125 23M25 20Q82 54 125 23M82 17Q111 3 125 23"
-                    strokeDasharray="2 2"
-                  />
-                  {[
-                    [25, 20],
-                    [82, 17],
-                    [125, 23],
-                    [47, 41],
-                    [112, 29],
-                    [136, 48],
-                    [96, 14],
-                  ].map(([cx, cy], i) => (
-                    <circle key={i} cx={cx} cy={cy} r="2.4" fill={i <= 2 ? '#69ffd6' : '#c9edff'} />
-                  ))}
-                </svg>
-              )}
-            </div>
             <span>
               {world ? <Landmark /> : <Globe2 />}
               {world ? '返回总部' : '全球地图'}

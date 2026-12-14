@@ -8,7 +8,7 @@
 
 ## 三维面谈室
 
-`people.cast.01–18` 和 `people.office` · v0.19 已采用，2026-12-14。角色沿用同一套原创肖像方案，办公室、家具、窗景与游戏标志均由本项目制作，可随游戏分发。每人独立下载，共用面谈场景。
+`people.cast.01–18` 和 `people.office` · v0.19 已采用，2026-12-14。角色沿用同一套原创肖像方案，办公室、家具、窗景与港湾挂画均由本项目制作，可随游戏分发。每人独立下载，共用面谈场景。
 
 - 运行 `npm run art:interview`。Blender 5.2.1 LTS 根据[角色脚本](../source/portraits/build.py)分别导出躯干、头部与眼睛节点，根据[布景脚本](../source/interview/build.py)生成办公室、窗景和透明桌面。源文件与中间产物留在本地 .cache/art/。输出[角色模型](../runtime/cast/)和[室内模型与前后景](../runtime/interview/)。
 - [模型转换](../../tools/glb.ts)保留轴心，将顶点颜色与 Meshopt 压缩打入 GLB。网页和桌面端的[场景组装](../../packages/renderer/interviewModel.ts)把眼睛附回头部，转头、眨眼、点头时保持相对位置。关闭实时渲染时沿用已有透明肖像与两层布景。

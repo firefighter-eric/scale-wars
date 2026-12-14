@@ -1,3 +1,4 @@
+import { ink } from './ink.ts'
 import { activeLease, availableAt } from '../simulation/tenders.ts'
 import { regions } from '../../content/regions.ts'
 import { researchLoad } from '../simulation/effects.ts'
@@ -235,7 +236,7 @@ export function Compute({ game, prefs, send, study, trade: openLeases }: Props) 
                 disabled={forecast || !!f.order || (!id && index !== f.racks.length)}
                 aria-pressed={room.active === i && (room.replacing || forecast || room.installing)}
                 onClick={() => onRack(index)}
-                style={{ '--chip': id ? chips[id].tint : undefined } as CSSProperties}
+                style={{ '--chip': id ? ink(chips[id].tint) : undefined } as CSSProperties}
                 aria-label={
                   id
                     ? (forecast || f.order ? '第 ' : '置换第 ') + (index + 1) + ' 组 ' + chips[id].name
@@ -266,7 +267,7 @@ export function Compute({ game, prefs, send, study, trade: openLeases }: Props) 
               const work = rackUsage(part, reading)
               return (
                 <div key={i}>
-                  <span style={{ color: chips[part].tint }}>
+                  <span style={{ color: ink(chips[part].tint) }}>
                     {String(room.base + i + 1).padStart(2, '0')}　{chips[part].name}
                   </span>
                   <span>{work.train.toFixed(1)}</span>
@@ -331,7 +332,11 @@ export function Compute({ game, prefs, send, study, trade: openLeases }: Props) 
               onChange={(e) => send({ type: 'allocate', value: Number(e.target.value) })}
               style={{
                 background:
-                  'linear-gradient(90deg,#55e8bf ' + me.allocation + '%,#9f96fd ' + me.allocation + '%)',
+                  'linear-gradient(90deg,var(--gain) ' +
+                  me.allocation +
+                  '%,var(--iris) ' +
+                  me.allocation +
+                  '%)',
               }}
             />
           </>
@@ -446,7 +451,7 @@ export function Compute({ game, prefs, send, study, trade: openLeases }: Props) 
                         select(id)
                         if (swap !== null && !canReplace(f.racks[swap]!, id)) preview(false)
                       }}
-                      style={{ '--chip': data.tint } as CSSProperties}
+                      style={{ '--chip': ink(data.tint) } as CSSProperties}
                     >
                       <span>
                         <Boxes />

@@ -140,7 +140,7 @@ test('可编辑园区烘焙开局与扩建存档的设备、运动和完整五�
     assert.equal((camera.length - 1) * stride, Math.round(frameRate * tourDuration))
     assert.deepEqual(
       stops.map(([, name]) => name),
-      ['海湾园区', '模型研发', '科研中心', '计算集群', '人才中心', '海湾园区'],
+      ['海湾园区', '模型研发', '科技树', '算力中心', '人才招募', '海湾园区'],
     )
     assert(camera.every((frame) => frame.every(Number.isFinite) && frame[5]! > 0))
     assert(camera[0]!.every((v, i) => Math.abs(v - camera.at(-1)![i]!) < 1e-7))

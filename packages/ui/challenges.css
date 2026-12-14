@@ -11,12 +11,12 @@ dialog:has(.challengeIndex, .challengeProgress) .body {
 }
 .challengeIndex,
 .challengeProgress {
-  --wash: color-mix(in srgb, var(--tone) 10%, #0c1b2b);
-  --edge: color-mix(in srgb, var(--tone) 42%, #183049);
+  --wash: color-mix(in srgb, var(--tone) 10%, var(--panel-bg));
+  --edge: color-mix(in srgb, var(--tone) 42%, var(--line));
   --space: clamp(16px, 2vw, 24px);
   display: grid;
   grid-template-columns: minmax(220px, 0.59fr) minmax(0, 1fr);
-  color: #e4f3ff;
+  color: var(--ink);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
@@ -25,7 +25,7 @@ dialog:has(.challengeIndex, .challengeProgress) .body {
   font-size: 26px;
   margin: 0;
   line-height: 1.22;
-  color: #f6fbff;
+  color: var(--ink);
 }
 .challengeStars,
 .challengeStamp,
@@ -44,7 +44,7 @@ dialog:has(.challengeIndex, .challengeProgress) .body {
 }
 .challengeList {
   padding: 18px;
-  background: #0e1928;
+  background: var(--paper);
   border-right: 1px solid var(--line);
   display: flex;
   flex-direction: column;
@@ -57,23 +57,23 @@ dialog:has(.challengeIndex, .challengeProgress) .body {
   justify-content: space-between;
 }
 .challengeList > div:first-child {
-  color: #cee4f4;
+  color: var(--ink);
 }
 .challengeList > div:first-child span {
-  color: #ffcf76;
+  color: var(--ochre);
   font-weight: 700;
 }
 .challengeStars {
   gap: 3px;
-  color: #63788d;
+  color: var(--muted);
 }
 .challengeStars svg {
   width: 14px;
   height: 14px;
 }
 .challengeStars [data-earned-star='true'] {
-  color: #ffc963;
-  filter: drop-shadow(0 0 4px #ffaf4938);
+  color: var(--ochre);
+  filter: drop-shadow(0 3px 3px #171f211c);
 }
 .challengeStrip {
   display: grid;
@@ -85,21 +85,21 @@ dialog:has(.challengeIndex, .challengeProgress) .body {
   width: 100%;
   padding: 7px 10px 7px 0;
   gap: 8px;
-  border-radius: 11px;
-  border: 1px solid #273951;
-  background: linear-gradient(105deg, #1c354b, #142236 90%);
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: linear-gradient(105deg, var(--inset), var(--panel-bg) 90%);
   text-align: left;
-  color: #d5e8f9;
+  color: var(--ink);
   justify-content: start;
 }
 .challengeStrip button:hover {
-  background: #223c55;
-  border-color: #58738e;
+  background: var(--hover);
+  border-color: var(--edge-line);
 }
 .challengeStrip button[aria-pressed='true'] {
   border-color: var(--edge);
   color: var(--tone);
-  background: linear-gradient(106deg, color-mix(in srgb, var(--tone) 20%, #132538), var(--wash));
+  background: linear-gradient(106deg, color-mix(in srgb, var(--tone) 20%, var(--panel-bg)), var(--wash));
   box-shadow: inset 3px 0 var(--tone);
 }
 .challengeStrip button > span {
@@ -110,7 +110,7 @@ dialog:has(.challengeIndex, .challengeProgress) .body {
   font-size: 16px;
 }
 .challengeStrip small {
-  color: #adc1d7;
+  color: var(--text);
   font-size: 12px;
 }
 .challengeStrip button > svg {
@@ -147,10 +147,10 @@ dialog:has(.challengeIndex, .challengeProgress) .body {
   background:
     radial-gradient(
       ellipse 64% 72% at 50% 46%,
-      color-mix(in srgb, var(--tone) 23%, #132337),
+      color-mix(in srgb, var(--tone) 23%, var(--panel-bg)),
       transparent
     ),
-    linear-gradient(145deg, #172b41, #081420 72%);
+    var(--panel-bg);
   border-bottom: 1px solid var(--line);
   isolation: isolate;
 }
@@ -160,7 +160,7 @@ dialog:has(.challengeIndex, .challengeProgress) .body {
   inset: 0;
   z-index: -1;
   opacity: 0.37;
-  background: radial-gradient(#8bb0c4a1 0.85px, transparent 0.85px) center/16px 16px;
+  background: radial-gradient(var(--sea) 0.85px, transparent 0.85px) center/16px 16px;
   mask-image: linear-gradient(transparent, #000 40%, #000 64%, transparent);
 }
 .challengeStamp {
@@ -187,7 +187,7 @@ dialog:has(.challengeIndex, .challengeProgress) .body {
   position: absolute;
   inset: 66% 19% 3%;
   border-radius: 50%;
-  background: #0008;
+  background: var(--veil);
   filter: blur(14px);
   z-index: -1;
   transform: rotate(6deg);
@@ -195,7 +195,7 @@ dialog:has(.challengeIndex, .challengeProgress) .body {
 .challengeDisplay img {
   width: 100%;
   height: clamp(210px, 32dvh, 304px);
-  filter: drop-shadow(0 13px 6px #060f20a3);
+  filter: drop-shadow(0 3px 3px #171f211c);
 }
 [data-motion='true'] .challengeDisplay img {
   animation: showPiece 0.34s ease both;
@@ -211,14 +211,14 @@ dialog:has(.challengeIndex, .challengeProgress) .body {
   }
 }
 .challengeLedger {
-  border-top: 1px solid #9fcced2b;
+  border-top: 1px solid var(--line);
   padding-top: 11px;
-  color: #9fb8cf;
+  color: var(--text);
   font-size: 13px;
   flex-wrap: wrap;
 }
 .challengeLedger b {
-  color: #e7f7ff;
+  color: var(--ink);
   margin-left: 4px;
 }
 .challengeBrief {
@@ -237,7 +237,7 @@ dialog:has(.challengeIndex, .challengeProgress) .body {
 .challengeSummary p {
   margin: 0;
   line-height: 1.55;
-  color: #b7cce0;
+  color: var(--text);
   font-size: 14px;
 }
 .challengeTarget {
@@ -245,7 +245,7 @@ dialog:has(.challengeIndex, .challengeProgress) .body {
   border: 1px solid var(--edge);
   color: var(--tone);
   padding: 11px 13px;
-  border-radius: 8px;
+  border-radius: 6px;
   font-weight: 650;
   gap: 8px;
 }
@@ -262,7 +262,7 @@ dialog:has(.challengeIndex, .challengeProgress) .body {
 .challengeBrief .challengeFine,
 .challengeSummary p {
   font-size: 12px;
-  color: #99afc5;
+  color: var(--text);
 }
 .challengeBrief .challengeFine {
   text-align: center;
@@ -280,11 +280,11 @@ dialog:has(.challengeIndex, .challengeProgress) .body {
 }
 .challengeSummary {
   padding: 18px var(--space);
-  background: #0c1828;
+  background: var(--paper);
 }
 .challengeSummary > div {
   font-weight: 600;
-  color: #edd2a6;
+  color: var(--ochre);
   margin-bottom: 7px;
 }
 .challengeSummary .challengeStars {
@@ -305,9 +305,9 @@ dialog:has(.challengeIndex, .challengeProgress) .body {
 .challengeGoals > div {
   padding: 10px 12px;
   gap: 13px;
-  border: 1px solid #283b50;
-  background: #0c1828;
-  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 6px;
 }
 .challengeGoals b {
   font-size: 14px;
@@ -315,28 +315,28 @@ dialog:has(.challengeIndex, .challengeProgress) .body {
 }
 .challengeGoals small {
   display: block;
-  color: #99b2cb;
+  color: var(--text);
   margin-top: 3px;
   font-size: 13px;
 }
 .challengeGoals > div > span {
-  color: #748da9;
+  color: var(--muted);
 }
 .challengeGoals > div[data-ok='true'] {
-  background: #143031;
-  border-color: #285952;
+  background: var(--paper);
+  border-color: var(--line);
 }
 .challengeGoals > div[data-ok='true'] span {
-  color: var(--mint);
+  color: var(--gain);
 }
 .challengeProgress[data-result='won'] .challengeGoals > div[data-ok='true'] span {
-  color: #ffc963;
+  color: var(--ochre);
 }
 .challengeProgress[data-result='lost'] .challengeBrief > p {
-  color: #ffb68c;
+  color: var(--ochre);
 }
 .challengeHint button {
-  color: #ffd38b;
+  color: var(--ochre);
   font-weight: 600;
   font-size: 13px;
   padding: 7px 0;
@@ -351,14 +351,14 @@ dialog:has(.challengeIndex, .challengeProgress) .body {
 }
 .challengeButtons button {
   font-size: 14px;
-  background: #1b3148;
-  color: #d0e5fa;
-  border-radius: 9px;
+  background: var(--inset);
+  color: var(--ink);
+  border-radius: 6px;
   min-height: 40px;
-  border: 1px solid #344b62;
+  border: 1px solid var(--line);
 }
 .challengeButtons button:hover {
-  border-color: #5582a0;
+  border-color: var(--sea);
 }
 
 @media (max-height: 760px), (max-width: 875px) {
@@ -663,8 +663,8 @@ dialog:has(.challengeIndex, .challengeProgress) .body {
 }
 
 .mission button.challengeNav {
-  border-left: 1px solid var(--rule);
-  color: #ffdb92;
+  border-left: 1px solid var(--line);
+  color: var(--ochre);
   font-weight: 600;
 }
 @media (max-width: 1159px), (max-height: 600px) {
@@ -679,17 +679,17 @@ dialog .box header button.briefLink {
   margin-left: auto;
   margin-right: 12px;
   gap: 6px;
-  color: #ffda95;
-  background: #382f24;
-  border-radius: 8px;
-  border: 1px solid #705538;
+  color: var(--ochre);
+  background: var(--warm-bg);
+  border-radius: 6px;
+  border: 1px solid var(--edge-line);
   white-space: nowrap;
 }
 dialog .box header button.briefLink:hover {
-  border-color: #d7a767;
+  border-color: var(--ochre);
 }
 .challengeNote {
-  color: #ffda95;
+  color: var(--ochre);
 }
 .temporaryGame {
   display: flex;
@@ -698,12 +698,12 @@ dialog .box header button.briefLink:hover {
   justify-content: center;
   text-align: center;
   gap: 10px;
-  background: #0c1827;
+  background: var(--well);
   padding: 22px;
   border-radius: 10px;
 }
 .temporaryGame svg {
-  color: var(--mint);
+  color: var(--gain);
 }
 .temporaryGame p {
   font-size: 14px;
@@ -963,7 +963,7 @@ dialog .box header button.briefLink:hover {
 }
 .challengeTarget > span:not(:first-child) {
   font-size: 13px;
-  color: #e9d3a2;
+  color: var(--ochre);
 }
 .challengeTarget > span > svg:last-child {
   margin-left: auto;

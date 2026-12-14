@@ -28,7 +28,7 @@ dialog:has(.releaseReview) {
   inset: 0;
   object-fit: contain;
   transition: opacity 0.24s;
-  filter: drop-shadow(0 11px 6px #0004);
+  filter: drop-shadow(0 3px 3px #171f211c);
 }
 .stageCanvas,
 .keynote[data-render='live'] .storyArt {
@@ -59,24 +59,24 @@ dialog:has(.releaseReview) {
 .stageCaption {
   justify-content: center;
   font-size: 12px;
-  color: #a9c3dc;
+  color: var(--text);
   min-height: 36px;
   gap: 12px;
 }
 .stageCaption button,
 .impactHead button {
   border-radius: 7px;
-  border: 1px solid #466079;
-  background: #182e44;
+  border: 1px solid var(--edge-line);
+  background: var(--panel-bg);
   padding: 6px 10px;
-  color: #d6eefb;
+  color: var(--ink);
   min-height: 31px;
   font-size: 13px;
 }
 .postRank {
   margin-left: auto;
   font-size: 13px;
-  color: var(--mint);
+  color: var(--gain);
 }
 .launchTools {
   justify-content: space-between;
@@ -86,9 +86,9 @@ dialog:has(.releaseReview) {
   margin: 0;
 }
 .impactButton {
-  border: 1px solid #386982;
-  color: #91d7ff;
-  background: #182e46;
+  border: 1px solid var(--edge-line);
+  color: var(--ink);
+  background: var(--inset);
   border-radius: 7px;
   padding: 9px 10px;
   font-size: 13px;
@@ -96,9 +96,9 @@ dialog:has(.releaseReview) {
   gap: 6px;
 }
 .impactButton.urgent {
-  color: #ffcb82;
-  border-color: #9b6750;
-  background: #3a2b29;
+  color: var(--ochre);
+  border-color: var(--ochre);
+  background: var(--alarm-bg);
 }
 .releaseImpact {
   display: grid;
@@ -117,9 +117,9 @@ dialog:has(.releaseReview) {
 .impactTabs button,
 .futureAllocation button,
 .forkClock button {
-  background: #13273c;
-  color: #b8d1e7;
-  border: 1px solid #354f6b;
+  background: var(--panel-bg);
+  color: var(--text);
+  border: 1px solid var(--edge-line);
   border-radius: 7px;
   padding: 7px 9px;
   font-size: 13px;
@@ -127,9 +127,9 @@ dialog:has(.releaseReview) {
 }
 .impactTabs button[aria-pressed='true'],
 .futureAllocation button[aria-pressed='true'] {
-  color: var(--mint);
-  background: #15423f;
-  border-color: #368d82;
+  color: var(--gain);
+  background: var(--positive-bg);
+  border-color: var(--edge-line);
 }
 .trial {
   display: grid;
@@ -145,8 +145,8 @@ dialog:has(.releaseReview) {
 }
 .forkClock {
   justify-content: space-between;
-  background: #0b1727;
-  border-radius: 9px;
+  background: var(--well);
+  border-radius: 6px;
   padding: 4px;
   font-variant-numeric: tabular-nums;
   font-size: 15px;
@@ -156,7 +156,7 @@ dialog:has(.releaseReview) {
   padding: 6px;
 }
 .forkClock b {
-  color: var(--mint);
+  color: var(--gain);
   font-size: 13px;
   margin-left: 9px;
 }
@@ -169,11 +169,11 @@ dialog:has(.releaseReview) {
 }
 .trialTrack,
 .fork {
-  --policy: #88cdff;
+  --policy: var(--ink);
 }
 .trialTrack[data-policy='open'],
 .fork[data-policy='open'] {
-  --policy: #c1a3ff;
+  --policy: var(--iris);
 }
 .trialTrack {
   display: grid;
@@ -190,13 +190,13 @@ dialog:has(.releaseReview) {
   align-items: center;
   justify-content: space-between;
   height: 2px;
-  background: #374961;
+  background: var(--hover);
 }
 .trialTrack i {
   height: 5px;
   width: 5px;
   border-radius: 50%;
-  background: #657d93;
+  background: var(--track);
   margin-inline: -2.5px;
 }
 .trialTrack i[data-news='true'],
@@ -227,19 +227,19 @@ dialog:has(.releaseReview) {
 .forkTimeline input::-webkit-slider-thumb {
   height: 36px;
   width: 15px;
-  border: 1.5px solid #e5faef;
-  background: #ffffff15;
+  border: 1.5px solid var(--line);
+  background: var(--mist);
   border-radius: 6px;
-  box-shadow: 0 0 0 3px #9cf6d014;
+  box-shadow: var(--lift);
 }
 .forkTimeline input::-moz-range-thumb {
   height: 36px;
   width: 15px;
   box-sizing: border-box;
-  border: 1.5px solid #e5faef;
-  background: #ffffff15;
+  border: 1.5px solid var(--line);
+  background: var(--mist);
   border-radius: 6px;
-  box-shadow: 0 0 0 3px #9cf6d014;
+  box-shadow: var(--lift);
 }
 .forkTimeline input::-moz-range-track {
   background: transparent;
@@ -253,10 +253,10 @@ dialog:has(.releaseReview) {
   gap: 9px;
 }
 .fork {
-  --outcome: #9fceff;
+  --outcome: var(--ink);
   padding: 13px;
-  border: 1px solid #2c435d;
-  background: linear-gradient(165deg, #132840, #0b1829 65%);
+  border: 1px solid var(--line);
+  background: linear-gradient(165deg, var(--panel-bg), var(--paper) 65%);
   border-radius: 10px;
   min-height: 217px;
   min-width: 0;
@@ -264,14 +264,14 @@ dialog:has(.releaseReview) {
   overflow-wrap: anywhere;
 }
 .fork[data-result='won'] {
-  --outcome: var(--mint);
-  border-color: #316c63;
-  background: linear-gradient(166deg, #143c3c, #0b1829 64%);
+  --outcome: var(--gain);
+  border-color: var(--edge-line);
+  background: linear-gradient(166deg, var(--positive-bg), var(--paper) 64%);
 }
 .fork[data-result='lost'] {
-  --outcome: #ffb18d;
-  border-color: #674538;
-  background: linear-gradient(166deg, #392728, #0b1829 64%);
+  --outcome: var(--ochre);
+  border-color: var(--edge-line);
+  background: linear-gradient(166deg, var(--alarm-bg), var(--paper) 64%);
 }
 .fork > div,
 .fork > strong,
@@ -298,7 +298,7 @@ dialog:has(.releaseReview) {
 .fork h4 {
   font-size: 12px;
   font-weight: 500;
-  color: #aec3d7;
+  color: var(--text);
 }
 .fork dl {
   display: flex;
@@ -306,7 +306,7 @@ dialog:has(.releaseReview) {
   justify-content: space-between;
   margin: 12px 0;
   padding: 10px 0;
-  border-block: 1px solid #748aa638;
+  border-block: 1px solid var(--line);
 }
 .fork dd {
   margin: 4px 0 0 0;
@@ -322,7 +322,7 @@ dialog:has(.releaseReview) {
   align-items: start;
   line-height: 1.55;
   margin-top: 5px;
-  color: #cfe7fa;
+  color: var(--ink);
   font-size: 12px;
 }
 .fork .logo {
@@ -341,10 +341,10 @@ dialog:has(.releaseReview) {
   font-size: 13px;
 }
 .impactRows {
-  border: 1px solid #2f4258;
+  border: 1px solid var(--line);
   border-radius: 10px;
   overflow: hidden;
-  background: #0b192a;
+  background: var(--paper);
 }
 .impactColumns {
   display: grid;
@@ -358,14 +358,14 @@ dialog:has(.releaseReview) {
 }
 div.impactColumns {
   font-size: 12px;
-  color: #a4bed9;
-  background: #1a2b3f;
+  color: var(--text);
+  background: var(--panel-bg);
 }
 .impactColumns > :first-child {
   text-align: left;
 }
 button.impactColumns {
-  border-top: 1px solid #27384b;
+  border-top: 1px solid var(--line);
   min-height: 38px;
   font-size: 13px;
 }
@@ -382,29 +382,29 @@ button.impactColumns {
 .impactColumns strong {
   font-size: 12px;
   justify-content: end;
-  color: #91a7bc;
+  color: var(--muted);
   gap: 2px;
 }
 .impactColumns[data-gain='true'] strong {
-  color: #ffc374;
+  color: var(--ochre);
 }
 .impactColumns[data-gain='true'] span:nth-child(3) {
-  color: #83e4e0;
+  color: var(--sea);
 }
 .impactColumns[data-threat='true'] strong {
-  color: #ff967f;
+  color: var(--loss);
 }
 button.impactColumns[aria-pressed='true'] {
-  background: #1c3d48;
-  box-shadow: inset 3px 0 var(--mint);
+  background: var(--inset);
+  box-shadow: inset 3px 0 var(--gain);
 }
 .impactNote {
-  border-radius: 8px;
+  border-radius: 6px;
   padding: 11px;
   display: grid;
   gap: 6px;
-  background: #1a2d42;
-  color: #d9edff;
+  background: var(--panel-bg);
+  color: var(--ink);
 }
 .impactNote > div {
   flex-wrap: wrap;
@@ -415,13 +415,13 @@ button.impactColumns[aria-pressed='true'] {
 .releaseImpact .impactRule {
   font-size: 12px;
   line-height: 1.5;
-  color: #b7ccdf;
+  color: var(--text);
 }
 .impactNote[data-urgent='true'] {
-  background: #412926;
+  background: var(--alarm-bg);
 }
 .impactNote[data-urgent='true'] small {
-  color: #ffccb0;
+  color: var(--ochre);
 }
 @media (max-width: 920px) {
   .impactColumns {
@@ -503,7 +503,7 @@ button.impactColumns[aria-pressed='true'] {
     position: sticky;
     top: 52px;
     z-index: 1;
-    background: #101c2d;
+    background: var(--paper);
     padding-block: 5px;
   }
 }
@@ -547,7 +547,7 @@ button.impactColumns[aria-pressed='true'] {
     position: sticky;
     top: 46px;
     z-index: 1;
-    background: #101c2d;
+    background: var(--paper);
     padding-block: 6px;
   }
 }

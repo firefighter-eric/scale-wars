@@ -10,13 +10,13 @@ dialog:has(.intel) .body {
   padding: 0;
 }
 .intel {
-  --tone: var(--mint);
+  --tone: var(--gain);
   --pad: clamp(14px, 2vw, 23px);
-  --chrome: #192f47;
+  --chrome: var(--inset);
   display: grid;
   grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
   height: clamp(440px, calc(94dvh - 56px), 672px);
-  background: #0d1b2d;
+  background: var(--paper);
   font-variant-numeric: tabular-nums;
 }
 .intel
@@ -64,42 +64,42 @@ dialog:has(.intel) .body {
   line-height: 1.6;
 }
 .intel .intelSidebar {
-  border-right: 1px solid #2a4055;
+  border-right: 1px solid var(--line);
   padding: 10px var(--pad) 14px;
   gap: 10px;
-  background: linear-gradient(165deg, #14283e, #0c1b2d);
+  background: linear-gradient(165deg, var(--panel-bg), var(--paper));
 }
 .intelToggle {
-  border-bottom: 1px solid #263f55;
+  border-bottom: 1px solid var(--line);
   gap: 24px;
 }
 .intelToggle button {
   border-bottom: 2px solid transparent;
-  color: #a7bed4;
+  color: var(--text);
   min-height: 45px;
 }
 .intelToggle button[aria-pressed='true'] {
-  color: var(--mint);
-  border-color: var(--mint);
+  color: var(--gain);
+  border-color: var(--gain);
 }
 .intelFilters {
   gap: 4px;
-  background: #0a1728;
+  background: var(--paper);
   padding: 4px;
-  border-radius: 9px;
+  border-radius: 6px;
 }
 .intelFilters button {
   flex: 1;
   border: 1px solid transparent;
   min-height: 32px;
   border-radius: 6px;
-  color: #abc1d8;
+  color: var(--text);
   font-size: 13px;
 }
 .intelFilters button[aria-pressed='true'] {
-  background: #263f59;
-  border-color: #385977;
-  color: #fff;
+  background: var(--hover);
+  border-color: var(--edge-line);
+  color: var(--ink);
 }
 .boardEntries {
   display: grid;
@@ -110,7 +110,7 @@ dialog:has(.intel) .body {
   display: grid;
   grid-template-columns: 20px 22px minmax(0, 1.6fr) minmax(0, 1fr) 52px;
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 6px;
   padding: 0 10px;
   text-align: left;
   font-size: 14px;
@@ -126,7 +126,7 @@ dialog:has(.intel) .body {
 }
 .boardName em {
   font-size: 11px;
-  color: var(--mint);
+  color: var(--gain);
 }
 .boardEntries b,
 .boardEntries small:last-child {
@@ -134,32 +134,32 @@ dialog:has(.intel) .body {
 }
 .boardEntries small {
   font-size: 12px;
-  color: #94abc1;
+  color: var(--text);
 }
 .boardEntries small.up {
-  color: #60e8c4;
+  color: var(--gain);
 }
 .boardEntries small.down {
-  color: #ffb481;
+  color: var(--ochre);
 }
 .boardEntries button:first-child small:first-child {
-  color: #ffd982;
+  color: var(--ochre);
 }
 .boardEntries .meter {
   height: 5px;
 }
 .boardEntries button:hover {
-  background: #25415866;
+  background: var(--mist);
 }
 .boardEntries button[aria-pressed='true'],
 .intelLog button[aria-pressed='true'] {
-  border-color: color-mix(in srgb, var(--tone) 50%, #152438);
-  background: color-mix(in srgb, var(--tone) 11%, #0c192a);
-  color: #f1faff;
+  border-color: color-mix(in srgb, var(--tone) 50%, var(--line));
+  background: color-mix(in srgb, var(--tone) 11%, var(--paper));
+  color: var(--ink);
 }
 .intelFoot {
   padding-top: 5px;
-  color: #95abc2;
+  color: var(--text);
   font-size: 12px;
   line-height: 1.35;
 }
@@ -176,20 +176,20 @@ dialog:has(.intel) .body {
 }
 .intelSearch {
   padding: 0 11px;
-  border: 1px solid #304962;
-  background: #09182a;
-  color: #8aa6be;
-  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--muted);
+  border-radius: 6px;
   flex: none;
 }
 .intelSearch:focus-within {
-  border-color: var(--mint);
+  border-color: var(--gain);
 }
 .intelSearch input {
   border: 0;
   background: none;
   outline: 0;
-  color: #eff7ff;
+  color: var(--ink);
   width: 100%;
   min-width: 0;
   height: 35px;
@@ -202,7 +202,7 @@ dialog:has(.intel) .body {
   padding: 7px;
 }
 .intelSearch input::placeholder {
-  color: #88a2b8;
+  color: var(--muted);
 }
 .noReports {
   display: grid;
@@ -224,20 +224,20 @@ dialog:has(.intel) .body {
   width: 100%;
   padding: 9px 10px;
   margin-bottom: 3px;
-  background: #13273c;
+  background: var(--panel-bg);
 }
 button.wireItem:hover {
-  background: #203650;
+  background: var(--inset);
 }
 .itemAvatar {
   height: 36px;
   width: 36px;
   flex: none;
   justify-content: center;
-  background: color-mix(in srgb, var(--tone) 9%, #0d1c2d);
+  background: color-mix(in srgb, var(--tone) 9%, var(--paper));
   color: var(--tone);
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--tone) 48%, #0d1c2d);
+  border: 1px solid color-mix(in srgb, var(--tone) 48%, var(--line));
 }
 .itemBody {
   flex: 1;
@@ -248,15 +248,15 @@ button.wireItem:hover {
   line-height: 1.3;
   gap: 5px;
   margin-bottom: 3px;
-  color: #8da9c6;
+  color: var(--text);
   font-size: 12px;
 }
 .itemBody time {
-  color: #c3d4e4;
+  color: var(--text);
   margin-right: 6px;
 }
 .wireItem > svg {
-  color: #96aec6;
+  color: var(--text);
 }
 .intelContent .intelBack {
   display: none;
@@ -268,23 +268,12 @@ button.wireItem:hover {
   flex: none;
   gap: 16px;
   padding: 18px var(--pad);
-  background: linear-gradient(100deg, color-mix(in srgb, var(--tone) 12%, #11243b), #0b1829 92%);
-  border-bottom: 1px solid #22364d;
-}
-.intelPattern {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, #11233806, #0c1727aa),
-    repeating-radial-gradient(
-      circle at 53px 50%,
-      transparent 0 44px,
-      color-mix(in srgb, var(--tone) 13%, transparent) 45px,
-      transparent 46px 66px
-    ),
-    radial-gradient(#6790b739 0.8px, transparent 0.8px) 0 0/9px 9px;
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--tone) 12%, var(--panel-bg)),
+    var(--paper) 92%
+  );
+  border-bottom: 1px solid var(--line);
 }
 .intelLogo {
   position: relative;
@@ -294,10 +283,8 @@ button.wireItem:hover {
   place-items: center;
   width: 64px;
   height: 64px;
-  background: #0a1727;
-  box-shadow:
-    0 0 0 5px color-mix(in srgb, var(--tone) 10%, transparent),
-    0 0 23px color-mix(in srgb, var(--tone) 20%, transparent);
+  background: var(--well);
+  box-shadow: var(--lift);
   flex: none;
 }
 .intelLogo .logo {
@@ -321,44 +308,44 @@ button.wireItem:hover {
 }
 .intelIdentity span {
   font-size: 13px;
-  color: #c4d7e7;
+  color: var(--text);
 }
 .watchSettings {
   display: grid;
   gap: 7px;
 }
 .watchBtn {
-  border-radius: 8px;
-  border: 1px solid #526579;
-  background: #112338;
+  border-radius: 6px;
+  border: 1px solid var(--edge-line);
+  background: var(--panel-bg);
   padding: 8px 14px;
   font-size: 13px;
 }
 .watchBtn[aria-pressed='true'] {
-  color: #ffce7d;
-  border-color: #937148;
-  background: #3a3126;
+  color: var(--ochre);
+  border-color: var(--ochre);
+  background: var(--warm-bg);
 }
 .watchBtn + button {
   font-size: 12px;
   gap: 4px;
-  color: #98aabe;
+  color: var(--muted);
 }
 .watchBtn + button[aria-pressed='true'] {
-  color: var(--mint);
+  color: var(--gain);
 }
 .profiles {
   margin: 0 var(--pad);
 }
 .intelBottom {
   justify-content: space-between;
-  color: #94aec6;
+  color: var(--text);
   font-size: 12px;
   padding: 8px var(--pad);
   border-top: 1px solid var(--line);
 }
 .intelBottom button {
-  color: #b8cce2;
+  color: var(--text);
   font-size: 13px;
   min-height: 29px;
   gap: 5px;
@@ -378,8 +365,8 @@ button.wireItem:hover {
 }
 .ownHistory {
   padding: 13px;
-  border: 1px solid #354b60;
-  background: #172a40;
+  border: 1px solid var(--line);
+  background: var(--panel-bg);
   width: 100%;
   border-radius: 10px;
   margin-top: 16px;
@@ -387,7 +374,7 @@ button.wireItem:hover {
 }
 .intelHistory > span {
   font-size: 12px;
-  color: #99b3ca;
+  color: var(--text);
   display: block;
   margin-block: 13px;
 }
@@ -404,7 +391,7 @@ button.wireItem:hover {
 .duel h3 em {
   font-size: 12px;
   margin-left: auto;
-  color: #ffcd7d;
+  color: var(--ochre);
 }
 .launchLine {
   gap: 14px;
@@ -430,7 +417,7 @@ button.wireItem:hover {
   margin-top: 6px;
 }
 .launchLine small {
-  color: #aec5db;
+  color: var(--text);
   font-size: 12px;
   font-weight: 500;
 }
@@ -446,23 +433,23 @@ button.wireItem:hover {
 }
 .matchPlan {
   gap: 9px;
-  background: linear-gradient(120deg, #153742, #172d42);
-  border: 1px solid #27555e;
+  background: var(--panel-bg);
+  border: 1px solid var(--line);
   padding: 12px;
   border-radius: 10px;
   justify-content: space-between;
 }
 .matchPlan b {
   font-size: 14px;
-  color: #95f3dc;
+  color: var(--gain);
 }
 .matchPlan p {
   font-size: 12px;
   margin-top: 4px;
 }
 .matchPlan button {
-  background: #29595d;
-  color: #bfffea;
+  background: var(--hover);
+  color: var(--ink);
   font-size: 12px;
   flex: none;
   gap: 4px;
@@ -475,10 +462,10 @@ button.wireItem:hover {
   align-items: stretch;
 }
 .versus button {
-  border-radius: 9px;
+  border-radius: 6px;
   padding: 10px 12px;
-  border: 1px solid #283f54;
-  background: #13263b;
+  border: 1px solid var(--line);
+  background: var(--panel-bg);
   flex-direction: column;
   gap: 5px;
   align-items: flex-start;
@@ -486,18 +473,18 @@ button.wireItem:hover {
   min-width: 0;
 }
 .versus button:hover {
-  border-color: #4bc3ac;
+  border-color: var(--gain);
 }
 .versus b {
   font-size: 18px;
 }
 .versus span {
   font-size: 12px;
-  color: #a8c2da;
+  color: var(--text);
 }
 .versus small {
   font-size: 12px;
-  color: #a6bed5;
+  color: var(--text);
   font-weight: 500;
   overflow-wrap: anywhere;
   text-align: left;
@@ -508,12 +495,12 @@ button.wireItem:hover {
 }
 .duelFacts > div {
   justify-content: space-between;
-  color: #d7e6f4;
+  color: var(--ink);
   font-size: 13px;
 }
 .duelFacts small {
   font-size: 13px;
-  color: #98b1ca;
+  color: var(--text);
   flex: none;
 }
 .duelFacts span {
@@ -521,32 +508,32 @@ button.wireItem:hover {
 }
 .duel .estimateInfo {
   font-size: 12px;
-  color: #8da6bd;
+  color: var(--muted);
   margin: 0;
 }
 .mission button:nth-child(2) svg {
-  color: #ffd678;
+  color: var(--ochre);
 }
 .mission .rivalWatch {
-  border-left: 1px solid var(--rule);
+  border-left: 1px solid var(--line);
   font-size: 12px;
   gap: 6px;
   padding-inline: 11px;
-  color: #cfe6ff;
+  color: var(--ink);
 }
 .rivalWatch .logo {
   width: 17px;
   height: 17px;
 }
 .rivalWatch.recent span {
-  color: #ffcd80;
+  color: var(--ochre);
 }
 .watchedStar {
   position: absolute;
   right: -4px;
   top: -5px;
-  stroke: #fff1cb;
-  filter: drop-shadow(0 1px 3px #11253f);
+  stroke: var(--ink);
+  filter: drop-shadow(0 3px 3px #171f211c);
 }
 @media (max-height: 790px), (max-width: 969px) {
   .intel {
@@ -655,7 +642,7 @@ button.wireItem:hover {
     padding: 10px 15px;
     justify-content: flex-start;
     font-size: 12px;
-    color: #aecfe8;
+    color: var(--text);
   }
   .intelContent .intelBody {
     overflow: visible;

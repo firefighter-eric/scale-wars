@@ -1,3 +1,4 @@
+import { ink } from './ink.ts'
 import { Globe2, RadioTower } from 'lucide-react'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { activeLease, availableAt, remaining } from '../simulation/tenders.ts'
@@ -87,24 +88,24 @@ export function LeaseMap({
                 y1={region.y}
                 x2={pins[id][0] * 12}
                 y2={pins[id][1] * 7.2}
-                stroke={region.color}
+                stroke={ink(region.color)}
                 strokeWidth={1.5}
               />
-              <circle cx={region.x} cy={region.y} r={4} fill={region.color} />
+              <circle cx={region.x} cy={region.y} r={4} fill={ink(region.color)} />
               <path
                 d={path}
-                stroke={region.color}
+                stroke={ink(region.color)}
                 strokeWidth={active ? 3.3 : 1.95}
                 strokeDasharray={active ? 'none' : '6 5'}
               />
-              <circle className="packet" r="4" fill={region.color}>
+              <circle className="packet" r="4" fill={ink(region.color)}>
                 <animateMotion path={path} dur="3s" repeatCount="indefinite" />
               </circle>
             </g>
           )
         })}
-        <circle cx={x} cy={y} r="12" fill={labs[owner]!.color} fillOpacity=".31" />
-        <circle cx={x} cy={y} r="4" fill={labs[owner]!.color} />
+        <circle cx={x} cy={y} r="12" fill={ink(labs[owner]!.color)} fillOpacity=".31" />
+        <circle cx={x} cy={y} r="4" fill={ink(labs[owner]!.color)} />
       </svg>
       {regionIds.map((id) => {
         const r = regions[id]
@@ -128,7 +129,7 @@ export function LeaseMap({
             onClick={() => trade(id)}
             style={
               {
-                '--accent': r.color,
+                '--accent': ink(r.color),
                 '--scale': 1 / scale,
                 '--u': pins[id][0] + '%',
                 '--v': pins[id][1] + '%',
