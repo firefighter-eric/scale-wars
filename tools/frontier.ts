@@ -1,3 +1,4 @@
+import { myOffer, isOpen } from '../packages/simulation/frontier/supply.ts'
 import { campaign, step, type Game, type Action } from '../packages/simulation/game.ts'
 import { live, maneuverQuote } from '../packages/simulation/frontier/race.ts'
 import { installed, suggestBuild } from '../packages/simulation/compute.ts'
@@ -53,6 +54,16 @@ export function run(player: number, seed: number, policy: Policy, verify = false
         const item = suggestBuild(g, me, sales)
         if (item) act({ type: 'order', item })
       }
+      if (
+        sales &&
+        live(g) &&
+        g.labs[player]!.cash > 54 &&
+        !myOffer(g) &&
+        isOpen(g.front.supply) &&
+        g.front.supply.deadline === g.month + 1 &&
+        installed(me) < 640
+      )
+        act({ type: 'futures', level: 4 })
       if (me.cash > 60 && me.leads.length < 2 && !myBid(g) && deadline(g.month) === 1) {
         const pick = g.hiring.pool
           .map(expert)

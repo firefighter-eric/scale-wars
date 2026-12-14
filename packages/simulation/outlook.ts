@@ -62,6 +62,7 @@ export function agenda(g: Game) {
       name: '给机房扩容',
       done:
         installed(l) > 256 ||
+        !!g.front?.supply.transit.some((o) => o.id === l.id) ||
         !!l.facility.order ||
         l.facility.cloud > 0 ||
         !!l.facility.lease ||

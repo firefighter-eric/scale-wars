@@ -1,3 +1,4 @@
+import { myOffer, priceOf } from '../packages/simulation/frontier/supply.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { campaign, start, step, market, type Action, type Game } from '../packages/simulation/game.ts'
@@ -48,7 +49,11 @@ test('a competing lab can buy the same early seats and pays for them', () => {
   const g = campaign(0, seed),
     base = start(0, seed),
     id = g.front.rival
-  assert.equal(base.labs[id]!.cash - g.labs[id]!.cash, rule.sprintCost)
+  const bid = myOffer(g, id)
+  assert.equal(
+    base.labs[id]!.cash - g.labs[id]!.cash,
+    rule.sprintCost + (bid ? priceOf(g.front.supply, bid.level) : 0),
+  )
   assert.equal(g.labs[id]!.progress - base.labs[id]!.progress, rule.points)
   assert.deepEqual(load(g), g)
 })

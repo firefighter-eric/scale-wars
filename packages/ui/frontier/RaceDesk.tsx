@@ -1,3 +1,4 @@
+import { SupplyLink } from './SupplyDesk.tsx'
 import { useState, type ReactNode } from 'react'
 import {
   Flag,
@@ -49,6 +50,8 @@ function race(g: World) {
 const when = (v: number) => (Number.isFinite(v) ? (v ? v + ' 月' : '就绪') : '待定')
 export function RaceTicket({ game: g, go }: { game: World; go: (p: number) => void }) {
   const { me, mine, best, result, prize } = race(g)
+  const lot = g.front.supply
+  const urgent = lot.deadline === g.month + 1 && lot.deadline < 118
   const p = g.front.response
   const lead = g.front.firsts.at(-1)
   const won = lead?.id === g.player && g.month - lead.month < 2
@@ -57,29 +60,33 @@ export function RaceTicket({ game: g, go }: { game: World; go: (p: number) => vo
       className="headsUp glass raceTicket"
       aria-label="全球竞赛"
       title="查看全球竞赛、对手与首发行动 (F)"
-      onClick={() => go(21)}
+      onClick={() => go(urgent ? 22 : 21)}
     >
       <Flag size={17} />
       <span>
         <b>
-          {p
-            ? label(p.id) + ' 将反击'
-            : won
-              ? '拿下第 ' + me.tier + ' 代首发'
-              : result
-                ? '追赶 ' + label(result.id)
-                : '第 ' + (me.tier + 1) + ' 代首发 · $' + prize + 'M'}
+          {urgent
+            ? '芯片竞价 · 即将截标'
+            : p
+              ? label(p.id) + ' 将反击'
+              : won
+                ? '拿下第 ' + me.tier + ' 代首发'
+                : result
+                  ? '追赶 ' + label(result.id)
+                  : '第 ' + (me.tier + 1) + ' 代首发 · $' + prize + 'M'}
         </b>
         <small>
-          {p
-            ? p.at - g.month + ' 月后 · ' + rivals[p.id]!.title
-            : result
-              ? '追赶折扣 · 剩 ' + when(mine.eta)
-              : '我方 ' +
-                when(mine.eta) +
-                (best && best.l.tier === me.tier
-                  ? ' / ' + label(best.l.id) + ' ' + when(best.eta)
-                  : ' · 保持领先')}
+          {urgent
+            ? '本月最后报价机会'
+            : p
+              ? p.at - g.month + ' 月后 · ' + rivals[p.id]!.title
+              : result
+                ? '追赶折扣 · 剩 ' + when(mine.eta)
+                : '我方 ' +
+                  when(mine.eta) +
+                  (best && best.l.tier === me.tier
+                    ? ' / ' + label(best.l.id) + ' ' + when(best.eta)
+                    : ' · 保持领先')}
         </small>
       </span>
       <ChevronRight size={15} />
@@ -358,6 +365,7 @@ export function RaceDesk(props: DeskProps) {
       ) : (
         <Signals {...props} />
       )}
+      <SupplyLink game={props.game} open={() => props.go(22)} />
       <div className="frontFoot">
         <Swords size={15} />
         架空推演 · 对手行动与赛事结果仅为游戏设定

@@ -1,3 +1,4 @@
+import { spot } from './frontier/supply.ts'
 import { capacity as regional, type Lease } from './leases.ts'
 import { contribution } from './talent.ts'
 import {
@@ -14,7 +15,14 @@ import type { Game, Lab } from './game.ts'
 import { bonus, availability } from './effects.ts'
 
 export type Build = Chip | Upgrade
-export type Order = { item: Build; replace: number | null; cost: number; left: number; total: number }
+export type Order = {
+  lot?: number
+  item: Build
+  replace: number | null
+  cost: number
+  left: number
+  total: number
+}
 export type Facility = {
   racks: Chip[]
   legacyKW: number
@@ -119,11 +127,13 @@ export function canReplace(trade: Chip, next: Chip) {
 export function proposal(g: Game, l: Lab, item: Build, replace: number | null = null) {
   const f = l.facility
   const chip = isChip(item)
+  const offer = chip ? spot(g, l, item) : null
   const data = chip ? chips[item] : upgrades[item]
   const trade = replace === null ? undefined : f.racks[replace]
   let issue: string | null = null
   if (f.order) issue = '已有工程在进行'
   else if (chip && !hasAccess(g, l, item)) issue = '供应尚未开放'
+  else if (offer && !offer.available) issue = '现货已售罄，试试远期竞价'
   else if (!chip && f[item] >= maxLevel) issue = '已达最高等级'
   else if (
     replace !== null &&
@@ -132,16 +142,34 @@ export function proposal(g: Game, l: Lab, item: Build, replace: number | null = 
     issue = '请选择不同的同代或更新设备'
   const factor = (l.id === 2 ? 0.7 : 1) * (1 - Math.min(60, bonus(l, 'cost')) / 100)
   const cost = chip
-    ? Math.max(2, Math.round((data.cost * factor - (trade ? chips[trade].cost * 0.22 : 0)) * 10) / 10)
+    ? Math.max(
+        2,
+        Math.round((data.cost * factor * offer!.factor - (trade ? chips[trade].cost * 0.22 : 0)) * 10) /
+          10,
+      )
     : data.cost + f[item] * 3
   if (!issue && l.cash < cost) issue = '资金不足'
-  const total = Math.max(1, data.months - (chip && l.known.includes('rack') ? 1 : 0))
-  return { order: { item, replace, cost, total, left: total }, issue }
+  const total = Math.max(
+    1,
+    data.months + (offer?.delay ?? 0) - (chip && l.known.includes('rack') ? 1 : 0),
+  )
+  return {
+    order: {
+      item,
+      replace,
+      cost,
+      total,
+      left: total,
+      ...(g.front && offer && !offer.foundry ? { lot: g.front.supply.deadline } : {}),
+    },
+    issue,
+  }
 }
 export function placeOrder(g: Game, l: Lab, item: Build, replace: number | null = null) {
   if (!isChip(item) && !Object.hasOwn(upgrades, item)) return false
   const { order, issue } = proposal(g, l, item, replace)
   if (issue !== null) return false
+  if (isChip(item) && order.lot && g.front) g.front.supply.stock[item]--
   l.cash -= order.cost
   l.facility.order = order
   return true

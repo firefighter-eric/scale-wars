@@ -1,3 +1,4 @@
+import { bidChips, rebid, clearSupply, returnStock, type SupplyAction } from './frontier/supply.ts'
 import {
   live,
   type World,
@@ -126,6 +127,7 @@ export type Game = {
 }
 export type Training = Pick<Lab, 'plan' | 'track' | 'allocation'>
 export type Action =
+  | SupplyAction
   | RaceAction
   | ({ type: 'configure' } & Training)
   | { type: 'schedule'; id: string; policy: number; reserve: number }
@@ -196,6 +198,7 @@ export function campaign(player = 0, seed = 42, opening = 1): World {
   const base = start(player, seed, opening)
   const g: World = { ...base, version: 9, front: newFront(base) }
   openingRival(g)
+  rebid(g)
   headline(g, '争夺全球首发 · 赶在 ' + labs[g.front.rival]!.name + ' 等同行之前发布', -1)
   return g
 }
@@ -334,7 +337,10 @@ function advance(g: Game) {
       report(g, labs[l.id]!.name + ' · ' + regions[lease.region].name + ' 算力租约到期', l.id, 'fleet')
     }
   }
-  if (live(g)) breakthroughsThisMonth(g)
+  if (live(g)) {
+    breakthroughsThisMonth(g)
+    clearSupply(g)
+  }
   if (me.cash < 0) {
     g.end = { winner: -1, reason: '现金耗尽，实验室停止运营' }
     return
@@ -373,6 +379,9 @@ export function step(state: Game, action: Action): Game {
   const g: Game = { ...structuredClone(activeState), history }
   const l = g.labs[g.player]!
   switch (action.type) {
+    case 'futures':
+      if (!live(g) || !bidChips(g, action.level)) return state
+      break
     case 'maneuver':
       if (!live(g) || !commit(g, action.choice)) return state
       break
@@ -520,6 +529,7 @@ export function step(state: Game, action: Action): Game {
         report(g, nameOf(action.item) + ' · 工程启动', l.id, 'fleet')
       break
     case 'cancel-order':
+      if (live(g) && l.facility.order) returnStock(g, l.facility.order)
       if (cancelOrder(l)) report(g, '工程已撤销，退回 75% 预付款', l.id, 'fleet')
       break
     case 'rent':

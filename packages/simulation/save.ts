@@ -1,3 +1,4 @@
+import { newLot, validSupply } from './frontier/supply.ts'
 import { frontSchema } from './frontier/schema.ts'
 import { live, validRace } from './frontier/race.ts'
 import { medals } from '../../content/medals.ts'
@@ -45,6 +46,7 @@ const facilitySchema = z.object({
   order: z.nullable(
     z.object({
       item: z.union([chip, z.enum(Object.keys(upgrades) as (keyof typeof upgrades)[])]),
+      lot: z.optional(integer(123, 1)),
       replace: z.nullable(integer(8191)),
       cost: z.number().check(z.positive(), z.maximum(1000)),
       left: integer(12, 1),
@@ -188,6 +190,16 @@ export function restore(raw: string | null): Game {
     data.version = 8
     data.awards = []
   }
+  // A migrated campaign joins the next round without any retroactive charges.
+  if (
+    data.version === 9 &&
+    data.front?.revision === 1 &&
+    Number.isSafeInteger(data.seed) &&
+    Number.isInteger(data.month)
+  ) {
+    data.front.supply = newLot(data.seed, data.month)
+    data.front.revision = 2
+  }
   const g: Game = schema.parse(data)
   if (
     new Set(g.awards.map((a) => a.id)).size !== g.awards.length ||
@@ -239,6 +251,7 @@ export function restore(raw: string | null): Game {
     if (
       o &&
       (o.left > o.total ||
+        (o.lot !== undefined && (!g.front || !isChip(o.item) || o.lot > g.front.supply.deadline)) ||
         (isChip(o.item) && !hasAccess(g, l, o.item)) ||
         (o.replace !== null &&
           (!isChip(o.item) ||
@@ -264,7 +277,8 @@ export function restore(raw: string | null): Game {
     )
   )
     throw Error('存档数据不兼容')
-  if ((g.version === 9) !== live(g) || (live(g) && !validRace(g))) throw Error('全球竞赛记录不兼容')
+  if ((g.version === 9) !== live(g) || (live(g) && (!validRace(g) || !validSupply(g))))
+    throw Error('全球竞赛记录不兼容')
   if (migrateAwards) recordMedals(g)
   return g
 }

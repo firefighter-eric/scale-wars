@@ -3,9 +3,12 @@ module.exports = async ({ win, click, js, until, shot, origin }) => {
   const close = () => click('[aria-label="关闭"]')
   const snap = async (name) => {
     await until("[...document.querySelectorAll('.storyArt')].every(el=>el.naturalWidth>0)")
+    await until(
+      "!document.querySelector('dialog')||getComputedStyle(document.querySelector('dialog')).opacity==='1'",
+    )
     await shot(name)
     const trouble = await js(
-      `[...document.querySelectorAll("dialog,.frontDesk,.frontGrid, .frontRows>button, .frontTabs, .frontChoices, .raceTicket span,.decisionDesk")].filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>[el.tagName,el.className,el.clientWidth,el.scrollWidth])`,
+      `[...document.querySelectorAll("dialog,.frontDesk,.frontGrid, .frontRows>button, .frontTabs, .frontChoices, .auction, .askPrice, .purchase, .raceTicket span,.decisionDesk")].filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>[el.tagName,el.className,el.clientWidth,el.scrollWidth])`,
     )
     assert.deepEqual(trouble, [])
   }
@@ -31,9 +34,25 @@ module.exports = async ({ win, click, js, until, shot, origin }) => {
   await until("document.querySelector('.raceTicket')?.textContent.includes('1 月后')")
   await click('.stepMonth')
   await click('.raceTicket')
+  await until("!!document.querySelector('.bidFuture')")
+  await snap('supply')
+  await click('.bidFuture')
+  await until("!!document.querySelector('.recallFuture')")
+  await click('.recallFuture')
+  await until("!document.querySelector('.recallFuture')")
+  await click('.bidFuture')
+  await click('.frontDesk>.supplyLink')
   await until("!!document.querySelector('.frontDone')")
   await click('.frontTabs button:last-child')
   await until("document.querySelector('.frontLog')?.textContent.includes('启动')")
+  await close()
+  await click('.stepMonth')
+  await click('[aria-label="算力中心"]')
+  await until("document.querySelector('.purchase .supplyLink')?.textContent.includes('在途')")
+  await snap('spot')
+  await click('.purchase .supplyLink')
+  await until("!!document.querySelector('.truck')")
+  await snap('transit')
   await close()
   for (const [w, h] of [
     [1280, 720],
@@ -45,6 +64,8 @@ module.exports = async ({ win, click, js, until, shot, origin }) => {
     await snap('ticket' + w)
     await click('.raceTicket')
     await snap('race' + w)
+    await click('.frontDesk>.supplyLink')
+    await snap('supply' + w)
     await close()
   }
   await click('.currentLab')

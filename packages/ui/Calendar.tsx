@@ -25,6 +25,7 @@ import './calendar.css'
 
 const themes = {
   science: [Telescope, '#68ecbd', '科技树'],
+  supply: [Cpu, '#ffcb76', '芯片竞价'],
   plant: [Cpu, '#b9a0ff', '算力中心'],
   lease: [Globe2, '#7dcbee', '区域竞价'],
   model: [Atom, '#66e2f2', '模型研发'],
