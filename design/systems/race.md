@@ -1,6 +1,6 @@
 # SYS-COMPETITION · 竞赛系统
 
-状态为 Implemented。关联 [P01–P07](../../docs/vision/questions.md)。
+状态为 Implemented。关联 [P01–P07](../../docs/vision/questions.md)。下文记录基础机制及经典模式的规则。默认[全球竞赛](frontier.md)在此基础上调整供应、客户容量、发布评测、竞争行为与胜负判定。
 
 ## 指令、时间与反馈
 

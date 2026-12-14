@@ -40,3 +40,31 @@ export const raceRules = {
 }
 export const maneuvers = ['抢占封测席位', '承诺全球首发', '抽调训练团队'] as const
 export const triggers = ['提前抢跑', '扩建机房', '争夺人才', '布局科研', '价格战', '新模型问世'] as const
+
+export const expansionMonth = 16
+export const expansionPlans = {
+  2: '先用轻量版扩散工具链，再用完整开源版争取开发者。争夺它的开源客户能压低覆盖率。',
+  3: '抢低价订单，主攻模型效率。争取即将续约的客户，打断它的连续交付。',
+  4: '第四代起大幅转向推理，争取市场份额。提前扩容，留出应对降价的空间。',
+} as const
+
+export const ambitions = [
+  { name: '大规模训练', track: 0, targets: ['rms', 'swiglu', 'sft', 'distributed', 'moe', 'ssm'] },
+  { name: '推理攻关', track: 1, targets: ['sft', 'reward', 'distill', 'dpo', 'rlhf', 'rlvr'] },
+  { name: '开放工具链', track: 2, targets: ['tools', 'distill', 'rlhf', 'int4', 'moe'] },
+  { name: '低成本交付', track: 2, targets: ['int4', 'moe', 'distill', 'rlhf', 'tools'] },
+  { name: '客户扩张', track: 2, targets: ['rlhf', 'window', 'int4', 'tools', 'moe'] },
+] as const
+// Long-term strategy varies by campaign while the lab's signature response stays fixed.
+export const ambitionsByLab = [
+  [0, 0, 1, 2],
+  [1, 0, 3, 2],
+  [0, 0, 1, 3],
+  [0, 1, 1, 2],
+  [2, 2, 3, 0],
+  [0, 1, 2, 3],
+  [1, 0, 1, 3],
+  [3, 3, 2, 0],
+  [2, 2, 0, 1],
+  [3, 2, 1, 0],
+] as const

@@ -1,6 +1,10 @@
 import { type Challenge, type ChallengeId } from '../../content/challenges.ts'
+import { live } from './frontier/race.ts'
+import { closeFinish } from './frontier/story.ts'
+import { paths } from '../../content/frontier/finale.ts'
 import { victory, labs, financing } from '../../content/labs.ts'
 import {
+  duelGame,
   launchDilemmaGame,
   matureCampusGame,
   signingGame,
@@ -19,6 +23,7 @@ const scenarios: Record<ChallengeId, () => Game> = {
   moe: researchersGame,
   market: matureCampusGame,
   launch: launchDilemmaGame,
+  duel: duelGame,
 }
 
 export function scenario(c: Challenge) {
@@ -93,6 +98,24 @@ function target(c: Challenge, g: Game) {
           ' 月',
       }
     }
+    case 'duel': {
+      const points = g.front!.finish.counts[l.id]!.points
+      return {
+        met: g.end?.winner === g.player,
+        detail:
+          g.end?.winner === g.player
+            ? g.end.reason
+            : '普惠 ' +
+              points[2] +
+              '/' +
+              paths[2].need +
+              ' 月 · 市场 ' +
+              points[3] +
+              '/' +
+              paths[3].need +
+              ' 月',
+      }
+    }
     case 'launch':
       return {
         met: l.score >= victory.score && g.end?.winner === l.id,
@@ -116,6 +139,13 @@ export function challengeResult(c: Challenge, g: Game) {
     { text: c.goal, met: won, detail },
     ...c.bonuses.map((b) => {
       switch (b.kind) {
+        case 'delivery':
+          return {
+            text: '以普惠算力胜出',
+            met: g.front?.finish.result === 2 && g.end?.winner === g.player,
+            detail:
+              '连续达标 ' + g.front!.finish.counts[me.id]!.points[2] + ' / ' + paths[2].need + ' 个月',
+          }
         case 'time':
           return {
             text: b.months + ' 个月内完成',
@@ -139,13 +169,14 @@ export function challengeResult(c: Challenge, g: Game) {
   ]
   const stars = won ? goals.filter((x) => x.met).length : 0
   const failed = over && !won
+  const tied = c.id === 'duel' && live(g) ? closeFinish(g) : null
   const reason = failed
     ? g.end
       ? g.end.winner < 0
         ? '现金耗尽，实验室停止运营'
         : g.end.winner === g.player
           ? '获得另一类胜利，未达到本关目标'
-          : labs[g.end.winner]!.name + ' 抢先获胜'
+          : (tied ?? labs[g.end.winner]!.name + ' 抢先获胜')
       : '已到约定月份，目标未完成'
     : null
   return { goals, turn, left, over, won, failed, stars, reason, detail }

@@ -1,12 +1,12 @@
 # 路线图
 
-当前版本 **v0.32 · 技术革命**。可从 2017 年完成一场[单人战役](design/game/season-one.md)，也可以直接进入[五个实战挑战](design/systems/challenges.md)。逐版改动见[版本记录](CHANGELOG.md)。
+当前版本 **v0.33 · AGI 终局**。可从 2017 年完成一场[单人战役](design/game/season-one.md)，也可以直接进入[六个实战挑战](design/systems/challenges.md)。逐版改动见[版本记录](CHANGELOG.md)。
 
 ## 现在可以体验什么
 
 | 方向 | 可玩内容 | 验证重点 |
 | --- | --- | --- |
-| 全球竞赛 | [战役规则](design/systems/frontier.md) · 从首发开始与同行争夺领先 | 能否看到对手动机，并用不同决策改变结果 |
+| 全球竞赛 | [战役规则](design/systems/frontier.md) · 从首发、挖角和客户投标到四条获胜路线 | 在[终局翻盘](https://scale-wars.vercel.app/?challenge=duel)中能否预见同月平局，并找到不同的取胜路线 |
 | 开局与竞争 | [两条开局引导、月历、发布会和复盘](design/systems/race.md)，追踪九家同行 | 能否解释一次落后，并借助推演改变下一次决策 |
 | 科研 | [十个分支与实验台](design/systems/research.md)，路线排程和成果策略 | 能否读懂跨分支依赖、研究成本和完工时间 |
 | 人才 | [专家面谈、季度竞聘与带教](design/systems/talent.md) | 玩家选择候选人与岗位时是否会考虑下一代模型 |

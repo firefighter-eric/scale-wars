@@ -1,3 +1,6 @@
+import { Chronicle } from '../ui/frontier/Chronicle.tsx'
+import { Finale } from '../ui/frontier/FinalDesk.tsx'
+import { paused } from '../simulation/frontier/finale.ts'
 import { IndustryDesk } from '../ui/frontier/IndustryDesk.tsx'
 import '../ui/frontier/industry.css'
 import { markFocus } from '../ui/focus.ts'
@@ -59,6 +62,7 @@ import '../ui/frontier/supply.css'
 import '../ui/frontier/studio.css'
 import '../ui/frontier/people.css'
 import '../ui/frontier/markets.css'
+import '../ui/frontier/finale.css'
 
 const titles = [
   '模型研发',
@@ -89,6 +93,7 @@ const titles = [
   '人才争夺',
   '全球客户',
   '技术革命',
+  '决胜路线',
 ]
 function Dialog({
   title,
@@ -281,6 +286,14 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
       if (after.front.crew.incoming && !before.front?.crew.incoming) {
         run(false)
         if (after.event === null) show(25)
+      } else if (
+        live(after) &&
+        live(before) &&
+        ((after.front.finish.start && !before.front.finish.start) ||
+          (paused(after, after.player) && !paused(before, before.player)))
+      ) {
+        run(false)
+        if (after.event === null && after.labs[after.player]!.progress < 100) show(28)
       } else if (after.front.cycles.length !== before.front?.cycles.length) {
         run(false)
         if (after.event === null && after.labs[after.player]!.progress < 100) show(27)
@@ -316,6 +329,8 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
   }
   const load = (g: Game) => {
     replace(g)
+    setWorld(false)
+    setArea(undefined)
     setHold(false)
     changeRoute('science')
     setUntil(null)
@@ -380,6 +395,7 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
         return
       if (e.code === 'KeyF' && game.front) show(21)
       if (e.code === 'KeyI' && game.front) show(27)
+      if (e.code === 'KeyV' && game.front) show(28)
       if (e.code === 'Period') {
         e.preventDefault()
         oneMonth()
@@ -437,11 +453,13 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
       case 'capital':
         return show(4)
       case 'finish':
-        return show(13)
+        return show(game.front ? 28 : 13)
     }
   }
   function dialogContent() {
     switch (page) {
+      case 28:
+        return live(game) && <Finale game={game} go={show} inspect={inspect} send={send} study={study} />
       case 27:
         return (
           live(game) && (
@@ -630,6 +648,16 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
       case 11:
         return <TurningPoint game={game} act={action} prefs={prefs} />
       case 12:
+        if (live(game) && (game.front.finish.result !== null || game.end!.winner < 0))
+          return (
+            <Chronicle
+              game={game}
+              restart={load}
+              newGame={newGame}
+              slots={() => show(8)}
+              medals={() => show(16)}
+            />
+          )
         return <Recap game={game} newGame={newGame} slots={() => show(8)} medals={() => show(16)} />
     }
   }

@@ -1,4 +1,7 @@
 // Presentation-independent projections. All previews use the same reducers as a confirmed decision.
+import { live } from './frontier/race.ts'
+import { finishBoard, paused } from './frontier/finale.ts'
+import { paths } from '../../content/frontier/finale.ts'
 import { estimatedScore } from './frontier/release.ts'
 import { financing, labs, victory } from '../../content/labs.ts'
 import { recruitment } from '../../content/talent.ts'
@@ -7,10 +10,10 @@ import { afterRentals, cluster, installed, nameOf } from './compute.ts'
 import { contenders, deadline, expert, myBid, staff } from './talent.ts'
 import { market, step, rate, type Action, type Game, type Lab } from './game.ts'
 
-export function monthsToRelease(l: Lab) {
-  if (l.progress >= 100) return 0
+export function monthsToRelease(l: Lab, threshold = 100) {
+  if (l.progress >= threshold) return 0
   let elapsed = 0
-  let remaining = 100 - l.progress
+  let remaining = threshold - l.progress
   let current = l
   while (current.facility.cloud || current.facility.lease) {
     const f = current.facility
@@ -136,14 +139,30 @@ export function advice(g: Game, stats = market(g)): Advisory | null {
       0,
       '恢复训练',
     )
-  if (threat)
+  if (live(g) && g.front.finish.start) {
+    const hold = paused(g, g.player)
+    const best = finishBoard(g, stats)[0]
+    if (hold) return issue('公开挑战 · 进度暂停', '发布新模型回应挑战，或等待复核结束。', 28, '查看挑战')
+    if (best && best.best.eta <= 4) {
+      return issue(
+        (best.l.id === g.player ? '我方' : labs[best.l.id]!.name) +
+          ' · 预计 ' +
+          best.best.eta +
+          ' 个月胜出',
+        paths[best.best.kind]!.name + ' 按本月状态推算，变化会影响时间。',
+        28,
+        '决胜路线',
+      )
+    }
+  }
+  if (threat && !g.front)
     return issue(
       labs[threat.id]!.name + ' 即将冲线',
       '按目前的训练速度，对方可能在 ' + monthsToRelease(threat) + ' 个月内发布能力达标的模型。',
       13,
       '查看全球排名',
     )
-  if (leader)
+  if (leader && !g.front)
     return issue(
       '对手接近市场胜利',
       labs[leader.id]!.name + ' 已守住 ' + leader.streak + ' 个月。可降价争夺份额，或调高推理算力。',
@@ -180,7 +199,7 @@ export function advice(g: Game, stats = market(g)): Advisory | null {
       '检查路线',
       'advice',
     )
-  if (me.streak >= 1 || cash.share >= 30)
+  if (!g.front && (me.streak >= 1 || cash.share >= 30))
     return issue(
       '守住市场份额',
       '当前已连续达标 ' + me.streak + ' 个月。每月守住 40%，并确保结算时至少有 $80M。',

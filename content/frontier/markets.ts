@@ -163,4 +163,6 @@ export const clientRules = {
   outage: 2,
   extra: 16,
   routeCap: 3,
+  baseDemand: 380,
+  monthlyDemand: 14,
 }

@@ -1,4 +1,4 @@
-"""Five tabletop vignettes for the short management challenges."""
+"""Six tabletop vignettes for the short management challenges."""
 
 from pathlib import Path
 from math import pi, sin, cos, radians, tau
@@ -547,7 +547,57 @@ def victory():
                 )
 
 
-models = [recruitment, plant, mixture, expansion, victory]
+def duel():
+    """Two competing labs on a brass mechanical match clock."""
+    pedestal("fb795b")
+    with locate(0, 0.13, 0.278, radians(12)):
+        for x in [-1.12, 1.12]:
+            box(x, 0, 0.15, 0.55, 0.66, 0.29, "ink", 0.08, b=0.04)
+            box(x, 0, 0.069, 0.61, 0.69, 0.051, "gold", 0.055, b=0.02)
+        box(0, 0, 1.105, 3.44, 0.92, 1.84, "ink", 0.19, b=0.115)
+        box(0, -0.06, 1.1, 3.48, 0.42, 1.88, "gold", 0.125, b=0.064)
+        box(0, -0.345, 1.094, 3.448, 0.391, 1.81, "244560", 0.138, b=0.083)
+        box(0, -0.549, 1.11, 0.04, 0.015, 1.55, "gold", 0.005)
+        for side in [-1, 1]:
+            x = side * 0.845
+            hue = "fa684b" if side == -1 else "3fd7bd"
+            forward(x, -0.57, 1.106, 0.759, 0.123, "ink", 64)
+            forward(x, -0.646, 1.106, 0.72, 0.119, "gold", 64)
+            forward(x, -0.709, 1.106, 0.656, 0.037, hue, 64)
+            forward(x, -0.731, 1.106, 0.602, 0.028, "fff0cf", 64)
+            for j in range(24):
+                a = j * tau / 24
+                radius = 0.45 if j % 6 == 0 else 0.508
+                pipe((x + radius*sin(a), -0.748, 1.106 + radius*cos(a)),
+                     (x + 0.568*sin(a), -0.748, 1.106 + 0.568*cos(a)),
+                     0.024 if j % 6 == 0 else 0.014, "ink", 8)
+            for angle, length, c, width in [(side*1.15,0.305,"ink",0.04),(-side*0.35,0.49,"c74431",0.032)]:
+                pipe((x,-0.761,1.106),(x+length*sin(angle),-0.761,1.106+length*cos(angle)),width,c,12)
+            forward(x, -0.784, 1.106, 0.078, 0.08, "ink")
+            forward(x, -0.832, 1.106, 0.042, 0.035, "gold")
+            height = 2.316 if side < 0 else 2.18
+            disk(x, 0, 2.047, 0.333, 0.093, "iron")
+            disk(x, 0, 2.126, 0.18, 0.273, "gold", finish="Brass")
+            disk(x, 0, height-0.032, 0.341, 0.084, "ink")
+            disk(x, 0, height+0.031, 0.317, 0.129, hue)
+            disk(x, 0, height+0.089, 0.249, 0.027, "ffa37c" if side<0 else "adf6d9")
+            for j in range(3):
+                z=0.78+j*0.245
+                box(side*1.727,0.228,z,0.048,0.34,0.081,"iron",0.012)
+            for j in range(2):
+                box(side*(1.39-j*.247),-0.977,.028,.158,.11,.049,hue,.041,b=.014)
+        for wall in [-1,1]:
+            for j in range(5):
+                forward(wall*(0.206+j*0.109), -0.532, 1.914, 0.024, 0.044, "lamp")
+        # Four ivory counter tabs represent the last four monthly settlements.
+        for i in range(4):
+            box((i-1.5)*.319,-.953,.072,.267,.218,.108,"chalk",.032,b=.022)
+            box((i-1.5)*.319,-.953,.132,.123,.048,.019,"f16a45" if i==3 else "teal",.012)
+        disk(0,0,2.071,.175,.081,"iron")
+        disk(0,0,2.122,.103,.106,"amber")
+
+
+models = [recruitment, plant, mixture, expansion, victory, duel]
 for index, build in enumerate(models):
     with group("Piece" + str(index)):
         build()
@@ -563,6 +613,8 @@ for name, rough, metal in [("Ceramic", 0.37, 0.0), ("Brass", 0.31, 0.42)]:
     m.inputs["Metallic"].default_value = metal
 scene = studio(out / "challenges", (0, 0, 1.21), (0.448, -1, 0.496), 5.91, 904, 688, 18)
 for i in range(len(models)):
+    if "--last" in sys.argv and i != len(models)-1:
+        continue
     for obj in scene.objects:
         if obj.type == "MESH":
             obj.location = (0, 0, 0)

@@ -36,7 +36,7 @@ function attempt(id: ChallengeId) {
 test('所有挑战从实战演进，可读档且不会污染下一次开局', () => {
   assert.deepEqual(
     challenges.map((c) => c.id),
-    ['offer', 'power', 'moe', 'market', 'launch'],
+    ['offer', 'power', 'moe', 'market', 'launch', 'duel'],
   )
   for (const c of challenges) {
     const g = scenario(c)
@@ -201,7 +201,7 @@ test('个人最佳只更新当前关的最高星数，忽略非法值并允许�
   assert.deepEqual(bests(broken), {})
 })
 
-test('五件微缩模型保留透明边缘，卡片放大时不会裁去管线和底座', async () => {
+test('六件微缩模型保留透明边缘，卡片放大时不会裁去管线和底座', async () => {
   const names = new Set<number>()
   for (const c of challenges) {
     assert.ok(!names.has(c.art))

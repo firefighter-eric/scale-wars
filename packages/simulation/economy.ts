@@ -1,3 +1,4 @@
+import { attention } from './frontier/finale.ts'
 import { impact } from './frontier/cycles.ts'
 import { audience, delivery } from './frontier/markets.ts'
 import { live, spotlight } from './frontier/race.ts'
@@ -30,7 +31,8 @@ export function market(g: Game) {
   const weights = g.labs.map((l) =>
     l.cash < 0
       ? 0
-      : cycle[l.id]!.reach *
+      : attention(g, l.id) *
+        cycle[l.id]!.reach *
         spotlight(g, l.id) *
         Math.pow(l.score, 1.45) *
         Math.pow(l.appeal, competition.appealExponent) *

@@ -187,7 +187,12 @@ const gamepad = [
   ['巡览 B', '返回'],
 ] as const
 
-function Reference() {
+const frontierKeys = [
+  ['F', '全球竞赛'],
+  ['I', '技术革命'],
+  ['V', '决胜路线'],
+] as const
+function Reference({ modern }: { modern: boolean }) {
   const [pad, select] = useState(() => document.documentElement.dataset.navigation === 'gamepad')
   return (
     <div className="reference">
@@ -202,7 +207,7 @@ function Reference() {
         </button>
       </div>
       <dl className="bindings">
-        {(pad ? gamepad : keyboard).map(([key, action]) => (
+        {(pad ? gamepad : modern ? [...keyboard, ...frontierKeys] : keyboard).map(([key, action]) => (
           <div key={key}>
             <dt>
               <kbd>{key}</kbd>
@@ -288,28 +293,39 @@ export function Playbook({
               </span>
             </div>
             <Meter value={me.score} />
-            <p>抢先发布能力达到 {victory.score} 的模型，同行也能在月末抢先发布。</p>
+            <p>
+              {game.front
+                ? '发布能力达到 100 的模型后，继续完成 14 点验证。还可以凭开放生态、普惠算力或市场主导胜出。'
+                : '抢先发布能力达到 ' + victory.score + ' 的模型，同行也能在月末抢先发布。'}
+            </p>
             <div className="labSummary">
               <b>市场胜利</b>
               <span>
-                {percent(m.share)} · 连续 {me.streak} 个月
+                {percent(m.share)} · 连续 {game.front?.finish.counts[me.id]?.points[3] ?? me.streak} 个月
               </span>
             </div>
             <Meter value={m.share} max={victory.share} color="#ffcb76" />
             <p>
               连续 {victory.streak} 个月守住 {victory.share}% 份额，结算后现金至少 ${victory.cash}
-              M。现金为负出局。十年期满比模型能力，同分比现金。
+              M。现金为负出局。{game.front ? '十年期满比综合得分。' : '十年期满比模型能力，同分比现金。'}
             </p>
           </div>
         )}
       </section>
       <section className="decisionDesk">
         {game.front && !game.end && (
-          <button className="openFront" onClick={() => go(21)}>
-            <Flag size={16} />
-            全球竞赛 · 争夺首发与科研突破
-            <ChevronRight size={16} />
-          </button>
+          <>
+            <button className="openFront" onClick={() => go(28)}>
+              <Trophy size={16} />
+              决胜路线 · 四种胜利与终局行动
+              <ChevronRight size={16} />
+            </button>
+            <button className="openFront" onClick={() => go(21)}>
+              <Flag size={16} />
+              全球竞赛 · 争夺首发与科研突破
+              <ChevronRight size={16} />
+            </button>
+          </>
         )}
         <div className="deskTabs">
           <button aria-pressed={!rules} onClick={() => tab(false)}>
@@ -326,7 +342,7 @@ export function Playbook({
           </button>
         </div>
         {rules ? (
-          <Reference />
+          <Reference modern={!!game.front} />
         ) : (
           <>
             {next && next.kind !== 'start' && (

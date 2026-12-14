@@ -1,3 +1,6 @@
+import { paths, finalRules } from '../../content/frontier/finale.ts'
+import { finishBoard, used, paused } from './frontier/finale.ts'
+import { live, expansion } from './frontier/race.ts'
 import { shifts } from '../../content/frontier/cycles.ts'
 import { current as currentCycle, activation, expiration } from './frontier/cycles.ts'
 import { nextRound, areas } from './frontier/markets.ts'
@@ -46,7 +49,50 @@ export function calendar(g: Game, watch: number | null = null): CalendarEntry[] 
       rows.push(entry)
   }
 
-  if (g.front) {
+  const stats = market(g)
+  if (live(g)) {
+    const plan = expansion(g)
+    if (plan && plan.month >= now)
+      add({
+        kind: 'peer',
+        lab: plan.id,
+        month: plan.month,
+        title: labs[plan.id]!.name + ' 扩张',
+        note: plan.name + ' · ' + plan.detail,
+      })
+    if (g.front.finish.start) {
+      const board = finishBoard(g, stats)
+      const players = [
+        board.find((row) => row.l.id === g.player),
+        board.find((row) => row.l.id !== g.player),
+      ]
+      for (const row of players) {
+        if (row && Number.isFinite(row.best.eta))
+          add({
+            kind: 'finish',
+            month: now + row.best.eta,
+            estimated: true,
+            title: labs[row.l.id]!.name + ' · ' + paths[row.best.kind]!.name,
+            note: '按本月条件预计达标，改变策略会影响时间。',
+          })
+      }
+      const proof = paused(g, g.player),
+        move = used(g)
+      if (proof)
+        add({
+          kind: 'finish',
+          month: proof.at + finalRules.freeze,
+          title: '公开挑战复核结束',
+          note: '提前达标发布可恢复计时。',
+        })
+      if (move && move.kind !== 2 && move.at + finalRules.duration > now)
+        add({
+          kind: 'finish',
+          month: move.at + finalRules.duration,
+          title: move.kind === 1 ? '互认联盟到期' : '冲刺结束',
+          note: move.kind === 1 ? '不再共享可靠性和开放覆盖。' : '产品需求和验证速度恢复常态。',
+        })
+    }
     const period = currentCycle(g)
     if (period) {
       if (activation(period) > now)
@@ -126,7 +172,7 @@ export function calendar(g: Game, watch: number | null = null): CalendarEntry[] 
         note: '机柜直送。提前检查供电与散热。',
       })
   }
-  const net = market(g)[g.player]!.net
+  const net = stats[g.player]!.net
   const safe = runway(me.cash, net)
   if (safe <= last - now)
     add({
@@ -305,7 +351,9 @@ export function calendar(g: Game, watch: number | null = null): CalendarEntry[] 
     kind: 'finish',
     month: limit,
     title: '十年竞赛结算',
-    note: '若无人提前获胜，比较已发布能力与现金',
+    note: g.front
+      ? '若无人提前获胜，比较能力、份额、开源和交付总分'
+      : '若无人提前获胜，比较已发布能力与现金',
   })
   return rows.sort((a, b) => a.month - b.month)
 }

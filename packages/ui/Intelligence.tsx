@@ -1,3 +1,4 @@
+import { expansion } from '../simulation/frontier/race.ts'
 import { regions } from '../../content/regions.ts'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
@@ -319,7 +320,7 @@ function Progress({ game, lab }: { game: Game; lab: Lab }) {
           {model(lab, true)}
           {due && (
             <small>
-              能力 {lab.score} → {due.score}
+              {due.lite ? '轻量版 · ' : ''}能力 {lab.score} → {due.score}
             </small>
           )}
         </span>
@@ -342,6 +343,7 @@ function Duel({
 }: Pick<Props, 'game' | 'stats' | 'train' | 'study' | 'go'> & { lab: Lab }) {
   const me = game.labs[game.player]!
   const mine = me.id === lab.id
+  const expansionPlan = expansion(game)
   const target = releaseProjection(game, lab)
   const rush = racePlan(game, lab.id)
   const own = stats[me.id]!
@@ -408,6 +410,17 @@ function Duel({
           <em>同月对手先发</em>
         ) : null}
       </h3>
+      {expansionPlan?.id === lab.id && (
+        <button className="expandAlert" onClick={() => go(26)}>
+          <span>
+            <b>
+              {stamp(expansionPlan.month)} · {expansionPlan.name}
+            </b>
+            <small>{expansionPlan.detail}</small>
+          </span>
+          <ChevronRight size={17} />
+        </button>
+      )}
       {!mine && <Progress game={game} lab={me} />}
       <Progress game={game} lab={lab} />
       <div className="matchPlan">
@@ -470,7 +483,8 @@ function Duel({
           </Detail>
         )}
         <Detail name="市场">
-          {prices[lab.price]!.title} · 连续达标 {lab.streak} 个月
+          {prices[lab.price]!.title} · 连续达标{' '}
+          {game.front?.finish.counts[lab.id]?.points[3] ?? lab.streak} 个月
         </Detail>
         <Detail name="现金">
           {money(lab.cash)}

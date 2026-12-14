@@ -84,12 +84,13 @@ test('license, save and forecast cannot reroll the hidden verdict', () => {
   broken.front.studio.archive[0]!.metrics[2] = 200
   assert.throws(() => load(broken))
 })
-test('final victory permits review acknowledgement, old campaigns do not fabricate releases', () => {
+test('a 100-point model awaits replication, old campaigns do not fabricate releases', () => {
   const g = ready()
   g.labs[0]!.score = 99
   const done = release(g)
-  assert.ok(done.end)
-  assert.deepEqual(act(done, { type: 'read-review' }).end, done.end)
+  assert.equal(done.end, null)
+  assert.ok(done.labs[0]!.score >= 100)
+  assert.equal(act(done, { type: 'read-review' }).front.studio.receipt, false)
   const legacy = JSON.parse(JSON.stringify(done))
   legacy.front.revision = 2
   delete legacy.front.studio

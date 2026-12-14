@@ -73,7 +73,7 @@ export function MedalRoom({
         : id === 'market'
           ? (['预演产品定价', () => go(3)] as const)
           : id === 'champion'
-            ? (['查看胜利条件', () => go(7)] as const)
+            ? (['查看胜利条件', () => go(game.front ? 28 : 7)] as const)
             : ([destinations[selected.group]![0], () => go(destinations[selected.group]![1])] as const)
   return (
     <div className="medalRoom">
@@ -156,7 +156,11 @@ export function MedalRoom({
                 {value} / {selected.goal} {selected.unit}
               </strong>
             </small>
-            <p>{selected.hint}</p>
+            <p>
+              {game.front && id === 'champion'
+                ? '完成 AGI 验证，或通过开放生态、普惠算力、市场主导赢得竞赛。十年期满比较综合得分。'
+                : selected.hint}
+            </p>
           </div>
           <button className="main" onClick={target[1]}>
             {target[0]} <ArrowRight size={16} />
