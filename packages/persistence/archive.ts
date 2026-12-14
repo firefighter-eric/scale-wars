@@ -1,6 +1,6 @@
 import { Dexie } from 'dexie'
 import { restore } from '../simulation/save.ts'
-import { start, type Game } from '../simulation/game.ts'
+import { campaign, type Game } from '../simulation/game.ts'
 
 export const slots = ['I', 'II', 'III'] as const
 export type Slot = (typeof slots)[number]
@@ -47,7 +47,7 @@ export async function openArchive(port: StoragePort, legacy: () => string | null
     return attempt
   }
   return {
-    game: auto && auto !== 'damaged' ? auto : start(),
+    game: auto && auto !== 'damaged' ? auto : campaign(),
     blocked: auto === 'damaged',
     manual,
     write,

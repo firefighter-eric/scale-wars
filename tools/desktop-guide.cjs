@@ -92,6 +92,7 @@ module.exports = async ({ win, click, js, until, shot }) => {
       if (name !== names[0]) await click('.currentLab')
       await show('选择 ' + name)
       await click('.repeatSeed')
+      await click('.campaignModes button:last-child')
       await click('.opening .main')
       await read('.currentLab', name)
       for (const [w, h] of [
@@ -212,6 +213,7 @@ module.exports = async ({ win, click, js, until, shot }) => {
   await show('关闭')
   await click('.currentLab')
   await click('.repeatSeed')
+  await click('.campaignModes button:last-child')
   await click('.opening .main')
   await show('推进一个月')
   await show('竞赛目标')

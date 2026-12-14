@@ -52,6 +52,7 @@ module.exports = async ({ win, click, js, until, shot }) => {
     await click('.currentLab')
     await show('选择 ' + name)
     await click('.repeatSeed')
+    await click('.campaignModes button:last-child')
     await click('.opening .main')
     await read('.currentLab', name)
   }

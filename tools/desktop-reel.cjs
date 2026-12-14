@@ -88,6 +88,7 @@ module.exports = async (tools) => {
     await show('选择 OpenAI')
     await click('.repeatSeed')
     await segment('openai', 14)
+    await click('.campaignModes button:last-child')
     await click('.opening .main')
     await show('科技树')
     await segment('tech', 16)
