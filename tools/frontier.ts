@@ -1,4 +1,5 @@
 import { myOffer, isOpen } from '../packages/simulation/frontier/supply.ts'
+import { dataFor, outlook } from '../packages/simulation/frontier/release.ts'
 import { campaign, step, type Game, type Action } from '../packages/simulation/game.ts'
 import { live, maneuverQuote } from '../packages/simulation/frontier/race.ts'
 import { installed, suggestBuild } from '../packages/simulation/compute.ts'
@@ -29,11 +30,24 @@ export function run(player: number, seed: number, policy: Policy, verify = false
       act({ type: 'choose', value: g.event === 0 && me.cash >= 25 ? 1 : g.event === 2 ? 1 : 0 })
       continue
     }
+    if (me.progress >= 100 && labsFirst && me.cash > 18 && !dataFor(g).repair) {
+      if (!dataFor(g).tested) act({ type: 'blind-test' })
+      if (live(g) && outlook(g).signal === '盲测发现异常' && g.month < 119) {
+        act({ type: 'delay' })
+        continue
+      }
+    }
     if (me.progress >= 100) {
       act({ type: 'release', open: sales && me.cash > 30 })
       continue
     }
     if (policy !== 'wait') {
+      if (labsFirst && me.cash > 43 && !dataFor(g).corpus && me.progress < 60)
+        act({ type: 'corpus', choice: 2 })
+      if (rush && me.progress >= 72 && g.front.firsts.length === me.tier && !dataFor(g).repair) {
+        act({ type: 'lite' })
+        continue
+      }
       if (me.cash < 16 && me.funding < 3) act({ type: 'fund' })
       if ((rush || labsFirst) && me.allocation !== (me.cash < 24 ? 45 : 70))
         act({ type: 'allocate', value: me.cash < 24 ? 45 : 70 })

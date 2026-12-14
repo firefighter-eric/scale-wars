@@ -26,8 +26,44 @@ const lot = z.object({
     .check(z.maxLength(labs.length)),
 })
 export type Lot = z.infer<typeof lot>
+const run = z.object({
+  corpus: whole(2),
+  tested: z.boolean(),
+  fine: z.boolean(),
+  lite: z.boolean(),
+  repair: date,
+})
+const review = z.object({
+  id,
+  month: date,
+  tier: whole(120, 1),
+  open: z.boolean(),
+  verdict: whole(2),
+  prior: whole(1000),
+  score: whole(1000),
+  track: whole(2),
+  corpus: whole(2),
+  risk: whole(100),
+  metrics: z.array(whole(100, 1)).check(z.length(5)),
+  income: whole(100),
+  first: z.boolean(),
+  lite: z.boolean(),
+  tested: z.boolean(),
+  fine: z.boolean(),
+  repaired: z.boolean(),
+})
+const studio = z.object({
+  runs: z.array(run).check(z.length(labs.length)),
+  recent: z.array(z.nullable(review)).check(z.length(labs.length)),
+  archive: z.array(review).check(z.maxLength(120)),
+  receipt: z.boolean(),
+})
+export type Review = z.infer<typeof review>
+export type Run = z.infer<typeof run>
+export type Studio = z.infer<typeof studio>
 export const frontSchema = z.object({
-  revision: z.literal(2),
+  revision: z.literal(3),
+  studio,
   supply: lot,
   rival: id,
   response: z.nullable(z.object({ id, at: whole(122), cause: whole(triggers.length - 1) })),

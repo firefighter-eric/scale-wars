@@ -1,7 +1,8 @@
 import { labs } from '../../content/labs.ts'
 import { installed } from './compute.ts'
 import { staff } from './talent.ts'
-import { gain, limit, market, snapshot, stamp, type Game, type Lab } from './game.ts'
+import { estimatedScore } from './frontier/release.ts'
+import { limit, market, snapshot, stamp, type Game, type Lab } from './game.ts'
 import { monthsToRelease } from './outlook.ts'
 
 export type RankBy = 'scores' | 'shares' | 'gpu' | 'team' | 'known'
@@ -58,7 +59,7 @@ export function releaseProjection(g: Game, l: Lab) {
   const due = g.month + months
   // At the ten-year cutoff rivals can release before scoring. The player cannot take another action.
   if (due > limit || (due === limit && l.id === g.player)) return null
-  return { months, due, score: l.score + gain(l) }
+  return { months, due, score: estimatedScore(g, l) }
 }
 
 export function racePlan(g: Game, other: number) {

@@ -1,0 +1,253 @@
+.phaseLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+.phaseLine li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.phaseLine li:not(:last-child) {
+  flex: 1;
+}
+.phaseLine li:not(:last-child)::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--edge-line);
+  margin: 0 12px;
+}
+.phaseLine li b {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  height: 25px;
+  width: 25px;
+  background: var(--inset);
+  color: var(--text);
+}
+.phaseLine li[data-done='true'] b {
+  background: var(--gain);
+  color: var(--inverse);
+}
+.phaseLine li[aria-current] {
+  font-weight: 700;
+  color: var(--primary);
+}
+.phaseLine li[aria-current] b {
+  background: var(--primary);
+  color: var(--inverse);
+}
+.riskReport {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  border-radius: 8px;
+  padding: 12px 15px;
+  background: var(--well);
+  border: 1px solid var(--line);
+}
+.riskReport > div {
+  display: grid;
+}
+.riskReport > div strong {
+  font-size: 21px;
+  color: var(--gain);
+}
+.riskReport strong.loss {
+  color: var(--loss);
+}
+.riskReport p {
+  grid-column: 1/-1;
+  font-size: 13px;
+  color: var(--text);
+}
+.testTools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.testTools button,
+.freezeLite {
+  background: var(--inset);
+  display: flex;
+  text-align: left;
+  justify-content: start;
+  font-size: 14px;
+  gap: 9px;
+  padding: 12px;
+}
+.testTools :is(small, b),
+.freezeLite :is(small, b) {
+  display: block;
+}
+.testTools button:disabled,
+.freezeLite:disabled,
+.studio .frontChoices button:disabled {
+  opacity: 0.78;
+}
+.freezeLite {
+  background: var(--warm-bg);
+  margin-top: auto;
+}
+.studio .frontRows {
+  max-height: 60dvh;
+  overflow: auto;
+}
+.studio .frontRows [aria-pressed='true'] {
+  background: var(--mist);
+  box-shadow: inset 3px 0 var(--gain);
+}
+.publish .frontGrid section:first-child {
+  background: var(--inset);
+  border-radius: 9px;
+  padding: 15px;
+}
+.publish .frontGrid section + section {
+  padding-left: 0;
+  border: none;
+}
+.publish .keynoteFrame {
+  height: clamp(175px, 26dvh, 275px);
+}
+.publish .keynote {
+  margin: auto 0;
+}
+.publish .frontGrid h2 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+.pressClip {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  background: var(--well);
+  border-left: 3px solid var(--primary);
+  border-radius: 6px;
+}
+.scorePaper {
+  display: grid;
+  gap: 12px;
+  padding: 12px 15px;
+  background: var(--well);
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+.scorePaper > div,
+.scorePaper li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.scorePaper > div small {
+  margin-left: auto;
+}
+.scorePaper p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.scorePaper ol {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+}
+.scorePaper li span {
+  min-width: 46px;
+}
+.scorePaper li b {
+  min-width: 24px;
+  text-align: right;
+}
+.scorePaper li div {
+  height: 8px;
+  border-radius: 5px;
+  background: var(--inset);
+  flex: 1;
+  overflow: hidden;
+}
+.scorePaper li i {
+  display: block;
+  border-radius: 5px;
+  background: var(--gain);
+  height: 100%;
+  transform-origin: left;
+}
+.scorePaper li:nth-child(2n) i {
+  background: var(--sea);
+}
+@media (prefers-reduced-motion: no-preference) {
+  main[data-motion='true'] .scorePaper li i {
+    animation: printScore 0.45s ease-out both;
+  }
+}
+@keyframes printScore {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (max-width: 710px) {
+  .phaseLine {
+    padding-bottom: 10px;
+  }
+  .phaseLine li {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .phaseLine li b {
+    width: 20px;
+    height: 20px;
+  }
+  .phaseLine li:not(:last-child)::after {
+    margin: 0 5px;
+  }
+  .publish .frontGrid section:first-child {
+    padding: 10px;
+  }
+  .publish .keynoteFrame {
+    height: 150px;
+  }
+  .studio .frontRows {
+    max-height: 140px;
+  }
+  .studio .frontGrid:has(.scorePaper) {
+    flex-direction: column-reverse;
+  }
+  .testTools button,
+  .freezeLite {
+    padding: 9px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .testTools svg {
+    display: none;
+  }
+  .riskReport {
+    padding: 10px;
+  }
+}
+@media (max-width: 390px) {
+  .phaseLine li {
+    flex-direction: column;
+    flex: 1;
+  }
+  .phaseLine li:not(:last-child)::after {
+    display: none;
+  }
+  .scorePaper {
+    padding: 9px;
+  }
+  .scorePaper > div {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+}

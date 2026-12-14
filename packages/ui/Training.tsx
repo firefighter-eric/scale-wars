@@ -1,3 +1,4 @@
+import { StudioLink } from './frontier/Studio.tsx'
 import { useState } from 'react'
 import {
   Atom,
@@ -25,8 +26,8 @@ import {
   type DecisionProps,
 } from './DecisionKit.tsx'
 
-type Props = DecisionProps & { study: (id?: string) => void; suggested?: number }
-export function Training({ game, act, study, suggested }: Props) {
+type Props = DecisionProps & { studio: () => void; study: (id?: string) => void; suggested?: number }
+export function Training({ game, act, study, studio, suggested }: Props) {
   const me = game.labs[game.player]!
   const [setup, edit] = useState<Configuration>({
     allocation: suggested ?? me.allocation,
@@ -110,7 +111,7 @@ export function Training({ game, act, study, suggested }: Props) {
             bad={result.months > now.months}
           />
           <Delta
-            label="发布后能力"
+            label={game.front ? '发布能力基线' : '发布后能力'}
             a={String(now.nextScore)}
             b={String(result.nextScore)}
             bad={result.nextScore < now.nextScore}
@@ -125,6 +126,7 @@ export function Training({ game, act, study, suggested }: Props) {
         </div>
       </div>
       <div className="decisionDesk">
+        <StudioLink game={game} open={studio} />
         <button className="projectEntry" onClick={() => study()}>
           <GitBranch />
           <span>

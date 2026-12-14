@@ -424,7 +424,11 @@ export function Hud({
               <span>{last?.text ?? '全球动态'}</span>
               <ChevronRight size={14} />
             </button>
-            <button className="report" onClick={() => show(0)} title="调整训练路线">
+            <button
+              className="report"
+              onClick={() => show(game.front ? 23 : 0)}
+              title={game.front ? '模型工坊' : '调整训练路线'}
+            >
               <strong>
                 <Atom size={18} />
                 {model(me, true)}
