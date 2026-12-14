@@ -1,3 +1,4 @@
+import { isOpen } from './frontier/supply.ts'
 import { chipIds, chips, blockSize, rental } from '../../content/compute.ts'
 import { labs } from '../../content/labs.ts'
 import { regions, terms } from '../../content/regions.ts'
@@ -20,7 +21,7 @@ export type CalendarEntry = {
   | { kind: 'science'; tech: string }
   | { kind: 'team'; person?: string }
   | { kind: 'peer'; lab: number }
-  | { kind: 'plant' | 'lease' | 'capital' | 'model' | 'finish' }
+  | { kind: 'supply' | 'plant' | 'lease' | 'capital' | 'model' | 'finish' }
 )
 
 export const horizon = (g: Game) => Math.min(g.month + 12, limit)
@@ -38,6 +39,24 @@ export function calendar(g: Game, watch: number | null = null): CalendarEntry[] 
       rows.push(entry)
   }
 
+  if (g.front) {
+    const lot = g.front.supply
+    if (isOpen(lot))
+      add({
+        month: lot.deadline,
+        kind: 'supply',
+        title: chips[lot.goods].name + ' 远期截标',
+        note: '上一个月为最后报价机会。现货同时补仓。',
+      })
+    const truck = lot.transit.find((t) => t.id === me.id)
+    if (truck)
+      add({
+        month: truck.due,
+        kind: 'supply',
+        title: chips[truck.goods].name + ' 远期投运',
+        note: '机柜直送。提前检查供电与散热。',
+      })
+  }
   const net = market(g)[g.player]!.net
   const safe = runway(me.cash, net)
   if (safe <= last - now)

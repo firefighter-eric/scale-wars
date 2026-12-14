@@ -47,8 +47,10 @@ import '../ui/intelligence.css'
 import '../ui/challenges.css'
 import './palette.css'
 import { live } from '../simulation/frontier/race.ts'
+import { SupplyDesk } from '../ui/frontier/SupplyDesk.tsx'
 import { RaceDesk } from '../ui/frontier/RaceDesk.tsx'
 import '../ui/frontier/front.css'
+import '../ui/frontier/supply.css'
 
 const titles = [
   '模型研发',
@@ -73,6 +75,7 @@ const titles = [
   '挑战目标',
   '挑战结算',
   '全球竞赛',
+  '芯片竞价',
 ]
 function Dialog({
   title,
@@ -383,6 +386,8 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
       case 'team':
         highlight(entry.person ?? 'market')
         return show(2)
+      case 'supply':
+        return show(22)
       case 'plant':
         return show(1)
       case 'model':
@@ -395,6 +400,10 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
   }
   function dialogContent() {
     switch (page) {
+      case 22:
+        return (
+          live(game) && <SupplyDesk game={game} go={show} inspect={inspect} study={study} send={send} />
+        )
       case 21:
         return (
           live(game) && <RaceDesk game={game} go={show} inspect={inspect} study={study} send={send} />
@@ -442,7 +451,16 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
       case 0:
         return <Training suggested={suggested} game={game} act={action} study={study} />
       case 1:
-        return <Compute prefs={prefs} game={game} trade={() => trade()} send={send} study={study} />
+        return (
+          <Compute
+            supply={() => show(22)}
+            prefs={prefs}
+            game={game}
+            trade={() => trade()}
+            send={send}
+            study={study}
+          />
+        )
       case 2:
         return (
           <Talent

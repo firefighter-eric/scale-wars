@@ -54,7 +54,16 @@ export function openingPlan(g: Game, focus: OpeningFocus) {
     study.detail = describe(tech) + ' · 预计 ' + q.months + ' 个月，和模型训练同时进行。'
     study.hint = q.record ? '核对折扣和工期，再启动研究' : '选好成果策略，再点启动研究'
   }
-  if (!equipment.done) {
+  const transit = g.front?.supply.transit.find((o) => o.id === l.id)
+  if (transit) {
+    equipment.name = '远期设备在途'
+    equipment.detail =
+      nameOf(transit.goods) + ' 于 ' + stamp(transit.due) + ' 自动投运。请检查电力和散热。'
+  } else if (!equipment.done && g.front?.supply.stock.v100 === 0 && !l.known.includes('asic')) {
+    equipment.name = '现货已售罄'
+    equipment.detail = '查看芯片竞价，或等待 ' + stamp(g.front.supply.deadline) + ' 补仓。'
+    equipment.hint = '改查远期名额和云算力'
+  } else if (!equipment.done) {
     equipment.name = '增购 ' + blockSize + ' 张 V100'
     equipment.detail =
       '查看投运预览。' +

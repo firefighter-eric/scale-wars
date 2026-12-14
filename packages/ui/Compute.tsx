@@ -1,3 +1,5 @@
+import { SupplyLink } from './frontier/SupplyDesk.tsx'
+import { spot } from '../simulation/frontier/supply.ts'
 import { ink } from './ink.ts'
 import { activeLease, availableAt } from '../simulation/tenders.ts'
 import { regions } from '../../content/regions.ts'
@@ -63,9 +65,10 @@ type Props = {
   game: Game
   send: (action: Action) => void
   study: (id: string) => void
+  supply: () => void
   trade: () => void
 }
-export function Compute({ game, prefs, send, study, trade: openLeases }: Props) {
+export function Compute({ game, prefs, send, study, supply, trade: openLeases }: Props) {
   const me = game.labs[game.player]!
   const f = me.facility
   const [currentFloor, show] = useState(() =>
@@ -369,6 +372,7 @@ export function Compute({ game, prefs, send, study, trade: openLeases }: Props) 
         )}
       </section>
       <section className="purchase" hidden={large}>
+        {game.front && <SupplyLink game={game} open={supply} />}
         {f.order ? (
           <div className="workSite">
             <Construction size={34} />
@@ -461,7 +465,7 @@ export function Compute({ game, prefs, send, study, trade: openLeases }: Props) 
                       <b>×{data.serve.toFixed(2)}</b>
                       <span>{data.kw} kW</span>
                       {can ? (
-                        <b>{money(order.cost)}</b>
+                        <b>{spot(game, me, id).available ? money(order.cost) : '售罄'}</b>
                       ) : (
                         <span>
                           <LockKeyhole />

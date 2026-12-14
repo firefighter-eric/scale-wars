@@ -1,3 +1,4 @@
+import { newLot } from './supply.ts'
 import { labs } from '../../../content/labs.ts'
 import {
   breakthroughs,
@@ -49,7 +50,8 @@ function challenger(g: Game) {
 }
 export function newFront(g: Game): Frontier {
   return {
-    revision: 1,
+    revision: 2,
+    supply: newLot(g.seed, g.month),
     rival: challenger(g),
     response: null,
     coolUntil: 0,
