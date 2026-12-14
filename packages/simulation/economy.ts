@@ -1,4 +1,5 @@
-import { spotlight } from './frontier/race.ts'
+import { audience, delivery } from './frontier/markets.ts'
+import { live, spotlight } from './frontier/race.ts'
 import { prices, tracks, competition, financing } from '../../content/labs.ts'
 import { availability, bonus } from './effects.ts'
 import { cluster } from './compute.ts'
@@ -36,17 +37,20 @@ export function market(g: Game) {
         Math.pow(cluster(l).serviceUsed, competition.serviceExponent),
   )
   const total = weights.reduce((a, b) => a + b, 0) || 1
+  const bills = live(g) ? g.labs.map((l) => delivery(g, l)) : null
+  const coverage = live(g) && bills ? audience(g, weights, bills) : null
   return g.labs.map((l, i) => {
-    const share = weights[i]! / total
+    const share = coverage?.[i] ?? weights[i]! / total
     const income =
+      (bills?.[i]?.income ?? 0) +
       share *
-      (37 + g.month * 0.65) *
-      prices[l.price]!.price *
-      (l.id === 4 ? 1.15 : 1) *
-      (1 - l.funding * financing.cut) *
-      (1 + bonus(l, 'revenue') / 100) *
-      (1 + contribution(l, 'revenue') / 100) *
-      (l.price === 2 ? 1 + bonus(l, 'enterprise') / 100 : 1)
+        (37 + g.month * 0.65) *
+        prices[l.price]!.price *
+        (l.id === 4 ? 1.15 : 1) *
+        (1 - l.funding * financing.cut) *
+        (1 + bonus(l, 'revenue') / 100) *
+        (1 + contribution(l, 'revenue') / 100) *
+        (l.price === 2 ? 1 + bonus(l, 'enterprise') / 100 : 1)
     return { share: share * 100, income, net: income - burn(l) }
   })
 }

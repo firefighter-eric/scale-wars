@@ -79,6 +79,7 @@ type Props = PreferencesControl & {
   oneMonth: () => void
   running: boolean
   run: (v: boolean) => void
+  sell: (i: number) => void
   trade: (region?: Region) => void
   modal: boolean
   touring: boolean
@@ -107,6 +108,7 @@ export function Hud({
   change,
   modal,
   trade,
+  sell,
   touring,
   tour,
 }: Props) {
@@ -193,6 +195,7 @@ export function Hud({
         </div>
         {world && (
           <World
+            sell={sell}
             trade={trade}
             watch={watch?.id ?? null}
             key={game.seed}

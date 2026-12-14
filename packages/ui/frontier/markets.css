@@ -1,0 +1,193 @@
+.accountPin.glass {
+  display: grid;
+  gap: 3px;
+  position: absolute;
+  justify-content: stretch;
+  padding: 9px 16px;
+  text-align: left;
+  border-radius: 10px;
+  box-shadow: var(--lift);
+  font-size: 16px;
+  white-space: nowrap;
+  min-width: 116px;
+}
+.accountPin span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 700;
+}
+.accountPin .logo {
+  width: 18px;
+  height: 18px;
+  --size: 18px;
+}
+.accountPin small,
+.accountPin em {
+  font-size: 12px;
+  color: var(--muted);
+  font-style: normal;
+}
+.accountPin[data-call='true'] {
+  border: 2px solid var(--primary);
+  background: var(--well);
+}
+.accountPin[data-call='true'] small {
+  color: var(--primary);
+  font-weight: 700;
+}
+.accountPin[data-home='true'] {
+  box-shadow:
+    0 0 0 4px var(--gain),
+    var(--lift);
+}
+.accountPin:hover {
+  background: var(--warm-bg);
+}
+.marketDesk .pressClip h2 {
+  font-size: 22px;
+}
+.marketDesk .frontGrid {
+  grid-template-columns: 1fr 1fr;
+}
+.regionPicks {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.regionPicks button {
+  display: grid;
+  padding: 7px;
+  font-size: 14px;
+  gap: 2px;
+  background: var(--inset);
+  text-align: center;
+}
+.regionPicks button[aria-pressed='true'] {
+  background: var(--gain);
+}
+.regionPicks button[aria-pressed='true'] :is(b, small) {
+  color: var(--inverse);
+}
+.tenderBoard {
+  max-height: 165px;
+  overflow: auto;
+  scrollbar-width: thin;
+  display: grid;
+  gap: 3px;
+  padding-right: 2px;
+}
+.tenderBoard button {
+  display: grid;
+  grid-template-columns: 24px 1fr auto 58px;
+  font-size: 13px;
+  align-items: center;
+  text-align: left;
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--line);
+}
+.tenderBoard button strong {
+  justify-self: end;
+}
+.tenderBoard button:disabled,
+.marketDesk .frontChoices button:disabled {
+  opacity: 1;
+  background: var(--mist);
+}
+.clientTerms {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.clientTerms strong {
+  color: var(--gain);
+}
+.clientWarning {
+  color: var(--loss) !important;
+  background: var(--alarm-bg);
+  padding: 8px;
+  border-radius: 5px;
+  line-height: 1.5;
+}
+.marketDesk .frontGrid .freezeLite {
+  margin-top: 0;
+}
+.marketDesk .riskReport strong {
+  font-size: 17px;
+}
+@media (max-width: 1000px), (max-height: 650px) {
+  .accountPin.glass {
+    font-size: 13px;
+    min-width: 94px;
+    padding: 6px 10px;
+    gap: 1px;
+  }
+  .accountPin small,
+  .accountPin em {
+    font-size: 11px;
+  }
+}
+@media (max-width: 750px), (max-height: 540px) {
+  .accountPin.glass {
+    font-size: 12px;
+    min-width: 74px;
+    padding: 6px;
+    border-radius: 7px;
+    text-align: center;
+  }
+  .accountPin span {
+    justify-content: center;
+  }
+  .accountPin em {
+    display: none;
+  }
+  .accountPin small {
+    max-width: 68px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 10px;
+  }
+  .accountPin .logo {
+    width: 14px;
+    height: 14px;
+  }
+  .regionPicks {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .regionPicks button {
+    flex: 1 0 21%;
+    font-size: 13px;
+    padding: 6px;
+  }
+  .marketDesk .office {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 400px) {
+  .accountPin.glass {
+    min-width: 64px;
+    padding: 5px;
+  }
+  .accountPin small {
+    max-width: 56px;
+  }
+  .accountPin span {
+    gap: 3px;
+  }
+  .regionPicks {
+    gap: 4px;
+  }
+  .regionPicks button {
+    font-size: 12px;
+    padding: 4px;
+  }
+  .tenderBoard button {
+    grid-template-columns: 20px 1fr auto 43px;
+    font-size: 12px;
+    gap: 4px;
+    padding: 7px 4px;
+  }
+}

@@ -1,3 +1,4 @@
+import { clientsMonth, delivery, tradeClient, type ClientAction } from './frontier/markets.ts'
 import { actCrew, crewMonth, respondToRelease, syncCrew, type CrewAction } from './frontier/people.ts'
 import {
   changeStudio,
@@ -136,6 +137,7 @@ export type Game = {
 }
 export type Training = Pick<Lab, 'plan' | 'track' | 'allocation'>
 export type Action =
+  | ClientAction
   | CrewAction
   | StudioAction
   | SupplyAction
@@ -315,6 +317,7 @@ function advance(g: Game) {
   const me = g.labs[g.player]!
   if (me.progress >= 100) return
   const data = market(g)
+  const settled = live(g) ? g.labs.map((l) => delivery(g, l)) : null
   g.history = [...g.history, snapshot(g, data)]
   g.month++
   for (const chip of chipIds) {
@@ -358,6 +361,7 @@ function advance(g: Game) {
     breakthroughsThisMonth(g)
     clearSupply(g)
     studioMonth(g)
+    clientsMonth(g, settled!)
   }
   if (me.cash < 0) {
     g.end = { winner: -1, reason: '现金耗尽，实验室停止运营' }
@@ -416,6 +420,10 @@ export function step(state: Game, action: Action): Game {
   const l = g.labs[g.player]!
   if (live(g) && g.front.studio.receipt) g.front.studio.receipt = false
   switch (action.type) {
+    case 'office':
+    case 'pitch':
+      if (!live(g) || !tradeClient(g, action)) return state
+      break
     case 'approach':
     case 'joint':
     case 'retain':

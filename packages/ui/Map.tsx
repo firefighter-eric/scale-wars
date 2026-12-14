@@ -1,3 +1,5 @@
+import { AccountPins } from './frontier/MarketDesk.tsx'
+import { live } from '../simulation/frontier/race.ts'
 import { ink } from './ink.ts'
 import { LeaseLayer, LeaseMap } from './LeaseMap.tsx'
 import type { Region } from '../../content/regions.ts'
@@ -117,7 +119,7 @@ const Geography = memo(function Geography() {
   return <canvas ref={ref} width={2400} height={1440} />
 })
 
-const modes = ['实验室分布', '模型能力', '市场份额', '发布预估']
+const standardModes = ['实验室分布', '模型能力', '市场份额', '发布预估']
 // Pins and their leader lines share the same layout. Offset labels from the hubs on narrow screens.
 const compactPins = [
   [10, 40],
@@ -149,6 +151,7 @@ function positions() {
   return window.innerWidth <= 620 ? compactPins : defaultPins
 }
 export function World({
+  sell,
   appearance,
   trade,
   watch,
@@ -157,6 +160,7 @@ export function World({
   shares,
 }: {
   game: Game
+  sell: (i: number) => void
   appearance: 'day' | 'night'
   trade: (region: Region) => void
   watch: number | null
@@ -170,7 +174,9 @@ export function World({
     return () => window.removeEventListener('resize', update)
   }, [])
   const [lease, leases] = useState(false)
-  const [mode, setMode] = useState(0)
+  const modes = game.front ? [...standardModes, '全球客户'] : standardModes
+  const [layer, setMode] = useState(game.front ? 4 : 0)
+  const mode = layer >= modes.length ? 0 : layer
   const [menu, showMenu] = useState(false)
   const [scale, zoom] = useState(1)
   const [pos, move] = useState([0, 0])
@@ -219,7 +225,9 @@ export function World({
         }}
       >
         <Geography key={appearance} />
-        {lease ? (
+        {live(game) && mode === 4 && !lease ? (
+          <AccountPins game={game} scale={scale} sell={sell} />
+        ) : lease ? (
           <LeaseMap game={game} scale={scale} trade={trade} cities={cities} />
         ) : (
           <>
@@ -300,6 +308,7 @@ export function World({
         game={game}
         on={lease}
         change={() => {
+          if (lease) setMode(0)
           leases(!lease)
           showMenu(false)
           adjust(1)
@@ -323,6 +332,7 @@ export function World({
                 key={label}
                 onClick={() => {
                   leases(false)
+                  adjust(1)
                   setMode(i)
                   showMenu(false)
                 }}

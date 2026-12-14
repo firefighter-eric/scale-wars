@@ -47,6 +47,7 @@ import '../ui/intelligence.css'
 import '../ui/challenges.css'
 import './palette.css'
 import { live } from '../simulation/frontier/race.ts'
+import { MarketDesk } from '../ui/frontier/MarketDesk.tsx'
 import { CrewDesk } from '../ui/frontier/CrewDesk.tsx'
 import { Studio, ReleaseDay } from '../ui/frontier/Studio.tsx'
 import { SupplyDesk } from '../ui/frontier/SupplyDesk.tsx'
@@ -55,6 +56,7 @@ import '../ui/frontier/front.css'
 import '../ui/frontier/supply.css'
 import '../ui/frontier/studio.css'
 import '../ui/frontier/people.css'
+import '../ui/frontier/markets.css'
 
 const titles = [
   '模型研发',
@@ -83,6 +85,7 @@ const titles = [
   '模型工坊',
   '发布日评测',
   '人才争夺',
+  '全球客户',
 ]
 function Dialog({
   title,
@@ -219,6 +222,11 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
     recommend(step.allocation)
     teach({ index, step })
     setPanel(step.to)
+  }
+  const [area, setArea] = useState<number>()
+  const sell = (i?: number) => {
+    setArea(i)
+    show(26)
   }
   const [region, setRegion] = useState<Region>()
   const trade = (selected?: Region) => {
@@ -402,6 +410,8 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
         return trade()
       case 'peer':
         return inspect(entry.lab)
+      case 'clients':
+        return sell()
       case 'crew':
         return show(25)
       case 'team':
@@ -421,6 +431,19 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
   }
   function dialogContent() {
     switch (page) {
+      case 26:
+        return (
+          live(game) && (
+            <MarketDesk
+              game={game}
+              initial={area}
+              go={show}
+              send={send}
+              inspect={inspect}
+              study={study}
+            />
+          )
+        )
       case 25:
         return (
           live(game) && <CrewDesk game={game} go={show} send={send} inspect={inspect} study={study} />
@@ -522,7 +545,7 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
           />
         )
       case 3:
-        return <Product game={game} act={action} go={show} />
+        return <Product game={game} sell={() => sell()} act={action} go={show} />
       case 4:
         return <Capital game={game} act={action} go={show} />
       case 5:
@@ -639,6 +662,7 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
       }}
     >
       <Hud
+        sell={sell}
         appearance={appearance}
         challenge={attempt?.item}
         result={result}

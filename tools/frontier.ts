@@ -1,3 +1,11 @@
+import {
+  areas,
+  nextRound,
+  offers,
+  ownPitch,
+  quotePitch,
+} from '../packages/simulation/frontier/markets.ts'
+import { clientRules } from '../content/frontier/markets.ts'
 import { myOffer, isOpen } from '../packages/simulation/frontier/supply.ts'
 import { dataFor, outlook } from '../packages/simulation/frontier/release.ts'
 import { campaign, step, type Game, type Action } from '../packages/simulation/game.ts'
@@ -87,6 +95,36 @@ export function run(player: number, seed: number, policy: Policy, verify = false
         installed(me) < 640
       )
         act({ type: 'futures', level: 4 })
+      if (
+        sales &&
+        live(g) &&
+        g.labs[player]!.cash > 21 &&
+        !ownPitch(g) &&
+        g.month + 1 === nextRound(g.month) &&
+        g.month < 118
+      ) {
+        const world = g,
+          due = g.month + 1
+        const bids = areas(g.seed, due)
+          .map((area) => {
+            const row = quotePitch(world, { lab: player, deal: 1, area })
+            const rival = offers(world, area).find((other) => !other.issue)?.score ?? 0
+            return { ...row, gap: row.score - rival }
+          })
+          .filter((row) => !row.issue)
+          .sort((a, b) => b.gap - a.gap)
+        const best = bids[0]
+        if (best) {
+          const { area } = best.p
+          const local =
+            best.gap < 0 &&
+            !best.factors.office &&
+            best.gap + clientRules.localScore >= 0 &&
+            world.front.clients.offices[player]!.length < clientRules.routeCap
+          if (local) act({ type: 'office', area })
+          if (local || best.gap >= 0) act({ type: 'pitch', area, deal: 1 })
+        }
+      }
       if (me.cash > 60 && me.leads.length < 2 && !myBid(g) && deadline(g.month) === 1) {
         const pick = g.hiring.pool
           .map(expert)

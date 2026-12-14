@@ -1,3 +1,4 @@
+import { DeliveryWarning } from './frontier/MarketDesk.tsx'
 import { StudioLink } from './frontier/Studio.tsx'
 import { useState } from 'react'
 import {
@@ -98,6 +99,7 @@ export function Training({ game, act, study, studio, suggested }: Props) {
               </button>
             ))}
           </div>
+          <DeliveryWarning game={game} draft={draft} />
           <Delta
             label="每月训练进度"
             a={percent(now.monthly)}

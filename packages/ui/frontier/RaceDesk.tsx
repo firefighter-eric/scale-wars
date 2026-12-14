@@ -1,3 +1,4 @@
+import { nextRound, ownPitch } from '../../simulation/frontier/markets.ts'
 import { expert } from '../../simulation/talent.ts'
 import { SupplyLink } from './SupplyDesk.tsx'
 import { useState, type ReactNode } from 'react'
@@ -57,6 +58,17 @@ export function RaceTicket({ game: g, go }: { game: World; go: (p: number) => vo
   const lead = g.front.firsts.at(-1)
   const won = lead?.id === g.player && g.month - lead.month < 2
   const offer = g.front.crew.incoming
+  if (!offer && nextRound(g.month) === g.month + 1 && g.month < 119)
+    return (
+      <button className="headsUp glass raceTicket" aria-label="全球客户" onClick={() => go(26)}>
+        <Flag size={17} />
+        <span>
+          <b>全球客户 · 即将定标</b>
+          <small>{ownPitch(g) ? '检查竞标排名和交付条件' : '本月最后提交机会'}</small>
+        </span>
+        <ChevronRight size={15} />
+      </button>
+    )
   if (offer)
     return (
       <button className="headsUp glass raceTicket" aria-label="人才争夺" onClick={() => go(25)}>
