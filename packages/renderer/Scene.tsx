@@ -1,3 +1,5 @@
+import { Monument } from './Monument.tsx'
+import type { Wave } from '../simulation/frontier/schema.ts'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei/core/Gltf.js'
 import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
@@ -22,6 +24,8 @@ export type SceneProps = {
   warming: boolean
   repaint: RefObject<(() => void) | null>
   quality: 'high' | 'low'
+  cycles?: Wave[]
+  month?: number
   site: Site
   buildings: ReturnType<typeof landmarks>
   show: (id: number) => void
@@ -154,6 +158,7 @@ function Campus(props: SceneProps) {
     site.receiver,
     site.order,
     site.lamps.length,
+    props.cycles?.length,
     props.night,
     props.quality,
   ])
@@ -207,6 +212,16 @@ export default function Scene(props: SceneProps) {
       />
       <Bay night={night} animate={motion && active} />
       <Campus {...props} />
+      {props.cycles && (
+        <Monument
+          cycles={props.cycles}
+          month={props.month ?? 0}
+          night={night}
+          active={active && !props.touring}
+          motion={motion}
+          open={() => props.show(27)}
+        />
+      )}
       {night && <Lights site={props.site} />}
       {!props.touring &&
         props.buildings.map(({ id, position, size }) => (

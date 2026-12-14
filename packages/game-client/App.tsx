@@ -1,3 +1,5 @@
+import { IndustryDesk } from '../ui/frontier/IndustryDesk.tsx'
+import '../ui/frontier/industry.css'
 import { markFocus } from '../ui/focus.ts'
 import { focusDialog, navigation } from './navigation.ts'
 import type { Region } from '../../content/regions.ts'
@@ -86,6 +88,7 @@ const titles = [
   '发布日评测',
   '人才争夺',
   '全球客户',
+  '技术革命',
 ]
 function Dialog({
   title,
@@ -176,10 +179,6 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
       const before = session.store.getState().game
       dispatch(action)
       const after = session.store.getState().game
-      if (!after.end && after.front?.crew.incoming && !before.front?.crew.incoming) {
-        run(false)
-        show(25)
-      }
       if (before === after) return
       const progress = attempt && challengeResult(attempt.item, after)
       const event = progress?.over ? (progress.won ? 'win' : 'finish') : outcome(before, after)
@@ -278,6 +277,15 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
     const before = session.store.getState().game
     send({ type: 'tick' })
     const after = session.store.getState().game
+    if (!after.end && after.front) {
+      if (after.front.crew.incoming && !before.front?.crew.incoming) {
+        run(false)
+        if (after.event === null) show(25)
+      } else if (after.front.cycles.length !== before.front?.cycles.length) {
+        run(false)
+        if (after.event === null && after.labs[after.player]!.progress < 100) show(27)
+      }
+    }
     if (
       after.end ||
       (attempt && challengeResult(attempt.item, after).over) ||
@@ -371,6 +379,7 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
       )
         return
       if (e.code === 'KeyF' && game.front) show(21)
+      if (e.code === 'KeyI' && game.front) show(27)
       if (e.code === 'Period') {
         e.preventDefault()
         oneMonth()
@@ -410,6 +419,8 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
         return trade()
       case 'peer':
         return inspect(entry.lab)
+      case 'industry':
+        return show(27)
       case 'clients':
         return sell()
       case 'crew':
@@ -431,6 +442,12 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
   }
   function dialogContent() {
     switch (page) {
+      case 27:
+        return (
+          live(game) && (
+            <IndustryDesk game={game} go={show} send={send} inspect={inspect} study={study} />
+          )
+        )
       case 26:
         return (
           live(game) && (

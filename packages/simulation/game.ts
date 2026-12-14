@@ -1,3 +1,4 @@
+import { actIndustry, industryMonth, type IndustryAction } from './frontier/cycles.ts'
 import { clientsMonth, delivery, tradeClient, type ClientAction } from './frontier/markets.ts'
 import { actCrew, crewMonth, respondToRelease, syncCrew, type CrewAction } from './frontier/people.ts'
 import {
@@ -137,6 +138,7 @@ export type Game = {
 }
 export type Training = Pick<Lab, 'plan' | 'track' | 'allocation'>
 export type Action =
+  | IndustryAction
   | ClientAction
   | CrewAction
   | StudioAction
@@ -381,6 +383,7 @@ function advance(g: Game) {
     if (l.id !== g.player && l.cash >= 0) rival(g, l, threat >= 0 && threat !== l.id)
     if (g.end) return
   }
+  if (live(g)) industryMonth(g)
   checkMarket(g)
   if (g.end) return
   if (g.month >= limit) {
@@ -420,6 +423,9 @@ export function step(state: Game, action: Action): Game {
   const l = g.labs[g.player]!
   if (live(g) && g.front.studio.receipt) g.front.studio.receipt = false
   switch (action.type) {
+    case 'respond':
+      if (!live(g) || !actIndustry(g, action.plan)) return state
+      break
     case 'office':
     case 'pitch':
       if (!live(g) || !tradeClient(g, action)) return state

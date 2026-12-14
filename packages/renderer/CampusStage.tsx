@@ -29,6 +29,7 @@ import poster from '../../assets/runtime/campus.webp'
 const Scene = lazy(() => import('./Scene.tsx'))
 
 type Props = {
+  cycles?: SceneProps['cycles']
   lab: Lab
   month: number
   touring: boolean
@@ -42,6 +43,7 @@ type Props = {
   quality: SceneProps['quality'] | 'static'
 }
 export function CampusStage({
+  cycles,
   lab,
   month,
   show,
@@ -239,6 +241,8 @@ export function CampusStage({
                 onReady={loaded}
                 onFailure={fallback}
                 site={growth}
+                cycles={cycles}
+                month={month}
                 buildings={anchors}
                 night={night}
                 motion={motion}

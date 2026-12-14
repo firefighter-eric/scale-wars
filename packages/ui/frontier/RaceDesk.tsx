@@ -1,3 +1,6 @@
+import { pending, activation } from '../../simulation/frontier/cycles.ts'
+import { shifts } from '../../../content/frontier/cycles.ts'
+import { IndustryLink } from './IndustryDesk.tsx'
 import { nextRound, ownPitch } from '../../simulation/frontier/markets.ts'
 import { expert } from '../../simulation/talent.ts'
 import { SupplyLink } from './SupplyDesk.tsx'
@@ -58,6 +61,18 @@ export function RaceTicket({ game: g, go }: { game: World; go: (p: number) => vo
   const lead = g.front.firsts.at(-1)
   const won = lead?.id === g.player && g.month - lead.month < 2
   const offer = g.front.crew.incoming
+  const wave = pending(g)
+  if (!offer && wave && wave.plans[g.player] === -1)
+    return (
+      <button className="headsUp glass raceTicket" aria-label="技术革命" onClick={() => go(27)}>
+        <Flag size={17} />
+        <span>
+          <b>{shifts[wave.kind]!.name}</b>
+          <small>还剩 {activation(wave) - g.month} 个月 · 选择应对方案</small>
+        </span>
+        <ChevronRight size={15} />
+      </button>
+    )
   if (!offer && nextRound(g.month) === g.month + 1 && g.month < 119)
     return (
       <button className="headsUp glass raceTicket" aria-label="全球客户" onClick={() => go(26)}>
@@ -392,7 +407,10 @@ export function RaceDesk(props: DeskProps) {
       ) : (
         <Signals {...props} />
       )}
-      <SupplyLink game={props.game} open={() => props.go(22)} />
+      <div className="industryRow">
+        <SupplyLink game={props.game} open={() => props.go(22)} />
+        <IndustryLink game={props.game} go={props.go} />
+      </div>
       <div className="frontFoot">
         <Swords size={15} />
         架空推演 · 对手行动与赛事结果仅为游戏设定

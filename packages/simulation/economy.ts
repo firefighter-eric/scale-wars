@@ -1,3 +1,4 @@
+import { impact } from './frontier/cycles.ts'
 import { audience, delivery } from './frontier/markets.ts'
 import { live, spotlight } from './frontier/race.ts'
 import { prices, tracks, competition, financing } from '../../content/labs.ts'
@@ -25,10 +26,12 @@ export const gain = (l: Lab) =>
   blueprint(l).gain
 export const burn = (l: Lab) => (l.id === 9 ? 0.5 : 1) + wages(l) + cluster(l).cost
 export function market(g: Game) {
+  const cycle = g.labs.map((l) => impact(g, l))
   const weights = g.labs.map((l) =>
     l.cash < 0
       ? 0
-      : spotlight(g, l.id) *
+      : cycle[l.id]!.reach *
+        spotlight(g, l.id) *
         Math.pow(l.score, 1.45) *
         Math.pow(l.appeal, competition.appealExponent) *
         (1 + bonus(l, 'demand') / 100) *
@@ -43,7 +46,9 @@ export function market(g: Game) {
     const share = coverage?.[i] ?? weights[i]! / total
     const income =
       (bills?.[i]?.income ?? 0) +
-      share *
+      cycle[i]!.credit +
+      cycle[i]!.price *
+        share *
         (37 + g.month * 0.65) *
         prices[l.price]!.price *
         (l.id === 4 ? 1.15 : 1) *
@@ -51,6 +56,6 @@ export function market(g: Game) {
         (1 + bonus(l, 'revenue') / 100) *
         (1 + contribution(l, 'revenue') / 100) *
         (l.price === 2 ? 1 + bonus(l, 'enterprise') / 100 : 1)
-    return { share: share * 100, income, net: income - burn(l) }
+    return { share: share * 100, income, net: income - burn(l) - cycle[i]!.cost }
   })
 }

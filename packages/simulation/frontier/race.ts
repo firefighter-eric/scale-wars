@@ -53,7 +53,8 @@ function challenger(g: Game) {
 }
 export function newFront(g: Game): Frontier {
   return {
-    revision: 5,
+    revision: 6,
+    cycles: [],
     clients: clientBook(),
     crew: newCrew(),
     studio: newStudio(),

@@ -176,6 +176,7 @@ export function Hud({
       <section className="arena" data-theme={theme} aria-label={world ? '全球竞争地图' : '实验室园区'}>
         <div aria-hidden={world} inert={world}>
           <CampusStage
+            cycles={game.front?.cycles}
             key={prefs.quality}
             lab={me}
             month={game.month}

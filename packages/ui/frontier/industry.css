@@ -1,0 +1,222 @@
+.industryRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.cycleDesk .frontGrid {
+  grid-template-columns: 1fr 1.08fr;
+  align-items: start;
+}
+.cycleDesk .frontGrid section {
+  display: grid;
+  gap: 15px;
+}
+.edition {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 86px;
+  gap: 6px;
+  align-items: center;
+  border-radius: 7px;
+  border-top: 3px solid var(--signal);
+  padding: 18px;
+  background: color-mix(in srgb, var(--signal) 9%, var(--well));
+}
+.edition small {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.edition h2,
+.cycleResult h2 {
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.25;
+  margin: 7px 0;
+  font-weight: 800;
+}
+.edition p,
+.cycleDesk p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.seal {
+  display: grid;
+  place-items: center;
+  color: var(--signal);
+  width: 74px;
+  height: 74px;
+  justify-self: end;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  outline: 1px dashed currentColor;
+  outline-offset: 5px;
+  transform: rotate(10deg);
+}
+.eligibility,
+.cycleDelta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  padding: 12px 14px;
+  background: var(--inset);
+  border-radius: 7px;
+}
+.eligibility svg,
+.cycleDelta svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+.eligibility.ready :is(svg, b),
+.cycleDesk .cycleDelta strong {
+  color: var(--gain);
+}
+.cycleLinks,
+.otherPlans {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cycleLinks button,
+.otherPlans button {
+  background: var(--inset);
+  text-align: left;
+  font-size: 13px;
+  padding: 7px 10px;
+  gap: 5px;
+}
+.otherPlans button {
+  font-size: 12px;
+}
+.otherPlans .logo {
+  width: 17px;
+  height: 17px;
+  --size: 17px;
+}
+.cycleDesk .frontChoices button strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.cycleDelta small {
+  font-size: 12px;
+  display: block;
+}
+.cycleDelta strong {
+  white-space: nowrap;
+}
+.signals {
+  display: grid;
+  gap: 6px;
+}
+.signals button {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  gap: 10px;
+  padding: 11px;
+  text-align: left;
+  outline-offset: -2px;
+}
+.signals button[aria-pressed='true'] {
+  outline: 2px solid var(--signal);
+  background: var(--well);
+}
+.signals svg,
+.cycleArchive article > svg {
+  color: var(--signal);
+}
+.signals i {
+  display: block;
+  height: 6px;
+  border-radius: 4px;
+}
+.signals div > i {
+  margin-top: 5px;
+  background: var(--track);
+  overflow: hidden;
+}
+.signals i i {
+  background: var(--signal);
+}
+.cycleArchive {
+  display: grid;
+  gap: 10px;
+}
+.cycleArchive article {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 15px;
+  background: var(--well);
+  border-left: 3px solid var(--signal);
+  border-radius: 7px;
+}
+.cycleArchive button {
+  font-size: 14px;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.quietEdition {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: 36px 10%;
+}
+@media (max-width: 720px), (max-height: 540px) {
+  .industryRow {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .cycleDesk .frontGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cycleDesk .frontGrid section {
+    gap: 10px;
+  }
+  .cycleDesk .edition {
+    padding: 12px;
+    grid-template-columns: minmax(0, 1fr) 62px;
+  }
+  .seal {
+    width: 48px;
+    height: 48px;
+    margin-right: 5px;
+  }
+  .seal svg {
+    width: 27px;
+    height: 27px;
+  }
+  .cycleArchive article {
+    grid-template-columns: 22px 1fr;
+  }
+  .cycleArchive article button {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+@media (max-width: 430px) {
+  .cycleDesk .frontChoices button > span {
+    flex-wrap: wrap;
+  }
+  .cycleLinks button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .signals button {
+    grid-template-columns: 24px 1fr auto;
+    gap: 5px;
+    padding: 8px;
+  }
+  .signals small,
+  .cycleDesk .frontNote {
+    font-size: 12px;
+  }
+  .cycleDesk p {
+    font-size: 13px;
+  }
+  .cycleDesk .frontTabs button {
+    font-size: 12px;
+  }
+}

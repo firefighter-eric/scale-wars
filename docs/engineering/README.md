@@ -33,6 +33,7 @@
 | `npm run audio:preview` | 在本地生成日景、夜景、地图和尾声的立体声试听文件 |
 | `npm run desktop:medals` | 在桌面打开、重载、导入和检查里程碑，先构建 dist |
 | `npm run simulate:frontier -- 3` | 每条固定路线运行十个阵营和三组种子。加 `--check` 逐动作验证读写一致性 |
+| `npm run desktop:test -- --industry` | 技术革命信号、决策、行业冲击和纪念广场昼夜变化 |
 | `npm run desktop:test -- --markets` | 七档地图尺寸、跨区投标、定标交付和定价违约预览 |
 | `npm run desktop:test -- --crew` | 招聘、挽留、跳槽、履行承诺和对手答复 |
 | `npm run desktop:test -- --studio` | 训练、盲测、提前发布、揭晓、读档、延期和历史评测 |

@@ -1,3 +1,4 @@
+import { impact } from '../simulation/frontier/cycles.ts'
 import { MarketLink, DeliveryWarning } from './frontier/MarketDesk.tsx'
 import { useState } from 'react'
 import { Banknote, Check, FlaskConical, Lightbulb, Tag, TriangleAlert } from 'lucide-react'
@@ -157,13 +158,15 @@ export function Capital({ game, act, go }: DecisionProps & { go: (n: number) => 
   const now = forecast(game),
     after = forecast(game, { type: 'fund' })
   const max = me.funding >= financing.max
-  const costs = burn(me),
+  const effect = impact(game, me)
+  const costs = burn(me) + effect.cost,
     payroll = wages(me),
     maintenance = now.capacity.cost
   const items = [
     { label: '人员薪酬', amount: payroll, c: 'var(--iris)' },
     { label: '机房运维', amount: maintenance, c: 'var(--sea)' },
-    { label: '固定开销', amount: costs - payroll - maintenance, c: 'var(--ochre)' },
+    { label: '固定开销', amount: burn(me) - payroll - maintenance, c: 'var(--ochre)' },
+    ...(effect.cost ? [{ label: '设备减值', amount: effect.cost, c: 'var(--loss)' }] : []),
   ]
   const cut = (n: number) => Math.round(financing.cut * n * 100) + '%'
   const shortage = now.runway < 4
@@ -192,10 +195,13 @@ export function Capital({ game, act, go }: DecisionProps & { go: (n: number) => 
             </div>
           ))}
           <div className="labSummary income">
-            <b>服务月收入</b>
+            <b>{game.front ? '合计月收入' : '服务月收入'}</b>
             <span>{money(now.income)}</span>
           </div>
-          <p>已扣除现有融资分成。实际余额还受到采购、科研、合约和发布收益影响。</p>
+          <p>
+            已扣除现有融资分成。{game.front ? '计入客户交付和行业补贴。' : ''}
+            实际余额还受到采购、科研、合约和发布收益影响。
+          </p>
         </div>
       </div>
       <div className="decisionDesk">
@@ -212,7 +218,8 @@ export function Capital({ game, act, go }: DecisionProps & { go: (n: number) => 
           ))}
         </div>
         <p>
-          每轮到账 ${financing.amount}M。从本月开始，另向投资人让出服务总收入的 {cut(1)}
+          每轮到账 ${financing.amount}M。从本月开始，另向投资人让出
+          {game.front ? '产品收入' : '服务总收入'}的 {cut(1)}
           ，持续到本局结束。
         </p>
         <div className="previews">
