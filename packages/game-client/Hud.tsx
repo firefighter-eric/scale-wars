@@ -1,3 +1,5 @@
+import { live } from '../simulation/frontier/race.ts'
+import { RaceTicket } from '../ui/frontier/RaceDesk.tsx'
 import type { Challenge } from '../../content/challenges.ts'
 import type { ChallengeResult } from '../simulation/challenges.ts'
 import type { MedalId } from '../../content/medals.ts'
@@ -296,7 +298,7 @@ export function Hud({
             title={challenge ? '查看挑战目标和进度' : '竞赛目标'}
           >
             {challenge ? <Flag size={16} /> : <Target size={17} />}
-            <span>{challenge?.name ?? 'AGI 竞赛'}</span>
+            <span>{challenge?.name ?? (game.front ? '竞赛指南' : 'AGI 竞赛')}</span>
             <b>{result ? '剩 ' + result.left + ' 月' : me.score + '/100'}</b>
           </button>
           <button onClick={() => show(13)} aria-label="实验室排名">
@@ -344,7 +346,9 @@ export function Hud({
             </button>
           )}
         </div>
-        {result && !world && !modal && tip?.kind !== 'urgent' ? (
+        {live(game) && !world && !modal && tip?.kind !== 'urgent' && !(award && prefs.tips) ? (
+          <RaceTicket game={game} go={show} />
+        ) : result && !world && !modal && tip?.kind !== 'urgent' ? (
           <button
             className="headsUp glass challengeNote"
             onClick={() => show(19)}

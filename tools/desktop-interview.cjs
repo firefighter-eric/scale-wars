@@ -50,6 +50,7 @@ module.exports = async ({ win, click, js, until, shot }) => {
       await js('document.querySelector(".seedRow input").select()')
       await page.insertText(String(seed))
       await until('document.querySelector(".seedRow input").value===' + JSON.stringify(String(seed)))
+      await click('.campaignModes button:last-child')
       await click('.opening .main')
       await show('人才招募')
       for (let i = 1; i <= 4; i++) {

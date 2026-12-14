@@ -1,3 +1,4 @@
+import { spotlight } from './frontier/race.ts'
 import { prices, tracks, competition, financing } from '../../content/labs.ts'
 import { availability, bonus } from './effects.ts'
 import { cluster } from './compute.ts'
@@ -26,7 +27,8 @@ export function market(g: Game) {
   const weights = g.labs.map((l) =>
     l.cash < 0
       ? 0
-      : Math.pow(l.score, 1.45) *
+      : spotlight(g, l.id) *
+        Math.pow(l.score, 1.45) *
         Math.pow(l.appeal, competition.appealExponent) *
         (1 + bonus(l, 'demand') / 100) *
         (1 + contribution(l, 'demand') / 100) *

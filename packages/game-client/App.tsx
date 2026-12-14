@@ -46,6 +46,9 @@ import '../ui/launch.css'
 import '../ui/intelligence.css'
 import '../ui/challenges.css'
 import './palette.css'
+import { live } from '../simulation/frontier/race.ts'
+import { RaceDesk } from '../ui/frontier/RaceDesk.tsx'
+import '../ui/frontier/front.css'
 
 const titles = [
   '模型研发',
@@ -69,6 +72,7 @@ const titles = [
   '实战挑战',
   '挑战目标',
   '挑战结算',
+  '全球竞赛',
 ]
 function Dialog({
   title,
@@ -336,6 +340,7 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
         e.target instanceof HTMLInputElement
       )
         return
+      if (e.code === 'KeyF' && game.front) show(21)
       if (e.code === 'Period') {
         e.preventDefault()
         oneMonth()
@@ -354,7 +359,7 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
       window.removeEventListener('keydown', key)
       document.removeEventListener('visibilitychange', pause)
     }
-  }, [page, oneMonth, touring])
+  }, [page, oneMonth, touring, game.front, show])
   useEffect(() => {
     if (!notice) return
     if (page === 16 || game.end) return dismiss()
@@ -390,6 +395,10 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
   }
   function dialogContent() {
     switch (page) {
+      case 21:
+        return (
+          live(game) && <RaceDesk game={game} go={show} inspect={inspect} study={study} send={send} />
+        )
       case 18:
         return (
           <Challenges

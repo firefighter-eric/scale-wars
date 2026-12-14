@@ -1,5 +1,7 @@
 # 系统设计索引
 
+[SYS-FRONTIER · 全球竞赛](frontier.md) 记录新战役与经典规则的差异。
+
 [SYS-TALENT · 人才市场和团队](talent.md) · v0.6 已实现。
 
 [SYS-RESEARCH · 科技树与技术扩散](research.md) · v0.7 已实现十个分支、125 项技术与自动立项。

@@ -1,3 +1,18 @@
+import {
+  live,
+  type World,
+  type RaceAction,
+  newFront,
+  openingRival,
+  headline,
+  signal,
+  commit,
+  firstLaunch,
+  breakthroughsThisMonth,
+  counter,
+  posture,
+} from './frontier/race.ts'
+import type { Frontier } from './frontier/schema.ts'
 import { prepare, type Preparation } from './preparation.ts'
 import { recruitment } from '../../content/talent.ts'
 import { recordMedals, type Award } from './medals.ts'
@@ -94,7 +109,8 @@ export type LedgerEntry = Readonly<{
 }>
 export type NewsKind = 'release' | 'fleet' | 'talent' | 'science' | 'economy'
 export type Game = {
-  version: 8
+  version: 8 | 9
+  front?: Frontier
   awards: Award[]
   opening: number
   history: readonly LedgerEntry[]
@@ -110,6 +126,7 @@ export type Game = {
 }
 export type Training = Pick<Lab, 'plan' | 'track' | 'allocation'>
 export type Action =
+  | RaceAction
   | ({ type: 'configure' } & Training)
   | { type: 'schedule'; id: string; policy: number; reserve: number }
   | { type: 'unschedule' }
@@ -174,6 +191,14 @@ export function start(player = 0, seed = 42, opening = 1): Game {
   return game
 }
 
+// Keep classic campaigns and authored challenge saves on their original rules.
+export function campaign(player = 0, seed = 42, opening = 1): World {
+  const base = start(player, seed, opening)
+  const g: World = { ...base, version: 9, front: newFront(base) }
+  openingRival(g)
+  headline(g, '争夺全球首发 · 赶在 ' + labs[g.front.rival]!.name + ' 等同行之前发布', -1)
+  return g
+}
 export { talentCost } from './talent.ts'
 export const model = (l: Lab, next = false) => labs[l.id]!.line + '-' + (l.tier + (next ? 1 : 0))
 
@@ -208,12 +233,19 @@ function release(g: Game, l: Lab, open: boolean) {
     l.id,
     'release',
   )
-  if (l.score >= victory.score) g.end = { winner: l.id, reason: '率先发布 AGI 模型' }
+  if (live(g)) firstLaunch(g, l)
+  if (!g.end && l.score >= victory.score) g.end = { winner: l.id, reason: '率先发布 AGI 模型' }
 }
 
 // Rivals use their own runway, the shared market and their chosen specialization.
 function rival(g: Game, l: Lab, pressure: boolean) {
-  if (l.progress >= 100) release(g, l, ([5, 8, 4].includes(l.id) || pressure) && l.cash > 24)
+  if (l.progress >= 100)
+    release(
+      g,
+      l,
+      (l.id === 8 && live(g) && g.front.tactics[8]!.until > g.month) ||
+        (([5, 8, 4].includes(l.id) || pressure) && l.cash > 24),
+    )
   if (l.cash < 12 && l.funding < financing.max) {
     l.funding++
     l.cash += financing.amount
@@ -237,6 +269,7 @@ function rival(g: Game, l: Lab, pressure: boolean) {
   opponentResearch(g, l, pressure)
   if (l.progress === 0) l.plan = -1
   if (pressure) l.allocation = Math.min(l.allocation, competition.pressureAllocation)
+  if (live(g)) posture(g, l)
 }
 
 function checkMarket(g: Game) {
@@ -301,11 +334,13 @@ function advance(g: Game) {
       report(g, labs[l.id]!.name + ' · ' + regions[lease.region].name + ' 算力租约到期', l.id, 'fleet')
     }
   }
+  if (live(g)) breakthroughsThisMonth(g)
   if (me.cash < 0) {
     g.end = { winner: -1, reason: '现金耗尽，实验室停止运营' }
     return
   }
   peopleMonth(g, (text, id) => report(g, text, id, 'talent'))
+  if (live(g)) counter(g)
   const threat = data.findIndex((m) => m.share >= 30)
   const previous = g.history.at(-2)?.shares.findIndex((s) => s >= 30) ?? -1
   if (threat >= 0 && previous !== threat)
@@ -334,10 +369,13 @@ function advance(g: Game) {
 export function step(state: Game, action: Action): Game {
   if (state.end || (state.event !== null && action.type !== 'choose')) return state
   // Settled entries are immutable, so previewing an action only clones the live state.
-  const { history, ...live } = state
-  const g: Game = { ...structuredClone(live), history }
+  const { history, ...activeState } = state
+  const g: Game = { ...structuredClone(activeState), history }
   const l = g.labs[g.player]!
   switch (action.type) {
+    case 'maneuver':
+      if (!live(g) || !commit(g, action.choice)) return state
+      break
     case 'configure': {
       const { allocation, plan, track } = action
       if (
@@ -529,6 +567,15 @@ export function step(state: Game, action: Action): Game {
       report(g, events[g.event]!.choices[action.value]!)
       g.event = null
     }
+  }
+  if (live(g)) {
+    const prev = state.labs[g.player]!
+    if (action.type === 'order' && l.facility.order && !prev.facility.order) signal(g, 1)
+    if ((action.type === 'team' && l.team > prev.team) || (action.type === 'bid' && l.cash < prev.cash))
+      signal(g, 2)
+    if ((action.type === 'research' || action.type === 'schedule') && l.project && !prev.project)
+      signal(g, 3)
+    if (action.type === 'price' && l.price < prev.price) signal(g, 4)
   }
   recordMedals(g, state)
   return g

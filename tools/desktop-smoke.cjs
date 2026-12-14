@@ -61,6 +61,17 @@ module.exports = async (win, origin) => {
   await delay(800)
   await shot(process.argv.includes('--han') ? 'han' : 'desktop')
   assert.equal(await js("document.querySelector('.campusStage')?.dataset.render"), 'live')
+  if (process.argv.includes('--frontier')) {
+    await require('./desktop-frontier.cjs')({ win, click, js, until, shot, origin })
+    assert.deepEqual(errors, [])
+    return
+  }
+  // The original regression circuits use the classic campaign and its monthly calendar.
+  await click('.currentLab')
+  await click('.repeatSeed')
+  await click('.campaignModes button:last-child')
+  await click('.opening .main')
+  await until("!document.querySelector('dialog, .raceTicket')")
   if (process.argv.includes('--appearance')) {
     await require('./desktop-appearance.cjs')({ win, click, js, until, shot })
     assert.deepEqual(errors, [])

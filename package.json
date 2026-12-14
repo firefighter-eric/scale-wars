@@ -1,6 +1,6 @@
 {
   "name": "scale-wars",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -12,8 +12,9 @@
     "preview": "vite preview",
     "test": "node --test tests/*.test.ts",
     "check": "npm test && npm run build",
+    "simulate:frontier": "node tools/frontier.ts",
     "simulate": "node tools/simulate.ts",
-    "format": "prettier --write \"packages/**/*.{ts,tsx,css}\" \"apps/web/*.{ts,tsx}\" apps/desktop/*.cjs content/*.ts tests/*.ts tools/*.{ts,js,cjs} vite.config.ts",
+    "format": "prettier --write \"packages/**/*.{ts,tsx,css}\" \"apps/web/*.{ts,tsx}\" apps/desktop/*.cjs \"content/**/*.ts\" tests/*.ts tools/*.{ts,js,cjs} vite.config.ts",
     "standalone": "node tools/standalone.ts",
     "desktop:run": "npm run build && electron apps/desktop",
     "desktop:test": "electron apps/desktop --scale-wars-test",

@@ -19,7 +19,7 @@ import {
   Trophy,
 } from 'lucide-react'
 import { labs, openings, victory } from '../../content/labs.ts'
-import { start, stamp, money, type Game } from '../simulation/game.ts'
+import { campaign, start, stamp, money, type Game } from '../simulation/game.ts'
 import { advice, forecast } from '../simulation/outlook.ts'
 import { openingPlan, type OpeningFocus, type Exercise } from '../simulation/opening.ts'
 import { Logo } from './Logo.tsx'
@@ -35,13 +35,15 @@ export function NewGame({
   previous: Game
   play: (game: Game) => void
 }) {
+  const [modern, selectMode] = useState(true)
+  const launch = modern ? campaign : start
   const [pick, select] = useState(initial)
   const [scenario, choose] = useState(previous.opening)
   const [seed, edit] = useState(randomSeed)
   const valid = /^\d{1,6}$/.test(seed)
   const lab = labs[pick]!
   const mode = openings[scenario]!
-  const preview = forecast(start(pick, valid ? Number(seed) : 42, scenario))
+  const preview = forecast(launch(pick, valid ? Number(seed) : 42, scenario))
   return (
     <div className="decisions opening" style={tone(lab.color)}>
       <section className="decisionStage">
@@ -124,11 +126,22 @@ export function NewGame({
           ))}
         </div>
         <div className="decisionActions">
-          <p>新局会替换当前自动档，保留三个手动存档。</p>
+          <div role="group" aria-label="战役模式" className="campaignModes">
+            <button aria-pressed={modern} onClick={() => selectMode(true)}>
+              全球竞赛
+            </button>
+            <button aria-pressed={!modern} onClick={() => selectMode(false)}>
+              经典战役
+            </button>
+          </div>
+          <p>
+            {modern ? '争夺首发与科研突破，对手会反击。' : '沿用经典规则。'}
+            新局替换自动档，保留手动存档。
+          </p>
           <button
             className="main"
             disabled={!valid}
-            onClick={() => play(start(pick, Number(seed), scenario))}
+            onClick={() => play(launch(pick, Number(seed), scenario))}
           >
             确认新游戏 · {lab.name}
             <ArrowRight size={18} />
@@ -291,6 +304,13 @@ export function Playbook({
         )}
       </section>
       <section className="decisionDesk">
+        {game.front && !game.end && (
+          <button className="openFront" onClick={() => go(21)}>
+            <Flag size={16} />
+            全球竞赛 · 争夺首发与科研突破
+            <ChevronRight size={16} />
+          </button>
+        )}
         <div className="deskTabs">
           <button aria-pressed={!rules} onClick={() => tab(false)}>
             <Compass />

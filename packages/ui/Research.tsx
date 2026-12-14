@@ -1,3 +1,4 @@
+import { Honor } from './frontier/RaceDesk.tsx'
 import { ink } from './ink.ts'
 import { Workbench } from './Workbench.tsx'
 import { focusPanel } from './focus.ts'
@@ -339,6 +340,7 @@ function Details({ game, act, node, go, plot, plan, back, prefs, send }: FocusPr
           <b>{describe(node)}</b>
         </div>
       </div>
+      <Honor game={game} id={node.id} />
       {plot ? (
         <div className="routePlan">
           <div className="planTitle">

@@ -1,3 +1,5 @@
+import { frontSchema } from './frontier/schema.ts'
+import { live, validRace } from './frontier/race.ts'
 import { medals } from '../../content/medals.ts'
 import { recordMedals } from './medals.ts'
 import { regionIds, terms } from '../../content/regions.ts'
@@ -52,7 +54,8 @@ const facilitySchema = z.object({
 })
 const candidate = z.string().check(z.refine((id) => expertById.has(id)))
 const schema = z.object({
-  version: z.literal(8),
+  version: z.union([z.literal(8), z.literal(9)]),
+  front: z.optional(frontSchema),
   awards: z
     .array(z.object({ id: z.enum(medals.map((m) => m.id)), month }))
     .check(z.maxLength(medals.length)),
@@ -261,6 +264,7 @@ export function restore(raw: string | null): Game {
     )
   )
     throw Error('存档数据不兼容')
+  if ((g.version === 9) !== live(g) || (live(g) && !validRace(g))) throw Error('全球竞赛记录不兼容')
   if (migrateAwards) recordMedals(g)
   return g
 }

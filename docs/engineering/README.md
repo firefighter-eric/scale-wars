@@ -32,6 +32,8 @@
 | `npm run desktop:audio` | 在静音的桌面测试窗口中采样真实 Web Audio 输出并检查焦点和重载，先构建 dist |
 | `npm run audio:preview` | 在本地生成日景、夜景、地图和尾声的立体声试听文件 |
 | `npm run desktop:medals` | 在桌面打开、重载、导入和检查里程碑，先构建 dist |
+| `npm run simulate:frontier -- 3` | 每条固定路线运行十个阵营和三组种子。加 `--check` 逐动作验证读写一致性 |
+| `npm run desktop:test -- --frontier` | 构建后用本机隔离分区检查竞赛、科研、对手、存档和小屏 |
 | `npm run desktop:controls` | 通过原生按键事件和测试窗口内的模拟手柄操作游戏直至结算，先构建 dist |
 | `npm run desktop:render` | 用已构建的 dist 统计绘制调用，测试镜头与静态画质、上下文中断与恢复 |
 | `npm run desktop:portable` | 从网页共用的文件格式导入桌面战役，验证写出、回读、替换与取消。先构建 dist |
