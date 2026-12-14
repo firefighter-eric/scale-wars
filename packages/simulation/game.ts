@@ -1,3 +1,11 @@
+import {
+  changeStudio,
+  studioMonth,
+  dataFor,
+  grade,
+  publishReport,
+  type StudioAction,
+} from './frontier/release.ts'
 import { bidChips, rebid, clearSupply, returnStock, type SupplyAction } from './frontier/supply.ts'
 import {
   live,
@@ -127,6 +135,7 @@ export type Game = {
 }
 export type Training = Pick<Lab, 'plan' | 'track' | 'allocation'>
 export type Action =
+  | StudioAction
   | SupplyAction
   | RaceAction
   | ({ type: 'configure' } & Training)
@@ -220,7 +229,8 @@ export function researchBudget(g: Game, next?: { tech: { id: string }; cost: num
 
 function release(g: Game, l: Lab, open: boolean) {
   if (l.progress < 100) return
-  l.score += gain(l)
+  const review = live(g) ? grade(g, l, open) : null
+  l.score = review?.score ?? l.score + gain(l)
   l.tier++
   l.progress = 0
   if (l.track === 2) l.appeal += 0.2
@@ -229,14 +239,17 @@ function release(g: Game, l: Lab, open: boolean) {
     for (const rival of g.labs) {
       if (rival.cash >= 0 && rival.score < l.score) rival.progress = Math.min(100, rival.progress + 16)
     }
-  } else l.cash += 8
+  } else if (!review) l.cash += 8
   report(
     g,
     `${labs[l.id]!.name} ${open ? '开源' : '发布'} ${model(l)} · 能力 ${l.score}`,
     l.id,
     'release',
   )
-  if (live(g)) firstLaunch(g, l)
+  if (live(g) && review) {
+    publishReport(g, l, review)
+    firstLaunch(g, l)
+  }
   if (!g.end && l.score >= victory.score) g.end = { winner: l.id, reason: '率先发布 AGI 模型' }
 }
 
@@ -313,7 +326,8 @@ function advance(g: Game) {
       report(g, labs[l.id]!.name + ' 资金耗尽，退出竞赛', l.id, 'economy')
       continue
     }
-    l.progress = Math.min(100, l.progress + rate(l))
+    const nextProgress = l.progress + rate(l)
+    l.progress = Math.min(100, g.front ? Math.round(nextProgress * 1e6) / 1e6 : nextProgress)
     const project = l.project
     const mode = progressResearch(g, l)
     const cloudEnding = l.facility.cloud === 1
@@ -340,6 +354,7 @@ function advance(g: Game) {
   if (live(g)) {
     breakthroughsThisMonth(g)
     clearSupply(g)
+    studioMonth(g)
   }
   if (me.cash < 0) {
     g.end = { winner: -1, reason: '现金耗尽，实验室停止运营' }
@@ -373,12 +388,35 @@ function advance(g: Game) {
 }
 
 export function step(state: Game, action: Action): Game {
+  if (action.type === 'read-review') {
+    if (!state.front?.studio.receipt) return state
+    return { ...state, front: { ...state.front, studio: { ...state.front.studio, receipt: false } } }
+  }
+  if (
+    action.type === 'release' &&
+    (typeof action.open !== 'boolean' || state.labs[state.player]!.progress < 100)
+  )
+    return state
+  if (
+    live(state) &&
+    dataFor(state).repair > state.month &&
+    ['configure', 'track', 'plan', 'maneuver', 'release'].includes(action.type)
+  )
+    return state
   if (state.end || (state.event !== null && action.type !== 'choose')) return state
   // Settled entries are immutable, so previewing an action only clones the live state.
   const { history, ...activeState } = state
   const g: Game = { ...structuredClone(activeState), history }
   const l = g.labs[g.player]!
+  if (live(g) && g.front.studio.receipt) g.front.studio.receipt = false
   switch (action.type) {
+    case 'blind-test':
+    case 'lite':
+    case 'corpus':
+    case 'polish':
+    case 'delay':
+      if (!live(g) || !changeStudio(g, action)) return state
+      break
     case 'futures':
       if (!live(g) || !bidChips(g, action.level)) return state
       break

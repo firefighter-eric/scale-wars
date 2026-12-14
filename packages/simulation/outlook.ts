@@ -1,10 +1,11 @@
 // Presentation-independent projections. All previews use the same reducers as a confirmed decision.
+import { estimatedScore } from './frontier/release.ts'
 import { financing, labs, victory } from '../../content/labs.ts'
 import { recruitment } from '../../content/talent.ts'
 import { byId } from '../../content/tech.ts'
 import { afterRentals, cluster, installed, nameOf } from './compute.ts'
 import { contenders, deadline, expert, myBid, staff } from './talent.ts'
-import { market, step, gain, rate, type Action, type Game, type Lab } from './game.ts'
+import { market, step, rate, type Action, type Game, type Lab } from './game.ts'
 
 export function monthsToRelease(l: Lab) {
   if (l.progress >= 100) return 0
@@ -34,7 +35,7 @@ export function forecast(g: Game, a?: Action) {
     ...economy,
     lab: l,
     months: monthsToRelease(l),
-    nextScore: l.score + gain(l),
+    nextScore: estimatedScore(after, l),
     monthly: rate(l),
     runway: runway(l.cash, economy.net),
     capacity: cluster(l),
@@ -105,7 +106,7 @@ export function advice(g: Game, stats = market(g)): Advisory | null {
   const threat = g.labs
     .filter((l) => l.id !== me.id && l.cash >= 0)
     .sort((a, b) => b.score - a.score)
-    .find((l) => l.score + gain(l) >= victory.score && monthsToRelease(l) <= 3)
+    .find((l) => estimatedScore(g, l) >= victory.score && monthsToRelease(l) <= 3)
   const leader = g.labs.find((l) => l.id !== me.id && l.cash >= 0 && l.streak >= 4)
   const issue = (
     title: string,

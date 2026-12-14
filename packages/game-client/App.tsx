@@ -47,10 +47,12 @@ import '../ui/intelligence.css'
 import '../ui/challenges.css'
 import './palette.css'
 import { live } from '../simulation/frontier/race.ts'
+import { Studio, ReleaseDay } from '../ui/frontier/Studio.tsx'
 import { SupplyDesk } from '../ui/frontier/SupplyDesk.tsx'
 import { RaceDesk } from '../ui/frontier/RaceDesk.tsx'
 import '../ui/frontier/front.css'
 import '../ui/frontier/supply.css'
+import '../ui/frontier/studio.css'
 
 const titles = [
   '模型研发',
@@ -76,6 +78,8 @@ const titles = [
   '挑战结算',
   '全球竞赛',
   '芯片竞价',
+  '模型工坊',
+  '发布日评测',
 ]
 function Dialog({
   title,
@@ -223,7 +227,15 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
   const stats = market(game),
     finance = stats[me.id]!
   const ready = me.progress >= 100
-  const special = game.end ? 12 : game.event !== null ? 11 : ready ? 10 : -1
+  const special = game.front?.studio.receipt
+    ? 24
+    : game.end
+      ? 12
+      : game.event !== null
+        ? 11
+        : ready
+          ? 10
+          : -1
   const page = result?.over ? 20 : panel >= 0 ? panel : special
   const active = running && page < 0 && !touring
   const inspect = (id: number) => {
@@ -400,6 +412,22 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
   }
   function dialogContent() {
     switch (page) {
+      case 23:
+        return live(game) && <Studio game={game} act={action} send={send} go={show} />
+      case 24:
+      case 10:
+        if (live(game))
+          return (
+            <ReleaseDay
+              receipt={page === 24}
+              game={game}
+              prefs={prefs}
+              send={send}
+              act={action}
+              go={show}
+            />
+          )
+        return <TurningPoint game={game} act={action} prefs={prefs} />
       case 22:
         return (
           live(game) && <SupplyDesk game={game} go={show} inspect={inspect} study={study} send={send} />
@@ -449,7 +477,15 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
       case 14:
         return <Research game={game} act={action} send={send} prefs={prefs} initial={targetTech} />
       case 0:
-        return <Training suggested={suggested} game={game} act={action} study={study} />
+        return (
+          <Training
+            studio={() => show(23)}
+            suggested={suggested}
+            game={game}
+            act={action}
+            study={study}
+          />
+        )
       case 1:
         return (
           <Compute
@@ -537,7 +573,6 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
         )
       case 9:
         return <NewGame previous={game} initial={pick} play={load} />
-      case 10:
       case 11:
         return <TurningPoint game={game} act={action} prefs={prefs} />
       case 12:

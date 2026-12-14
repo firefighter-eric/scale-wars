@@ -1,3 +1,4 @@
+import { newStudio, validStudio } from './frontier/release.ts'
 import { newLot, validSupply } from './frontier/supply.ts'
 import { frontSchema } from './frontier/schema.ts'
 import { live, validRace } from './frontier/race.ts'
@@ -200,6 +201,10 @@ export function restore(raw: string | null): Game {
     data.front.supply = newLot(data.seed, data.month)
     data.front.revision = 2
   }
+  if (data.version === 9 && data.front?.revision === 2) {
+    data.front.studio = newStudio()
+    data.front.revision = 3
+  }
   const g: Game = schema.parse(data)
   if (
     new Set(g.awards.map((a) => a.id)).size !== g.awards.length ||
@@ -277,7 +282,10 @@ export function restore(raw: string | null): Game {
     )
   )
     throw Error('存档数据不兼容')
-  if ((g.version === 9) !== live(g) || (live(g) && (!validRace(g) || !validSupply(g))))
+  if (
+    (g.version === 9) !== live(g) ||
+    (live(g) && (!validRace(g) || !validSupply(g) || !validStudio(g)))
+  )
     throw Error('全球竞赛记录不兼容')
   if (migrateAwards) recordMedals(g)
   return g

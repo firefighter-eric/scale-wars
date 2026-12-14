@@ -65,7 +65,7 @@ export const projectionWindow = 18
 // Play out both choices under identical assumptions. Include the settlement month even if a
 // release ends the game. No snapshot or headline in the public state is edited by this preview.
 export function rehearse(g: Game, allocation = g.labs[g.player]!.allocation) {
-  if (g.end || g.event !== null || g.labs[g.player]!.progress < 100) return null
+  if (g.front || g.end || g.event !== null || g.labs[g.player]!.progress < 100) return null
   if (!Number.isInteger(allocation) || allocation < 0 || allocation > 100) return null
   const horizon = Math.min(limit, g.month + projectionWindow)
   function play(open: boolean) {
