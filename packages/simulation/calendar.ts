@@ -1,3 +1,5 @@
+import { shifts } from '../../content/frontier/cycles.ts'
+import { current as currentCycle, activation, expiration } from './frontier/cycles.ts'
 import { nextRound, areas } from './frontier/markets.ts'
 import { clientRules, territories } from '../../content/frontier/markets.ts'
 import { isOpen } from './frontier/supply.ts'
@@ -23,7 +25,10 @@ export type CalendarEntry = {
   | { kind: 'science'; tech: string }
   | { kind: 'team'; person?: string }
   | { kind: 'peer'; lab: number }
-  | { kind: 'clients' | 'crew' | 'supply' | 'plant' | 'lease' | 'capital' | 'model' | 'finish' }
+  | {
+      kind:
+        'industry' | 'clients' | 'crew' | 'supply' | 'plant' | 'lease' | 'capital' | 'model' | 'finish'
+    }
 )
 
 export const horizon = (g: Game) => Math.min(g.month + 12, limit)
@@ -42,6 +47,22 @@ export function calendar(g: Game, watch: number | null = null): CalendarEntry[] 
   }
 
   if (g.front) {
+    const period = currentCycle(g)
+    if (period) {
+      if (activation(period) > now)
+        add({
+          month: activation(period),
+          kind: 'industry',
+          title: shifts[period.kind]!.name + '启动',
+          note: shifts[period.kind]!.test,
+        })
+      add({
+        month: expiration(period),
+        kind: 'industry',
+        title: shifts[period.kind]!.name + '结束',
+        note: '临时经营影响结束。',
+      })
+    }
     const round = nextRound(now)
     add({
       month: round,

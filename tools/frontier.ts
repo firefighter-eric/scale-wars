@@ -1,3 +1,4 @@
+import { pending, qualifies } from '../packages/simulation/frontier/cycles.ts'
 import {
   areas,
   nextRound,
@@ -59,6 +60,11 @@ export function run(player: number, seed: number, policy: Policy, verify = false
       continue
     }
     if (policy !== 'wait') {
+      const w = pending(g)
+      if (w && w.plans[player] === -1) {
+        const match = qualifies(g, w.kind, me)
+        act({ type: 'respond', plan: me.cash > 31 && match ? 1 : me.cash < 22 || w.kind === 2 ? 2 : 0 })
+      }
       if (labsFirst && me.cash > 43 && !dataFor(g).corpus && me.progress < 60)
         act({ type: 'corpus', choice: 2 })
       if (rush && me.progress >= 72 && g.front.firsts.length === me.tier && !dataFor(g).repair) {

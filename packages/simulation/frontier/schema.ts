@@ -1,3 +1,4 @@
+import { shifts } from '../../../content/frontier/cycles.ts'
 import { z } from 'zod/mini'
 import { chips, type Chip } from '../../../content/compute.ts'
 import { supplyRules } from '../../../content/frontier/supply.ts'
@@ -96,8 +97,19 @@ const clients = z.object({
 export type Pitch = z.infer<typeof tender>
 export type Account = z.infer<typeof account>
 export type Clients = z.infer<typeof clients>
+const wave = z.object({
+  kind: whole(shifts.length - 1),
+  month: date,
+  source: id,
+  value: whole(100000, 1),
+  plans: z.array(whole(2, -1)).check(z.length(labs.length)),
+  met: z.array(id).check(z.maxLength(labs.length)),
+  catchup: z.array(id).check(z.maxLength(labs.length)),
+})
+export type Wave = z.infer<typeof wave>
 export const frontSchema = z.object({
-  revision: z.literal(5),
+  revision: z.literal(6),
+  cycles: z.array(wave).check(z.maxLength(shifts.length)),
   clients,
   crew,
   studio,
