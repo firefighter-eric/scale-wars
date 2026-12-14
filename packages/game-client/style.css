@@ -11,17 +11,14 @@
   src: url('../../assets/runtime/fonts/han-700.woff2') format('woff2');
 }
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   font:
     14px 'Space Grotesk',
     'PingFang SC',
     'Microsoft YaHei',
     'Scale Wars Han',
     sans-serif;
-  color: #edf5ff;
-  --mint: #55efc4;
-  --muted: #91a6bd;
-  --line: #26384c;
+  color: var(--ink);
   --gap: clamp(13px, 1.5vw, 26px);
   --rail: 0px;
   --top: 66px;
@@ -53,7 +50,7 @@ button {
     border-color 0.16s;
 }
 button:hover:not(:disabled) {
-  color: var(--mint);
+  color: var(--gain);
 }
 button:disabled {
   opacity: 0.38;
@@ -61,7 +58,7 @@ button:disabled {
 }
 button:focus-visible,
 input:focus-visible {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--gain);
   outline-offset: 2px;
 }
 svg {
@@ -87,45 +84,38 @@ h3 {
 }
 h3 svg,
 .layers svg:first-child {
-  color: var(--mint);
+  color: var(--gain);
   width: 18px;
 }
 em {
   font-style: normal;
-  color: var(--mint);
+  color: var(--gain);
 }
 main {
   height: 100dvh;
   isolation: isolate;
   position: relative;
-  background: #060e1b;
+  background: var(--well);
   overflow: hidden;
 }
 
 .map {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 38% 46%, #10273d 0%, #08192d 45%, #050d1b 90%);
+  background: var(--atlas-sea);
   overflow: hidden;
   touch-action: none;
   user-select: none;
 }
-.map:before,
-.map:after {
+.map:before {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-}
-.map:before {
   background-image:
-    linear-gradient(#3d78ae21 1px, transparent 1px),
-    linear-gradient(90deg, #3d78ae21 1px, transparent 1px);
-  background-size: 4vw 4vw;
-}
-.map:after {
-  background: linear-gradient(#040c1982, transparent 15%, transparent 70%, #040c19cc 97%);
-  z-index: 0;
+    linear-gradient(var(--atlas-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--atlas-grid) 1px, transparent 1px);
+  background-size: 7vw 7vw;
 }
 .geography {
   position: absolute;
@@ -141,7 +131,7 @@ main {
 }
 .packet,
 .node {
-  filter: drop-shadow(0 0 4px #61dfff);
+  filter: drop-shadow(0 3px 3px #171f211c);
 }
 .layers,
 .zoom {
@@ -154,7 +144,7 @@ main {
 }
 .layers > .glass {
   padding: 11px 15px;
-  border-radius: 9px;
+  border-radius: 6px;
   font-size: 13px;
   gap: 10px;
 }
@@ -172,7 +162,7 @@ main {
   right: calc(var(--rail) + 2 * var(--gap));
   top: auto;
   bottom: calc(var(--gap) + var(--dock) + 24px);
-  border-radius: 9px;
+  border-radius: 6px;
   overflow: hidden;
 }
 .zoom button {
@@ -199,11 +189,8 @@ main {
   width: var(--size);
   height: var(--size);
   border: 1.6px solid var(--tone);
-  background: #0a1527;
-  box-shadow:
-    0 0 0 5px color-mix(in srgb, var(--tone) 14%, transparent),
-    0 0 25px color-mix(in srgb, var(--tone) 43%, transparent),
-    inset 0 0 14px color-mix(in srgb, var(--tone) 20%, transparent);
+  background: var(--well);
+  box-shadow: var(--lift);
   border-radius: 50%;
   transition: transform 0.2s;
 }
@@ -223,15 +210,15 @@ main {
   top: calc(100% + 7px);
   left: 50%;
   transform: translateX(-50%);
-  color: white;
-  background: #071322e8;
+  color: var(--ink);
+  background: var(--well);
   font-weight: 700;
   font-size: clamp(12px, 1vw, 16px);
   white-space: nowrap;
   padding: 4px 9px;
   border-radius: 5px;
-  border: 1px solid #364b63;
-  box-shadow: 0 3px 12px #0004;
+  border: 1px solid var(--line);
+  box-shadow: var(--lift);
 }
 .marker em {
   color: var(--tone);
@@ -253,8 +240,7 @@ main {
   content: '';
   inset: -11px;
   border-radius: 50%;
-  border: 1px dashed var(--tone);
-  animation: spin 36s linear infinite;
+  border: 3px solid var(--primary);
 }
 .mine:after {
   position: absolute;
@@ -268,30 +254,24 @@ main {
   filter: grayscale(1);
   opacity: 0.6;
 }
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .progress {
   height: 6px;
-  background: #29394d;
-  border-radius: 9px;
+  background: var(--inset);
+  border-radius: 6px;
   overflow: hidden;
 }
 .progress i {
   display: block;
-  background: var(--mint);
+  background: var(--gain);
   height: 100%;
-  border-radius: 9px;
+  border-radius: 6px;
   transition: width 0.3s;
 }
 input[type='range'] {
   display: block;
   appearance: none;
   height: 5px;
-  border-radius: 9px;
+  border-radius: 6px;
   width: 100%;
   margin: 0 0 18px;
   cursor: ew-resize;
@@ -301,36 +281,36 @@ input::-webkit-slider-thumb {
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: white;
-  border: 2px solid #d8eaff;
-  box-shadow: 0 0 0 4px #9cbbfa38;
+  background: var(--ink);
+  border: 2px solid var(--line);
+  box-shadow: var(--lift);
 }
 
 .zoom button:hover {
-  background: #ffffff0e;
+  background: var(--mist);
 }
 .warn {
   position: absolute;
   bottom: 0;
   left: 10px;
-  color: #ffbc8c;
-  background: #0b1623;
+  color: var(--ochre);
+  background: var(--well);
 }
 dialog {
   margin: auto;
-  border: 1px solid #375370;
-  background: #101d2d;
-  color: white;
+  border: 1px solid var(--edge-line);
+  background: var(--paper);
+  color: var(--ink);
   padding: 0;
-  box-shadow: 0 24px 90px #0009;
-  border-radius: 17px;
+  box-shadow: var(--lift);
+  border-radius: 10px;
   width: min(480px, 94vw);
   max-height: 90dvh;
   scrollbar-width: thin;
 }
 dialog::backdrop {
-  background: #030a15ad;
-  backdrop-filter: blur(5px);
+  background: #15211e70;
+  backdrop-filter: blur(3px);
 }
 .box header {
   display: flex;
@@ -340,7 +320,7 @@ dialog::backdrop {
   border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
-  background: #101d2d;
+  background: var(--paper);
   z-index: 2;
 }
 .box header button {
@@ -350,7 +330,7 @@ dialog::backdrop {
   padding: 22px 24px;
 }
 .body p {
-  color: #b0c1d7;
+  color: var(--text);
   line-height: 1.8;
   margin: 12px 0 16px;
 }
@@ -358,7 +338,7 @@ dialog::backdrop {
 .main {
   padding: 15px;
   width: 100%;
-  border-radius: 9px;
+  border-radius: 6px;
   margin-top: 10px;
   font-size: 15px;
 }
@@ -366,8 +346,8 @@ dialog::backdrop {
   flex-direction: column;
   text-align: left;
   align-items: flex-start;
-  border: 1px solid #334860;
-  background: #18283b;
+  border: 1px solid var(--line);
+  background: var(--panel-bg);
 }
 .choice b {
   display: flex;
@@ -375,22 +355,22 @@ dialog::backdrop {
   gap: 8px;
 }
 .choice span {
-  color: #adc1d6;
+  color: var(--text);
   font-size: 13px;
 }
 .choice.chosen,
 .choice:hover {
-  border-color: #55e7bf;
-  background: #103433;
+  border-color: var(--gain);
+  background: var(--positive-bg);
 }
 .main {
-  background: var(--mint);
-  color: #06201b !important;
+  background: var(--primary);
+  color: var(--inverse) !important;
   font-weight: bold;
   margin-top: 20px;
 }
 .main:hover {
-  background: #90ffdf;
+  background: var(--primary-hover);
 }
 @media (prefers-reduced-motion: reduce) {
   * {

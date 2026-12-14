@@ -108,6 +108,24 @@ export function Settings({
               }[prefs.quality]
             }
           </p>
+          <h3>界面明暗</h3>
+          <div className="appearanceGroup" role="group" aria-label="界面明暗">
+            {(
+              [
+                ['auto', '随园区'],
+                ['day', '暖白'],
+                ['night', '炭灰'],
+              ] as const
+            ).map(([id, name]) => (
+              <button
+                key={id}
+                aria-pressed={prefs.appearance === id}
+                onClick={() => change({ appearance: id })}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
           <button
             className="preferenceSwitch"
             aria-pressed={prefs.motion}

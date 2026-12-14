@@ -1,6 +1,6 @@
 import { Award, Archive, ChartNoAxesCombined, RotateCcw, Trophy } from 'lucide-react'
-import { labs, openings } from '../../content/labs.ts'
-import { closestPeer, recorded } from '../simulation/recap.ts'
+import { labs, openings, victory } from '../../content/labs.ts'
+import { closestPeer, recorded, resultMetric } from '../simulation/recap.ts'
 import { money, stamp, type Game } from '../simulation/game.ts'
 import { Illustration, Ribbon, Field, percent, tone } from './DecisionKit.tsx'
 import { CampaignChart } from './CampaignChart.tsx'
@@ -20,13 +20,34 @@ export function Recap({
   const end = game.end!
   const win = end.winner === me.id
   const failed = end.winner < 0
+  const metric = resultMetric(game)
   const peer = closestPeer(game)
   const rows = recorded(game, 'shares')
   const peak = Math.max(...rows.map((row) => row.shares[game.player]!))
   const netLoss = game.history.filter((p) => p.net < 0).length
   const rival = labs[peer]!.name
   const gap = game.labs[peer]!.score - me.score
-  const result = win ? '你赢得了竞赛' : failed ? '实验室破产' : rival + ' 赢得竞赛'
+  const result = failed
+    ? '实验室破产'
+    : metric === 'shares'
+      ? win
+        ? '市场胜利'
+        : rival + ' 赢得市场竞赛'
+      : win
+        ? '你赢得了竞赛'
+        : rival + ' 赢得竞赛'
+  const takeaway = failed
+    ? '期末现金 ' + money(me.cash)
+    : metric === 'shares'
+      ? (win ? labs[me.id]!.name : rival) +
+        ' 连续 ' +
+        victory.streak +
+        ' 个月达到 ' +
+        victory.share +
+        '% 份额目标'
+      : gap === 0
+        ? '与 ' + rival + ' 能力持平'
+        : (gap > 0 ? '落后 ' : '领先 ') + rival + ' ' + Math.abs(gap) + ' 点能力'
   return (
     <div
       className={'decisions recap' + (win ? ' champion' : '')}
@@ -66,13 +87,9 @@ export function Recap({
             徽章 {game.awards.length}
           </button>
         </h3>
-        <CampaignChart game={game} opponent={peer} />
+        <CampaignChart game={game} opponent={peer} initialMetric={metric} />
         <div className="recapNote">
-          <b>
-            {gap === 0
-              ? '与 ' + rival + ' 能力持平'
-              : (gap > 0 ? '落后 ' : '领先 ') + rival + ' ' + Math.abs(gap) + ' 点能力'}
-          </b>
+          <b>{takeaway}</b>
           <p>
             记录的 {game.history.length} 个月里，有 {netLoss} 个月运营支出高于服务收入。
             {failed

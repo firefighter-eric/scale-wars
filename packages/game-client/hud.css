@@ -1,12 +1,8 @@
 :root {
   --gap: clamp(12px, 1.48vw, 26px);
   --top: 64px;
-  --radius: 15px;
+  --radius: 10px;
   --dock: 88px;
-  --ink: #edf7ff;
-  --hud: #0a192dec;
-  --rule: #b7deff2e;
-  --mint: #65f1c5;
 }
 button {
   touch-action: manipulation;
@@ -14,7 +10,7 @@ button {
 }
 main {
   user-select: none;
-  background: #153356;
+  background: var(--well);
 }
 main[data-motion='false'] * {
   animation: none !important;
@@ -24,15 +20,11 @@ main[data-motion='false'] .packet {
   display: none;
 }
 .glass {
-  background: linear-gradient(165deg, #183249eb, #0b1d31f5 46%, #091922f5);
-  border: 1px solid #8ab7ce62;
+  background: var(--paper);
+  border: 1px solid var(--rim);
   color: var(--ink);
   border-radius: var(--radius);
-  box-shadow:
-    inset 0 1px 1px #fff1,
-    0 2px 0 #06152795,
-    0 7px 17px #0211253b;
-  backdrop-filter: blur(13px);
+  box-shadow: var(--lift);
 }
 .arena,
 .campusStage,
@@ -51,7 +43,7 @@ main[data-motion='false'] .packet {
 .campusStage {
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(#244a66, #2579a0);
+  background: var(--atlas-sea);
 }
 .campusPoster {
   width: 100%;
@@ -72,17 +64,7 @@ main[data-motion='false'] .packet {
 }
 .lens {
   pointer-events: none;
-  background:
-    linear-gradient(
-      180deg,
-      #061a35a8 0%,
-      #0e2b411a 15%,
-      transparent 29%,
-      transparent 68%,
-      #001d3636 84%,
-      #0311279c 100%
-    ),
-    radial-gradient(ellipse at center, transparent 48%, #071e3624 72%, #00153061 100%);
+  background: linear-gradient(180deg, #0b242537, transparent 18%, transparent 81%, #13232247);
 }
 .stageNote {
   position: absolute;
@@ -90,7 +72,7 @@ main[data-motion='false'] .packet {
   left: 50%;
   transform: translate(-50%, -50%);
   background: var(--hud);
-  border-radius: 12px;
+  border-radius: 6px;
   padding: 10px 16px;
   font-size: 13px;
   pointer-events: none;
@@ -128,28 +110,27 @@ main[data-motion='false'] .packet {
   gap: 7px;
   white-space: nowrap;
   font-size: 13px;
-  color: #fff;
-  padding: 7px 11px;
-  background: linear-gradient(180deg, #1a3851ef, #0c1b31f5);
-  box-shadow:
-    0 4px 8px #0003,
-    inset 0 0 0 1px #0c2236a1;
-  border: 1px solid color-mix(in srgb, var(--signal) 68%, transparent);
-  border-radius: 9px;
+  color: var(--ink);
+  padding: 6px 10px;
+  background: var(--well);
+  border: 1px solid var(--rim);
+  box-shadow: 0 2px 5px #1a261c42;
+  border-radius: 6px;
   transition:
     transform 0.16s,
     background 0.16s;
 }
 .anchor svg {
-  color: var(--signal);
-  stroke-width: 2.1;
+  width: 19px;
+  height: 19px;
+  filter: none;
 }
 .anchor i {
   width: 1.8px;
   height: 17px;
   background: var(--signal);
   position: relative;
-  box-shadow: 0 0 3px #11243d;
+  box-shadow: var(--lift);
 }
 .anchor i:after {
   content: '';
@@ -158,15 +139,15 @@ main[data-motion='false'] .packet {
   left: 50%;
   transform: translateX(-50%);
   border-radius: 50%;
-  border: 1.6px solid white;
+  border: 1.6px solid var(--line);
   background: var(--signal);
   width: 6px;
   height: 6px;
-  box-shadow: 0 0 0 4px #061e3754;
+  box-shadow: var(--lift);
 }
 .anchor:hover span,
 .anchor:focus-visible span {
-  background: #091d32;
+  background: var(--paper);
   color: var(--signal);
   transform: translateY(-2px) scale(1.06);
 }
@@ -194,23 +175,7 @@ main[data-motion='false'] .packet {
   padding: 0 16px;
   gap: 16px;
 }
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--mint);
-}
-.brand b {
-  font-size: 19px;
-  letter-spacing: -0.7px;
-  color: white;
-  white-space: nowrap;
-  transform: skew(-8deg);
-  line-height: 1.06;
-}
 .currentLab {
-  border-left: 1px solid var(--rule);
-  padding-left: 15px;
   font-size: 16px;
   height: 59%;
   white-space: nowrap;
@@ -220,7 +185,7 @@ main[data-motion='false'] .packet {
   height: 24px;
 }
 .currentLab svg {
-  color: #acc3da;
+  color: var(--text);
 }
 .resources {
   flex: 1;
@@ -236,13 +201,13 @@ main[data-motion='false'] .packet {
   gap: 11px;
 }
 .resources button + button {
-  border-left: 1px solid var(--rule);
+  border-left: 1px solid var(--line);
 }
 .resources span {
   display: flex;
   flex-direction: column;
   align-items: start;
-  color: #adc4d9;
+  color: var(--text);
   line-height: 1.18;
   font-size: 11.5px;
   gap: 3px;
@@ -254,22 +219,22 @@ main[data-motion='false'] .packet {
   white-space: nowrap;
 }
 .resources button:hover b {
-  color: var(--mint);
+  color: var(--gain);
 }
 .resources svg {
-  color: #ffe18e;
+  color: var(--ochre);
   width: 23px;
   height: 23px;
   stroke-width: 1.9;
 }
 .resources button:nth-child(2) svg {
-  color: #91cdff;
+  color: var(--ink);
 }
 .resources button:nth-child(3) svg {
-  color: #ceb2ff;
+  color: var(--iris);
 }
 .resources button:nth-child(4) svg {
-  color: var(--mint);
+  color: var(--gain);
 }
 .clockBar {
   padding: 0 11px 0 16px;
@@ -286,26 +251,26 @@ main[data-motion='false'] .packet {
 }
 .clockBar small {
   font-size: 11px;
-  color: #bdd0dc;
+  color: var(--text);
   font-weight: 500;
   letter-spacing: 0.04em;
 }
 .clockBar button {
-  border-radius: 8px;
+  border-radius: 6px;
   font-size: 14px;
   width: 33px;
   height: 35px;
 }
 .clockBar .play {
-  background: var(--mint);
-  color: #102837 !important;
+  background: var(--primary);
+  color: var(--inverse) !important;
   margin-right: 4px;
-  box-shadow: inset 0 -3px 0 #27a396;
+
   width: 39px;
   height: 38px;
 }
 .clockBar .play:hover {
-  background: #b6ffe6;
+  background: var(--primary-hover);
 }
 .play svg {
   fill: currentColor;
@@ -313,14 +278,14 @@ main[data-motion='false'] .packet {
   height: 18px;
 }
 .clockBar .speed {
-  color: #a5bbcf;
+  color: var(--text);
 }
 .clockBar .speed.current {
-  background: #45c7a31f;
-  color: var(--mint);
+  background: var(--mist);
+  color: var(--gain);
 }
 .clockBar .speed:hover {
-  background: #a8eaff1a;
+  background: var(--mist);
 }
 .setting svg {
   width: 20px;
@@ -331,7 +296,7 @@ main[data-motion='false'] .packet {
   top: calc(var(--top) + var(--gap) + 12px);
   display: flex;
   align-items: center;
-  border-radius: 11px;
+  border-radius: 6px;
   min-height: 39px;
 }
 .mission button {
@@ -340,21 +305,21 @@ main[data-motion='false'] .packet {
   height: 23px;
 }
 .mission button:first-child {
-  border-right: 1px solid var(--rule);
+  border-right: 1px solid var(--line);
 }
 .mission button:first-child b,
 .mission button:first-child svg {
-  color: var(--mint);
+  color: var(--gain);
 }
 .mission button:last-child svg {
-  color: #ffd678;
+  color: var(--ochre);
 }
 .toolRail,
 .cameraControls,
 .zoom {
   position: absolute;
   right: var(--gap);
-  border-radius: 12px;
+  border-radius: 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -372,13 +337,13 @@ main[data-motion='false'] .packet {
 .zoom button {
   width: 36px;
   height: 37px;
-  color: #e1eeff;
+  color: var(--ink);
   border-radius: 7px;
 }
 .toolRail button:hover,
 .cameraControls button:hover,
 .zoom button:hover {
-  background: #7ce3ff1f;
+  background: var(--mist);
 }
 .toolRail svg,
 .cameraControls svg {
@@ -386,7 +351,7 @@ main[data-motion='false'] .packet {
   height: 18px;
 }
 .toolRail button[aria-pressed='false'] {
-  color: #9eb1c5;
+  color: var(--text);
 }
 .manage {
   position: absolute;
@@ -416,7 +381,7 @@ main[data-motion='false'] .packet {
   flex-direction: column;
   gap: 5px;
   font-weight: 600;
-  border-radius: 11px;
+  border-radius: 6px;
   width: clamp(76px, 6.31vw, 110px);
   height: 100%;
   font-size: clamp(12px, 0.96vw, 15px);
@@ -427,17 +392,17 @@ main[data-motion='false'] .packet {
   left: 0;
   height: 58%;
   width: 1px;
-  background: linear-gradient(transparent, #fff3, transparent);
+  background: linear-gradient(transparent, var(--mist), transparent);
 }
 .emblem {
   width: 39px;
   height: 37px;
-  filter: drop-shadow(0 3px 0 #050c27cc);
+  filter: drop-shadow(0 3px 3px #171f211c);
   transition: transform 0.2s;
 }
 .gameDock button:hover {
-  background: #50769d40;
-  color: white;
+  background: var(--mist);
+  color: var(--ink);
 }
 .gameDock button:hover .emblem {
   transform: translateY(-3px) scale(1.09);
@@ -450,8 +415,8 @@ main[data-motion='false'] .packet {
   top: -6px;
   right: -1px;
   font-size: 11px;
-  background: var(--mint);
-  color: #0e2940;
+  background: var(--gain);
+  color: var(--inverse);
   padding: 1px 4px;
   border-radius: 6px;
 }
@@ -464,9 +429,9 @@ main[data-motion='false'] .packet {
 }
 .bulletin {
   height: 38px;
-  background: #90bfff0c;
-  color: #c9dbee;
-  border-bottom: 1px solid var(--rule);
+  background: var(--mist);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
   justify-content: flex-start;
   font-size: 12px;
   padding: 0 14px;
@@ -479,7 +444,7 @@ main[data-motion='false'] .packet {
   flex: 1;
 }
 .bulletin svg:first-child {
-  color: var(--mint);
+  color: var(--gain);
 }
 .report {
   display: block;
@@ -498,7 +463,7 @@ main[data-motion='false'] .packet {
 .report strong svg,
 .report b,
 .cashFlow b {
-  color: var(--mint);
+  color: var(--gain);
 }
 .report .progress {
   display: block;
@@ -506,7 +471,7 @@ main[data-motion='false'] .packet {
   height: 6px;
 }
 .report small {
-  color: #b2cbe1;
+  color: var(--text);
   font-size: 12px;
   font-weight: 500;
 }
@@ -517,14 +482,14 @@ main[data-motion='false'] .packet {
 .report:hover,
 .cashFlow:hover,
 .bulletin:hover {
-  background-color: #43618032;
+  background-color: var(--mist);
 }
 .cashFlow {
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--line);
   height: 33px;
   font-size: 12px;
   justify-content: start;
-  color: #c4d5e8;
+  color: var(--text);
   padding-inline: 15px;
 }
 .cashFlow b {
@@ -532,36 +497,15 @@ main[data-motion='false'] .packet {
   font-size: 14px;
 }
 .cashFlow b.loss {
-  color: #ff9a7b;
+  color: var(--loss);
 }
 .switchView {
-  width: 166px;
+  width: 144px;
   gap: 0;
   flex-direction: column;
-  border-radius: 14px;
+  border-radius: 10px;
   overflow: hidden;
   padding: 5px;
-}
-.minimap {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  height: 62px;
-  border-radius: 9px;
-  background:
-    linear-gradient(#4185aa26 1px, transparent 1px),
-    linear-gradient(90deg, #4185aa26 1px, transparent 1px), radial-gradient(#174565, #09203a);
-  background-size:
-    12px 12px,
-    12px 12px,
-    cover;
-}
-.minimap svg {
-  height: 100%;
-  width: 100%;
-}
-.minimap.local {
-  background: center 47% / cover url('../../assets/runtime/campus.webp');
 }
 .switchView span {
   display: flex;
@@ -570,22 +514,22 @@ main[data-motion='false'] .packet {
   width: 100%;
   font-size: 13px;
   font-weight: 600;
-  padding: 6px 8px 2px;
+  padding: 8px;
 }
 .switchView span svg:first-child {
   width: 17px;
   height: 17px;
-  color: var(--mint);
+  color: var(--gain);
 }
 .switchView span svg:last-child {
   margin-left: auto;
 }
 .switchView:hover {
-  border-color: var(--mint);
+  border-color: var(--gain);
 }
 dialog {
   overscroll-behavior: contain;
-  scrollbar-color: #46607a transparent;
+  scrollbar-color: var(--edge-line) transparent;
 }
 dialog[open] {
   animation: openDialog 0.18s ease-out;
@@ -599,14 +543,14 @@ dialog[open] {
 dialog .box header > .dismissPanel {
   width: 36px;
   height: 36px;
-  border-radius: 9px;
-  background: #91b5dc12;
+  border-radius: 6px;
+  background: var(--mist);
 }
 @media (max-width: 1270px) {
   :root {
     --top: 59px;
     --dock: 80px;
-    --radius: 13px;
+    --radius: 9px;
   }
   .identity {
     padding: 0 13px;
@@ -615,12 +559,6 @@ dialog .box header > .dismissPanel {
   .currentLab {
     padding-left: 11px;
     font-size: 14px;
-  }
-  .brand b {
-    font-size: 17px;
-  }
-  .brand svg {
-    width: 26px;
   }
   .currentLab .logo,
   .resources svg {
@@ -660,12 +598,6 @@ dialog .box header > .dismissPanel {
   }
 }
 @media (max-width: 1150px) {
-  .brand b {
-    display: none;
-  }
-  .brand svg {
-    width: 30px;
-  }
   .resources button {
     gap: 6px;
   }
@@ -687,9 +619,6 @@ dialog .box header > .dismissPanel {
   .switchView {
     width: 145px;
   }
-  .minimap {
-    height: 50px;
-  }
   .gameDock button {
     width: 69px;
   }
@@ -706,9 +635,6 @@ dialog .box header > .dismissPanel {
     --gap: 12px;
     --top: 54px;
     --dock: 72px;
-  }
-  .brand {
-    display: none;
   }
   .currentLab {
     border: 0;
@@ -814,12 +740,8 @@ dialog .box header > .dismissPanel {
   .resources svg {
     display: block;
   }
-  .brand {
-    display: flex;
-  }
   .currentLab {
-    border-left: 1px solid var(--rule);
-    padding-left: 9px;
+    padding-left: 0;
   }
   .gameDock {
     width: min(100%, 490px);
@@ -893,7 +815,7 @@ dialog .box header > .dismissPanel {
 }
 @media (max-width: 620px) and (min-height: 541px) {
   :root {
-    --radius: 12px;
+    --radius: 9px;
     --gap: 9px;
     --top: 96px;
   }
@@ -909,9 +831,6 @@ dialog .box header > .dismissPanel {
     padding: 0 10px;
     min-width: 0;
     justify-content: center;
-  }
-  .brand {
-    display: none;
   }
   .currentLab {
     padding: 0;
@@ -1026,7 +945,7 @@ dialog .box header > .dismissPanel {
   }
   .anchor span {
     padding: 7px;
-    border-radius: 11px;
+    border-radius: 6px;
   }
   .anchor svg {
     height: 18px;
@@ -1118,9 +1037,7 @@ dialog .box header > .dismissPanel {
   }
   .anchor b,
   .cameraControls,
-  .minimap,
   .cashFlow,
-  .brand,
   .toolRail,
   .report span:not(.progress) {
     display: none;
@@ -1285,10 +1202,10 @@ dialog .box header > .dismissPanel {
   margin-right: 5px;
 }
 .stepMonth svg {
-  color: #a5c8e1;
+  color: var(--text);
 }
 .stepMonth:hover svg {
-  color: var(--mint);
+  color: var(--gain);
 }
 .stepMonth time {
   margin-right: 4px;
@@ -1299,7 +1216,7 @@ dialog .box header > .dismissPanel {
   left: var(--gap);
   max-width: 235px;
   padding: 8px 12px;
-  color: #e0edfa;
+  color: var(--ink);
   border-radius: 10px;
   font-size: 13px;
   animation: openDialog 0.22s ease-out;
@@ -1310,12 +1227,12 @@ dialog .box header > .dismissPanel {
   white-space: nowrap;
 }
 .headsUp svg:first-child {
-  color: #ffd487;
+  color: var(--ochre);
 }
 .headsUp.urgent {
-  border-color: #ff9466;
-  color: #ffceb0;
-  background: #402322f5;
+  border-color: var(--ochre);
+  color: var(--ochre);
+  background: var(--alarm-bg);
 }
 @media (max-width: 830px) {
   .headsUp {
@@ -1374,7 +1291,7 @@ dialog .box header > .dismissPanel {
   }
   .zoom button + button {
     border-top: 0;
-    border-left: 1px solid var(--rule);
+    border-left: 1px solid var(--line);
   }
   .zoom button {
     height: 32px;
@@ -1382,9 +1299,6 @@ dialog .box header > .dismissPanel {
 }
 @media (max-width: 830px) and (min-height: 541px) and (max-height: 665px) {
   main:has(.map) .report,
-  main:has(.map) .minimap {
-    display: none;
-  }
   main:has(.map) .switchView {
     height: 36px;
   }
@@ -1423,14 +1337,14 @@ dialog .box header > .dismissPanel {
 }
 
 .headsUp.start b {
-  color: var(--mint);
+  color: var(--gain);
   padding-inline: 2px;
   font-variant-numeric: tabular-nums;
 }
 .clockBar .cycleSpeed {
   display: none;
-  color: var(--mint);
-  background: #1b4648;
+  color: var(--gain);
+  background: var(--inset);
 }
 .currentLab strong {
   line-height: 1.12;

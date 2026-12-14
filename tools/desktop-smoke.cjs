@@ -48,7 +48,7 @@ module.exports = async (win, origin) => {
     const fonts = await js(`(async()=>{
       document.documentElement.style.fontFamily='"Space Grotesk","Scale Wars Han",sans-serif'
       const result=await Promise.all([400,700].map(async weight=>{
-        const set=await document.fonts.load(weight+' 16px "Scale Wars Han"','科技树，计算集群与人才招募。')
+        const set=await document.fonts.load(weight+' 16px "Scale Wars Han"','科技树，算力中心与人才招募。')
         return set.map(f=>f.weight+' '+f.status)
       }))
       await document.fonts.ready
@@ -61,6 +61,11 @@ module.exports = async (win, origin) => {
   await delay(800)
   await shot(process.argv.includes('--han') ? 'han' : 'desktop')
   assert.equal(await js("document.querySelector('.campusStage')?.dataset.render"), 'live')
+  if (process.argv.includes('--appearance')) {
+    await require('./desktop-appearance.cjs')({ win, click, js, until, shot })
+    assert.deepEqual(errors, [])
+    return
+  }
   if (process.argv.includes('--panorama')) {
     await require('./desktop-panorama.cjs')({ win, click, js, until, shot })
     assert.deepEqual(errors, [])
@@ -156,9 +161,9 @@ module.exports = async (win, origin) => {
   const point = { x: 685, y: 307, button: 'left', clickCount: 1 }
   page.sendInputEvent({ type: 'mouseDown', ...point })
   page.sendInputEvent({ type: 'mouseUp', ...point })
-  await until("document.querySelector('dialog h2')?.textContent === '研发中心'")
+  await until("document.querySelector('dialog h2')?.textContent === '模型研发'")
   await click('[aria-label="关闭"]')
-  await click('[aria-label="进入科研中心"]')
+  await click('[aria-label="进入科技树"]')
   await until("!!document.querySelector('dialog .research')")
   await shot('science')
   await click('[data-id="moe"]')
@@ -180,6 +185,7 @@ module.exports = async (win, origin) => {
   await click('[aria-label="关闭"]')
   await click('[aria-label="切换夜景"]')
   await shot('night')
+  assert.equal(await js("document.querySelector('main').dataset.appearance"), 'night')
   await click('[aria-label="向右旋转"]')
   await click('[aria-label="放大园区"]')
   await shot('orbit')
@@ -192,6 +198,13 @@ module.exports = async (win, origin) => {
   await click('[aria-label="保存到 I"]')
   await until("document.querySelector('[role=status]')?.textContent.includes('写入')")
   await shot('save')
+  assert.equal(await js("document.querySelector('main').dataset.appearance"), 'day')
+  await click('.appearanceGroup button:last-child')
+  assert.equal(await js("document.querySelector('main').dataset.appearance"), 'night')
+  assert.equal(await js("JSON.parse(localStorage.getItem('scale-wars:settings')).appearance"), 'night')
+  await shot('settings-night')
+  await click('.appearanceGroup button:first-child')
+  assert.equal(await js("document.querySelector('main').dataset.appearance"), 'day')
   await click('[aria-label="关闭"]')
   await click('[aria-label="算力中心"]')
   await until("document.querySelector('.rackStage')?.dataset.render==='live'")

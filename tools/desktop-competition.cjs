@@ -72,7 +72,7 @@ module.exports = async ({ win, click, js, until, shot }) => {
   await click('.matchPlan button')
   await until("document.querySelector('.trainingLab')?.textContent.includes('训练 75%')")
   await close()
-  await show('研发中心')
+  await show('模型研发')
   await until("document.querySelector('.trainingLab')?.textContent.includes('训练 70%')")
   await click('.trainingLab .splitButtons button:first-child')
   await click('.trainingLab .main')

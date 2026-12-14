@@ -22,7 +22,7 @@ export const buildings = [
   },
   {
     id: 14,
-    title: '科研中心',
+    title: '科技树',
     color: '#a2dfff',
     key: 'survey',
     point: [-16.94, 6.05, -3.45],
@@ -30,7 +30,7 @@ export const buildings = [
   },
   {
     id: 1,
-    title: '计算集群',
+    title: '算力中心',
     color: '#c2adff',
     key: 'deck',
     point: [12.91, 5.39, -8.03],
@@ -38,7 +38,7 @@ export const buildings = [
   },
   {
     id: 2,
-    title: '人才中心',
+    title: '人才招募',
     color: '#ffc080',
     key: 'library',
     point: [-12.913, 4.92, 10.96],

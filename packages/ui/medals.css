@@ -3,7 +3,7 @@ dialog:has(.medalRoom) {
 }
 .medalRoom {
   --awardSize: clamp(57px, 8vh, 84px);
-  --tone: #ffd184;
+  --tone: var(--ochre);
 }
 .collectionStats,
 .collectionStats span,
@@ -18,8 +18,8 @@ dialog:has(.medalRoom) {
   margin-bottom: 17px;
 }
 .collectionStats small {
-  color: #aac3da;
-  border-left: 1px solid #465876;
+  color: var(--text);
+  border-left: 1px solid var(--edge-line);
   padding-left: 10px;
 }
 .collectionStats span {
@@ -33,7 +33,7 @@ dialog:has(.medalRoom) {
 }
 .awardMeter {
   overflow: hidden;
-  background: #071425;
+  background: var(--well);
   height: 7px;
   border-radius: 7px;
 }
@@ -42,7 +42,7 @@ dialog:has(.medalRoom) {
   margin-left: 7px;
 }
 .awardMeter i {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 57%, #193047), var(--tone));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 57%, var(--inset)), var(--tone));
   display: block;
   height: 100%;
   border-radius: 7px;
@@ -64,7 +64,7 @@ dialog:has(.medalRoom) {
   gap: 8px;
 }
 .medalRow h3 {
-  background: color-mix(in srgb, var(--tone) 10%, #0e1a2b);
+  background: color-mix(in srgb, var(--tone) 10%, var(--paper));
   color: var(--tone);
   writing-mode: vertical-rl;
   justify-content: center;
@@ -77,9 +77,9 @@ dialog:has(.medalRoom) {
   position: relative;
   gap: 0;
   border-radius: 10px;
-  border: 1px solid #2a4056;
-  background: linear-gradient(#14283d, #112235);
-  color: #b2c5da;
+  border: 1px solid var(--line);
+  background: var(--panel-bg);
+  color: var(--text);
   font-size: 12px;
   padding: 3px 0 8px;
 }
@@ -92,24 +92,28 @@ dialog:has(.medalRoom) {
   position: absolute;
   top: 7px;
   right: 7px;
-  color: #92aabe;
+  color: var(--muted);
 }
 .medalRow [data-earned='true'] {
   color: var(--ink);
-  border-color: color-mix(in srgb, var(--tone) 25%, #213444);
-  background: radial-gradient(ellipse at 50% 22%, color-mix(in srgb, var(--tone) 23%, #132339), #0d1a2b);
+  border-color: color-mix(in srgb, var(--tone) 25%, var(--line));
+  background: radial-gradient(
+    ellipse at 50% 22%,
+    color-mix(in srgb, var(--tone) 23%, var(--panel-bg)),
+    var(--paper)
+  );
 }
 .medalRow [data-earned='true'] svg {
   color: var(--tone);
   stroke-width: 3;
 }
 .medalRow [data-earned='true'] img {
-  filter: drop-shadow(0 4px 5px #0006);
+  filter: drop-shadow(0 3px 3px #171f211c);
 }
 .medalRow button:hover,
 .medalRow [aria-pressed='true'] {
   border-color: var(--tone);
-  background-color: color-mix(in srgb, var(--tone) 14%, #102337);
+  background-color: color-mix(in srgb, var(--tone) 14%, var(--panel-bg));
   box-shadow: inset 0 0 0 1px var(--tone);
   color: var(--tone);
 }
@@ -117,9 +121,9 @@ dialog:has(.medalRoom) {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background: #091727;
-  border-radius: 12px;
-  border: 1px solid #29445c;
+  background: var(--well);
+  border-radius: 6px;
+  border: 1px solid var(--line);
   overflow: hidden;
 }
 .prizeArt {
@@ -127,17 +131,17 @@ dialog:has(.medalRoom) {
   padding: 7px 12px 13px;
   background: radial-gradient(
     ellipse at 50% 35%,
-    color-mix(in srgb, var(--tone) 20%, #152637),
-    #0d1f34 76%
+    color-mix(in srgb, var(--tone) 20%, var(--panel-bg)),
+    var(--paper) 76%
   );
-  border-bottom: 1px solid #28405b;
+  border-bottom: 1px solid var(--line);
 }
 .prizeArt img {
   display: block;
   margin: auto;
   height: clamp(126px, 20vh, 203px);
   width: auto;
-  filter: drop-shadow(0 10px 10px #030c16a3);
+  filter: drop-shadow(0 3px 3px #171f211c);
 }
 .prizeArt h3,
 .prizeArt b {
@@ -153,7 +157,7 @@ dialog:has(.medalRoom) {
 }
 .prizeArt b {
   font-size: 12px;
-  color: #ffdb8f;
+  color: var(--ochre);
   min-height: 21px;
 }
 .prizeGoal {
@@ -166,12 +170,12 @@ dialog:has(.medalRoom) {
 }
 .prizeGoal .awardMeter {
   margin: 12px 0 6px;
-  background: #1b2f43;
+  background: var(--panel-bg);
 }
 .prizeGoal small {
   display: flex;
   justify-content: space-between;
-  color: #a2bed6;
+  color: var(--text);
   font-size: 12px;
 }
 .prizeGoal strong {
@@ -191,24 +195,24 @@ dialog:has(.medalRoom) {
 }
 .recap .finalAwards {
   margin-left: auto;
-  border: 1px solid #82703d;
-  background: #493b1d66;
-  border-radius: 8px;
+  border: 1px solid var(--edge-line);
+  background: var(--mist);
+  border-radius: 6px;
   padding: 7px 10px;
   font-size: 12px;
-  color: #ffe39b;
+  color: var(--ochre);
 }
 .recap h3 .finalAwards svg {
-  color: #ffe39b;
+  color: var(--ochre);
   width: 15px;
   height: 15px;
 }
 .headsUp.newMedal {
   gap: 5px;
   padding: 1px 9px 1px 2px;
-  color: #ffdf97;
-  border-color: #d5a24f;
-  background: linear-gradient(95deg, #392a19, #152437 92%);
+  color: var(--ochre);
+  border-color: var(--ochre);
+  background: linear-gradient(95deg, var(--warm-bg), var(--panel-bg) 92%);
 }
 .newMedal img {
   width: 35px;

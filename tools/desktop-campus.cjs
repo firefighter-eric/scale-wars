@@ -29,7 +29,7 @@ module.exports = async ({ win, click, js, until, shot }) => {
   await show('关闭')
   await check('crane')
   await show('园区巡览')
-  await show('巡览计算集群')
+  await show('巡览算力中心')
   await check('tour-first')
   await click('.tourNext button')
   await until('!!document.querySelector(".workSite")')
@@ -77,9 +77,9 @@ module.exports = async ({ win, click, js, until, shot }) => {
   await check('tour')
   for (const [label, name] of [
     ['模型研发', 'institute'],
-    ['科研中心', 'telescope'],
-    ['计算集群', 'hall'],
-    ['人才中心', 'commons'],
+    ['科技树', 'telescope'],
+    ['算力中心', 'hall'],
+    ['人才招募', 'commons'],
   ]) {
     await show('巡览' + label)
     await check('tour-' + name)
@@ -162,7 +162,7 @@ module.exports = async ({ win, click, js, until, shot }) => {
     await until('window.innerWidth===' + w)
     await check('expanded-' + w)
     await show('园区巡览')
-    await show('巡览计算集群')
+    await show('巡览算力中心')
     await check('tour-' + w)
     await show('退出巡览')
   }

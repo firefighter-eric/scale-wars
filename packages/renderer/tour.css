@@ -19,7 +19,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #bed0e1;
+  color: var(--text);
   font-weight: 700;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -49,7 +49,7 @@
   justify-content: space-between;
   align-items: center;
   font-size: 13px;
-  color: #c1d7e9;
+  color: var(--text);
   min-height: 29px;
 }
 .tourNext button {
@@ -98,12 +98,12 @@
 }
 .tourTools button:hover,
 .tourStrip button:hover {
-  background: #80cdff24;
+  background: var(--mist);
 }
 .tourTools .shutter,
 .tourTools .shutter:hover:not(:disabled) {
-  color: #062f31;
-  background: #72f5cb;
+  color: var(--inverse);
+  background: var(--gain);
 }
 .tourStatus {
   position: absolute;
@@ -113,12 +113,12 @@
   padding: 10px 20px;
 }
 .tourTools .tourPlay {
-  color: var(--mint);
+  color: var(--gain);
   min-width: 106px;
 }
 .tourTools .tourPlay[aria-pressed='true'] {
-  color: var(--mint);
-  background: #55efc421;
+  color: var(--gain);
+  background: var(--mist);
 }
 @media (max-width: 800px) {
   .tourTools .tourPlay {
@@ -132,7 +132,7 @@
   cursor: pointer;
 }
 .cameraControls .tourBtn {
-  color: var(--mint);
+  color: var(--gain);
 }
 @media (max-width: 800px) {
   .tourStrip button {
@@ -171,7 +171,7 @@
   }
   .tourTools,
   .tourStrip {
-    border-radius: 12px;
+    border-radius: 6px;
     gap: 1px;
     padding: 3px;
   }

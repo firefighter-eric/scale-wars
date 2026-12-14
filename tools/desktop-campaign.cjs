@@ -25,7 +25,7 @@ module.exports = async ({ win, click, js, until, shot }) => {
   await click('.deskTabs button:last-child')
   await capture('help')
   await close()
-  await show('研发中心')
+  await show('模型研发')
   await click('.trainingLab .splitButtons button:last-child')
   await capture('training')
   await click('.trackList button:nth-child(2)')
@@ -134,7 +134,7 @@ module.exports = async ({ win, click, js, until, shot }) => {
   await click('.purchase .main')
   await until("!!document.querySelector('.workSite')")
   await close()
-  await show('研发中心')
+  await show('模型研发')
   await click('.trackList button:nth-child(3)')
   await click('.trainingLab .splitButtons button:nth-child(2)')
   await click('.deskTabs button:last-child')
@@ -153,6 +153,11 @@ module.exports = async ({ win, click, js, until, shot }) => {
   await click('.routePlan .main')
   await playOut(true)
   await until("document.querySelector('.champion')?.textContent.includes('40%')")
+  assert.equal(
+    await js('document.querySelector(".champion .chartTabs [aria-pressed=true]").textContent'),
+    '市场份额',
+  )
+  assert(await js('!!document.querySelector(".winningMonths")'))
   await capture('won')
   await click('.finalAwards')
   await click('[data-medal="champion"][data-earned="true"]')

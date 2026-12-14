@@ -1,3 +1,4 @@
+import { ink } from './ink.ts'
 import { focusPanel } from './focus.ts'
 import { Interview } from './Interview.tsx'
 import type { ScenePreferences } from '../renderer/SceneGuard.tsx'
@@ -53,7 +54,7 @@ const pictures = import.meta.glob<string>('../../assets/runtime/portraits/portra
   import: 'default',
 })
 const dollars = (n: number) => '$' + n.toFixed(2) + 'M'
-const tint = (p: Expert) => ({ '--tone': professions[p.role].color }) as CSSProperties
+const tint = (p: Expert) => ({ '--tone': ink(professions[p.role].color) }) as CSSProperties
 export function Portrait({ profile: p }: { profile: Expert }) {
   return (
     <span className="portrait" style={tint(p)}>

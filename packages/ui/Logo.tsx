@@ -1,3 +1,4 @@
+import { ink } from './ink.ts'
 import openai from '@lobehub/icons-static-svg/icons/openai.svg'
 import anthropic from '@lobehub/icons-static-svg/icons/anthropic.svg'
 import xai from '@lobehub/icons-static-svg/icons/xai.svg'
@@ -15,7 +16,7 @@ export function Logo({ id }: { id: number }) {
     <i
       aria-hidden
       className="logo"
-      style={{ maskImage: 'url("' + marks[id] + '")', background: labs[id]!.color }}
+      style={{ maskImage: 'url("' + marks[id] + '")', background: ink(labs[id]!.color) }}
     />
   )
 }

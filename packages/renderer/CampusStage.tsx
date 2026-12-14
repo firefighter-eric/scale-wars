@@ -1,3 +1,5 @@
+import { DockArt } from '../ui/DockArt.tsx'
+import { ink } from '../ui/ink.ts'
 import { SceneError, supports3D } from './SceneGuard.tsx'
 import { Tour } from './Tour.tsx'
 import { panorama } from './panorama.ts'
@@ -14,18 +16,7 @@ import {
   useState,
   type CSSProperties,
 } from 'react'
-import {
-  Atom,
-  Camera,
-  Cpu,
-  Focus,
-  Minus,
-  Plus,
-  RotateCcw,
-  RotateCw,
-  Telescope,
-  UsersRound,
-} from 'lucide-react'
+import { Camera, Focus, Minus, Plus, RotateCcw, RotateCw } from 'lucide-react'
 import { posterPoint, placePins } from './pins.ts'
 import nightPoster from '../../assets/runtime/campus-night.webp'
 import tallPoster from '../../assets/runtime/campus-tall.webp'
@@ -36,7 +27,6 @@ import type { Lab } from '../simulation/game.ts'
 import poster from '../../assets/runtime/campus.webp'
 
 const Scene = lazy(() => import('./Scene.tsx'))
-const icons = [Atom, Telescope, Cpu, UsersRound] as const
 
 type Props = {
   lab: Lab
@@ -264,12 +254,11 @@ export function CampusStage({
       {!touring && <div className="lens" />}
       <div className="pins" hidden={touring || !labels || status === 'loading'}>
         {anchors.map(({ id, title, color }, i) => {
-          const Icon = icons[i]!
           return (
             <button
               key={id}
               className="anchor"
-              style={{ '--signal': color } as CSSProperties}
+              style={{ '--signal': ink(color) } as CSSProperties}
               onClick={() => show(id)}
               ref={(el) => {
                 pins[i]!.element = el
@@ -277,7 +266,7 @@ export function CampusStage({
               aria-label={'进入' + title}
             >
               <span>
-                <Icon size={16} />
+                <DockArt id={id} />
                 <b>{title}</b>
               </span>
               <i />

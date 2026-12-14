@@ -276,7 +276,6 @@ function ProfileTitle({
   const brand = labs[id]!
   return (
     <div className="intelBanner">
-      <i className="intelPattern" />
       <div className="intelLogo">
         <Logo id={id} />
       </div>

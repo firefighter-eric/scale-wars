@@ -1,6 +1,6 @@
 # 路线图
 
-当前版本 **v0.25 海湾巡览**。可从 2017 年完成一场[单人战役](design/game/season-one.md)，也可以直接进入[五个实战挑战](design/systems/challenges.md)。逐版改动见[版本记录](CHANGELOG.md)。
+当前版本 **v0.26 海湾观测站**。可从 2017 年完成一场[单人战役](design/game/season-one.md)，也可以直接进入[五个实战挑战](design/systems/challenges.md)。逐版改动见[版本记录](CHANGELOG.md)。
 
 ## 现在可以体验什么
 

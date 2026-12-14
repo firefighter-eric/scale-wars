@@ -14,24 +14,24 @@ dialog:has(.gameSettings) {
   gap: 15px;
   padding: 20px 22px;
   background:
-    linear-gradient(102deg, #0a2234 6%, #11384cc4 30%, #13344b4a 50%, #0b1f31ee 71%),
+    linear-gradient(102deg, var(--panel-bg) 12%, transparent 65%, var(--panel-bg) 98%),
     url('../../assets/runtime/campus.webp') center 52% / cover;
-  border: 1px solid #40718a;
-  border-radius: 13px;
+  border: 1px solid var(--edge-line);
+  border-radius: 10px;
   font-size: 12px;
-  color: #c0d5e6;
+  color: var(--text);
   overflow-wrap: anywhere;
 }
 .saveHero small {
   font-size: 12px;
-  color: var(--mint);
+  color: var(--gain);
   font-weight: bold;
 }
 .saveHero h3 {
   font-size: 23px;
   margin: 6px 0;
-  color: white;
-  text-shadow: 0 2px 8px #031c26;
+  color: var(--ink);
+  text-shadow: none;
 }
 .saveHero .logo {
   height: 26px;
@@ -51,8 +51,8 @@ dialog:has(.gameSettings) {
 }
 .saveHero dl {
   padding: 13px 6px;
-  background: #061626ce;
-  border: 1px solid #aaddff28;
+  background: var(--well);
+  border: 1px solid var(--line);
   border-radius: 10px;
   min-width: 46%;
 }
@@ -60,7 +60,7 @@ dialog:has(.gameSettings) {
   padding: 0 9px;
 }
 .gameSettings dl > div + div {
-  border-left: 1px solid #6989ac57;
+  border-left: 1px solid var(--line);
 }
 .settingsGrid {
   display: grid;
@@ -76,36 +76,36 @@ dialog:has(.gameSettings) {
   margin: 8px 0 9px;
   min-height: 25px;
 }
-.qualityGroup,
+:is(.qualityGroup, .appearanceGroup),
 .transferButtons,
 .gameShortcuts {
   display: flex;
   gap: 8px;
 }
-.qualityGroup {
+:is(.qualityGroup, .appearanceGroup) {
   margin-top: 12px;
 }
 .gameSettings button {
-  border: 1px solid var(--rule);
-  color: #d2e4f6;
-  border-radius: 8px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 6px;
   min-height: 42px;
   font-size: 13px;
 }
 .gameSettings button:enabled:hover {
-  background: #234457;
-  border-color: var(--mint);
+  background: var(--hover);
+  border-color: var(--gain);
 }
-.qualityGroup button,
+:is(.qualityGroup, .appearanceGroup) button,
 .transferButtons button,
 .gameShortcuts button {
   flex: 1;
 }
-.qualityGroup button[aria-pressed='true'],
+:is(.qualityGroup, .appearanceGroup) button[aria-pressed='true'],
 .transferButtons .acceptFile {
-  color: var(--mint);
-  background: #16443f;
-  border-color: #61eaba88;
+  color: var(--gain);
+  background: var(--positive-bg);
+  border-color: var(--gain);
 }
 .options .preferenceSwitch {
   width: 100%;
@@ -133,14 +133,14 @@ dialog:has(.gameSettings) {
   display: block;
   width: 32px;
   height: 19px;
-  border-radius: 12px;
-  background: radial-gradient(circle at 10px 50%, #cedaed 6px, transparent 7px), #42566d;
+  border-radius: 6px;
+  background: radial-gradient(circle at 10px 50%, var(--ink) 6px, transparent 7px), var(--track);
 }
 .preferenceSwitch[aria-pressed='true'] span {
-  color: var(--mint);
+  color: var(--gain);
 }
 .preferenceSwitch[aria-pressed='true'] span::after {
-  background: radial-gradient(circle at 22px 50%, var(--mint) 6px, transparent 7px), #23705d;
+  background: radial-gradient(circle at 22px 50%, var(--gain) 6px, transparent 7px), var(--positive-bg);
 }
 .localStatus {
   margin-top: auto;
@@ -149,13 +149,13 @@ dialog:has(.gameSettings) {
   font-size: 13px;
   align-items: flex-start;
   padding: 14px;
-  background: #10323a;
-  color: var(--mint);
-  border-radius: 9px;
+  background: var(--panel-bg);
+  color: var(--gain);
+  border-radius: 6px;
 }
 .localStatus.atRisk {
-  background: #442919;
-  color: #ffc394;
+  background: var(--warm-bg);
+  color: var(--ochre);
 }
 .localStatus svg {
   height: 18px;
@@ -180,7 +180,7 @@ dialog:has(.gameSettings) {
 }
 .saveRow strong {
   min-width: 18px;
-  color: #a8bdd2;
+  color: var(--text);
 }
 .saveRow span {
   flex: 1;
@@ -188,7 +188,7 @@ dialog:has(.gameSettings) {
 }
 .saveRow small {
   display: block;
-  color: #a0b9d0;
+  color: var(--text);
   font-size: 11px;
   margin-top: 2px;
 }
@@ -196,33 +196,33 @@ dialog:has(.gameSettings) {
   border-color: transparent;
   padding: 0 7px;
   gap: 5px;
-  color: var(--mint);
+  color: var(--gain);
 }
 .transferButtons {
   margin-top: 8px;
 }
 .transferButtons svg,
 .gameShortcuts svg {
-  color: var(--mint);
+  color: var(--gain);
 }
 .saveSlots p[role='status'] {
   margin-top: 9px;
-  color: #adc8db;
+  color: var(--text);
 }
 .gameShortcuts {
   padding-top: 17px;
   border-top: 1px solid var(--line);
 }
 .gameShortcuts button {
-  border-color: #425675;
-  background: #18283b;
+  border-color: var(--edge-line);
+  background: var(--panel-bg);
   font-size: 14px;
   min-height: 45px;
 }
 .gameVersion {
   display: flex;
   justify-content: space-between;
-  color: #9cb4ca;
+  color: var(--text);
   font-size: 11px;
   line-height: 1.5;
   margin-top: 14px;
@@ -233,7 +233,7 @@ dialog:has(.gameSettings) {
   scroll-margin-top: 73px;
 }
 .importPreview h3 {
-  color: var(--mint);
+  color: var(--gain);
 }
 .incoming,
 .incoming b {
@@ -252,15 +252,15 @@ dialog:has(.gameSettings) {
 }
 .incoming span {
   font-size: 12px;
-  color: #d4e5f8;
+  color: var(--ink);
 }
 .importPreview dl {
-  background: #09182b;
-  color: #a6bed7;
+  background: var(--paper);
+  color: var(--text);
   font-size: 12px;
   row-gap: 14px;
   padding: 16px 2px;
-  border-radius: 9px;
+  border-radius: 6px;
 }
 .importPreview dl > div:nth-child(4) {
   border-left: none;
@@ -271,7 +271,7 @@ dialog:has(.gameSettings) {
 }
 .importPreview p {
   margin: 10px 0;
-  color: #ffd298;
+  color: var(--ochre);
 }
 @media (max-width: 780px) {
   .settingsGrid {
@@ -307,9 +307,7 @@ dialog:has(.gameSettings) {
     margin: 3px 0;
   }
   .saveHero > div {
-    text-shadow:
-      1px 1px 2px #061626,
-      0 0 10px #061626;
+    text-shadow: none;
   }
   .saveHero dl {
     padding: 9px 2px;
@@ -396,19 +394,19 @@ dialog:has(.gameSettings) {
   margin: 0 0 10px;
   padding: 7px 11px 1px;
   border-radius: 10px;
-  border: 1px solid #234158;
-  background: linear-gradient(120deg, #10283b, #113333);
+  border: 1px solid var(--line);
+  background: linear-gradient(120deg, var(--panel-bg), var(--positive-bg));
 }
 .soundtrack label {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #c4d9ea;
+  color: var(--text);
   font-size: 12px;
 }
 .soundtrack b {
   font-variant-numeric: tabular-nums;
-  color: var(--mint);
+  color: var(--gain);
 }
 .soundtrack input[type='range'] {
   min-width: 0;
@@ -417,12 +415,12 @@ dialog:has(.gameSettings) {
   margin: 0;
   height: 32px;
   cursor: pointer;
-  accent-color: var(--mint);
+  accent-color: var(--gain);
 }
 .options .unmute {
   margin-bottom: 10px;
-  color: #ffd791;
-  background: #3c3126;
+  color: var(--ochre);
+  background: var(--warm-bg);
 }
 @media (min-width: 681px) {
   .options .preferenceSwitch {

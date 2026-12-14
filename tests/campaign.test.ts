@@ -3,10 +3,25 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { money, market, start, step, snapshot, type Action } from '../packages/simulation/game.ts'
 import { advice, agenda, runway, forecast } from '../packages/simulation/outlook.ts'
-import { recorded, closestPeer, milestones } from '../packages/simulation/recap.ts'
+import { recorded, closestPeer, milestones, resultMetric } from '../packages/simulation/recap.ts'
 import { restore } from '../packages/simulation/save.ts'
 import { openings } from '../content/labs.ts'
 
+test('复盘跟随获胜阵营的实际胜因，且先判断发布和破产', () => {
+  const g = start()
+  const winner = g.labs[4]!
+  g.end = { winner: 4, reason: '' }
+  winner.cash = 80
+  winner.streak = 6
+  assert.equal(resultMetric(g), 'shares')
+  winner.score = 100
+  assert.equal(resultMetric(g), 'scores')
+  winner.score = 60
+  winner.cash = 79
+  assert.equal(resultMetric(g), 'scores')
+  g.end.winner = -1
+  assert.equal(resultMetric(g), 'cash')
+})
 test('开局只改变玩家现金，种子可重开，拒绝未知参数', () => {
   for (const [i, option] of openings.entries()) {
     const g = start(4, 9859, i)

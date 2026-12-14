@@ -8,6 +8,7 @@ import { bonus } from '../simulation/effects.ts'
 import {
   Jump,
   Delta,
+  NetChange,
   Field,
   Illustration,
   Meter,
@@ -110,12 +111,7 @@ export function Product({ game, act, go }: DecisionProps & { go: (n: number) => 
             b={money(after.income)}
             bad={after.income < before.income}
           />
-          <Delta
-            label="月净额"
-            a={signed(before.net)}
-            b={signed(after.net)}
-            bad={after.net < before.net}
-          />
+          <NetChange before={before.net} after={after.net} />
           <Delta
             label="市场份额"
             a={percent(before.share)}
@@ -157,9 +153,9 @@ export function Capital({ game, act, go }: DecisionProps & { go: (n: number) => 
     payroll = wages(me),
     maintenance = now.capacity.cost
   const items = [
-    { label: '人员薪酬', amount: payroll, c: '#b598ff' },
-    { label: '机房运维', amount: maintenance, c: '#7ac9fd' },
-    { label: '固定开销', amount: costs - payroll - maintenance, c: '#ffcf81' },
+    { label: '人员薪酬', amount: payroll, c: 'var(--iris)' },
+    { label: '机房运维', amount: maintenance, c: 'var(--sea)' },
+    { label: '固定开销', amount: costs - payroll - maintenance, c: 'var(--ochre)' },
   ]
   const cut = (n: number) => Math.round(financing.cut * n * 100) + '%'
   const shortage = now.runway < 4
@@ -215,7 +211,7 @@ export function Capital({ game, act, go }: DecisionProps & { go: (n: number) => 
           <Delta label="现金储备" a={money(me.cash)} b={money(after.lab.cash)} />
           <Delta label="永久分成" a={cut(me.funding)} b={cut(after.lab.funding)} bad />
           <Delta label="月收入" a={money(now.income)} b={money(after.income)} bad />
-          <Delta label="月净额" a={signed(now.net)} b={signed(after.net)} bad />
+          <NetChange before={now.net} after={after.net} />
           <Delta
             label="现金可维持"
             a={capitalLife(now.runway)}

@@ -1,0 +1,94 @@
+/* Campus stationery. Keep interface contrast independent of lighting in the scene. */
+:root {
+  --ink: #222925;
+  --text: #424b47;
+  --muted: #58625e;
+  --paper: #f7f4eb;
+  --well: #fffdf7;
+  --panel-bg: #efede3;
+  --inset: #e7e6dc;
+  --hover: #dfe1d5;
+  --track: #c6c9be;
+  --line: #d3d4c8;
+  --edge-line: #909789;
+  --rim: #fefdf4;
+  --inverse: #fffef9;
+  --gain: #23664f;
+  --sea: #235e76;
+  --ochre: #905310;
+  --iris: #634f83;
+  --loss: #ac342a;
+  --alarm-bg: #f8e3da;
+  --warm-bg: #f6e7c9;
+  --positive-bg: #deebdd;
+  --primary: #a63e20;
+  --primary-hover: #873017;
+  --pigment: 41%;
+  --lift: 0 2px 4px #1f281b1f, 0 6px 18px #14251b22;
+  --haze: #27352808;
+  --mist: #27352810;
+  --veil: #19201d39;
+  --hud: var(--paper);
+  --atlas-sea: #bcd3d1;
+  --atlas-land: #efecdb;
+  --atlas-coast: #798f86;
+  --atlas-grid: #446d6b25;
+  --atlas-border: #9c9b81a3;
+}
+
+main[data-appearance='night'] {
+  color-scheme: dark;
+  --ink: #f7f3e8;
+  --text: #d7d9ce;
+  --muted: #b8bdb7;
+  --paper: #262a29;
+  --well: #1e2120;
+  --panel-bg: #2e3331;
+  --inset: #383e3b;
+  --hover: #404743;
+  --track: #545d59;
+  --line: #474f4c;
+  --edge-line: #78837e;
+  --rim: #525954;
+  --inverse: #1b201f;
+  --gain: #97dbb4;
+  --sea: #98cfe4;
+  --ochre: #ebbe76;
+  --iris: #cdbaf5;
+  --loss: #ff9d89;
+  --alarm-bg: #502e29;
+  --warm-bg: #4a3926;
+  --positive-bg: #294638;
+  --primary: #ffae79;
+  --primary-hover: #ffca9d;
+  --pigment: 96%;
+  --lift: 0 3px 6px #14161442, 0 9px 21px #1014113d;
+  --haze: #ffffff08;
+  --mist: #ffffff12;
+  --veil: #13161587;
+  --hud: var(--paper);
+  --atlas-sea: #202e30;
+  --atlas-land: #45534e;
+  --atlas-coast: #7e9386;
+  --atlas-grid: #829a952b;
+  --atlas-border: #97a59c80;
+}
+main {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.wordmark {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .wordmark {
+    display: none;
+  }
+}

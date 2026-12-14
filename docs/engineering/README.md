@@ -16,6 +16,7 @@
 | `npm run qa:web` | 本机创建一次性试玩地址，用已登录的 Chrome 打开它，验证打包后的游戏 |
 | `npm run desktop:run` | 构建并启动桌面客户端 |
 | `npm run desktop:test` | 使用已构建的 dist，在原生桌面客户端中验证交互并截图，写入 output/qa |
+| `npm run desktop:test -- --appearance` | 在同一园区分别检查暖白、炭灰的顶栏和底栏对比度、六个面板、地图与排名 |
 | `npm run desktop:campaign` | 在桌面版操作真实界面，完整打完两局，验证两类结局与复盘。先构建 dist |
 | `npm run desktop:competition` | 桌面客户端中验证排名、追踪、抢发、地图互动及强制发布时重载 |
 | `npm run desktop:competition -- --map` | 验证 18 种窗口布局中地图标记、标签和缩放控件的点击位置 |
@@ -53,7 +54,7 @@
 | `npm run art:medals` | 渲染[十六枚战役徽章](../../assets/registry/bay.md#战役徽章) |
 | `npm run art:regions` | 渲染[三处区域机房](../../assets/registry/bay.md) |
 | `npm run art:stories` | 重建[六幅战役场景](../../assets/registry/stories.md) |
-| `npm run icons` | 从原创矢量标记重新导出桌面图标 |
+| `npm run icons` | 用 Python 3 和 sharp 从观测站轮廓导出网页与桌面图标 |
 
 首次运行桌面版如缺少 Electron 二进制文件，运行 `node node_modules/electron/install.js`。应用产物保存在忽略目录 output。
 

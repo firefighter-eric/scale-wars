@@ -27,7 +27,7 @@ const themes = {
   science: [Telescope, '#68ecbd', '科技树'],
   plant: [Cpu, '#b9a0ff', '算力中心'],
   lease: [Globe2, '#7dcbee', '区域竞价'],
-  model: [Atom, '#66e2f2', '研发中心'],
+  model: [Atom, '#66e2f2', '模型研发'],
   team: [UsersRound, '#ffbc73', '人才招募'],
   peer: [ScanEye, '#ff90ac', '竞赛情报'],
   capital: [CircleDollarSign, '#ff9a79', '资本融资'],

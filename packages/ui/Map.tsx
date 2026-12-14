@@ -1,3 +1,4 @@
+import { ink } from './ink.ts'
 import { LeaseLayer, LeaseMap } from './LeaseMap.tsx'
 import type { Region } from '../../content/regions.ts'
 import { useRef, useEffect, useState, memo, type CSSProperties } from 'react'
@@ -76,7 +77,10 @@ const connections = routes.map(([a, b]) => {
 
 function draw(canvas: HTMLCanvasElement, { land, border, coast }: ReturnType<typeof geometry>) {
   const ctx = canvas.getContext('2d')!
-  ctx.scale(2, 2)
+  const theme = getComputedStyle(canvas)
+  const paint = (part: string) => theme.getPropertyValue('--atlas-' + part).trim()
+  ctx.setTransform(2, 0, 0, 2, 0, 0)
+  ctx.clearRect(0, 0, 1200, 720)
   const projection = geoEquirectangular()
     .scale(1200 / ((340 * Math.PI) / 180))
     .translate([600, 394])
@@ -86,77 +90,16 @@ function draw(canvas: HTMLCanvasElement, { land, border, coast }: ReturnType<typ
   const path = geoPath(projection, ctx)
   ctx.beginPath()
   path(land)
-  ctx.fillStyle = '#1c3751'
-  ctx.shadowColor = '#1771b0'
-  ctx.shadowBlur = 35
+  ctx.fillStyle = paint('land')
   ctx.fill()
-  ctx.shadowBlur = 0
-  ctx.save()
-  ctx.clip()
-  let seed = 93
-  const random = () => (seed = Math.imul(seed, 16807) >>> 0) / 4294967296
-  for (let x = 0; x < 1200; x += 3.2)
-    for (let y = 60; y < 710; y += 3.2) {
-      ctx.fillStyle = 'rgba(119,184,234,' + (random() * 0.3 + 0.04) + ')'
-      ctx.fillRect(x, y, 1.35, 1.1)
-    }
-  // Point clusters around the simulated network, clipped to continental outlines.
-  for (const [lng, lat] of [
-    [-122, 37],
-    [-118, 34],
-    [-87, 41],
-    [-78, 39],
-    [-95, 31],
-    [-98, 20],
-    [-45, -21],
-    [-58, -34],
-    [-2, 52],
-    [11, 49],
-    [27, 46],
-    [32, 30],
-    [5, 7],
-    [28, -25],
-    [45, 32],
-    [76, 22],
-    [88, 23],
-    [111, 31],
-    [117, 36],
-    [130, 35],
-    [103, 11],
-    [108, -6],
-    [148, -32],
-    [37, 55],
-    [-73, 3],
-  ]) {
-    const [cx, cy] = projection([lng!, lat!])!
-    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 68)
-    glow.addColorStop(0, '#50a4eb3d')
-    glow.addColorStop(1, '#4cabff00')
-    ctx.fillStyle = glow
-    ctx.fillRect(cx - 68, cy - 68, 136, 136)
-    for (let n = 0; n < 510; n++) {
-      const r = Math.pow(random(), 0.7) * 60,
-        a = random() * 6.283
-      ctx.fillStyle = random() > 0.87 ? '#d0e7ff' : '#66b5ff'
-      ctx.globalAlpha = random() * 0.82
-      ctx.fillRect(
-        cx + Math.cos(a) * r * 1.24,
-        cy + Math.sin(a) * r * 0.64,
-        random() * 1.65 + 0.25,
-        1.05,
-      )
-    }
-    ctx.globalAlpha = 1
-  }
-  ctx.restore()
   ctx.beginPath()
   path(border)
-  ctx.strokeStyle = '#52779a'
+  ctx.strokeStyle = paint('border')
   ctx.lineWidth = 0.65
   ctx.stroke()
   ctx.beginPath()
   path(coast)
-  ctx.strokeStyle = '#6396bc'
+  ctx.strokeStyle = paint('coast')
   ctx.lineWidth = 0.85
   ctx.stroke()
 }
@@ -206,6 +149,7 @@ function positions() {
   return window.innerWidth <= 620 ? compactPins : defaultPins
 }
 export function World({
+  appearance,
   trade,
   watch,
   game,
@@ -213,6 +157,7 @@ export function World({
   shares,
 }: {
   game: Game
+  appearance: 'day' | 'night'
   trade: (region: Region) => void
   watch: number | null
   inspect: (id: number) => void
@@ -273,7 +218,7 @@ export function World({
           cursor: scale > 1 ? 'grab' : 'default',
         }}
       >
-        <Geography />
+        <Geography key={appearance} />
         {lease ? (
           <LeaseMap game={game} scale={scale} trade={trade} cities={cities} />
         ) : (
@@ -285,7 +230,7 @@ export function World({
                   <g key={d}>
                     <path
                       d={d}
-                      stroke={active ? '#49eac0' : '#6abaff'}
+                      stroke={active ? 'var(--primary)' : 'var(--sea)'}
                       strokeWidth={active ? 1.6 : 1.1}
                       strokeDasharray="5 5"
                       opacity={active ? 0.78 : 0.45}
@@ -293,7 +238,7 @@ export function World({
                     <circle
                       className="packet"
                       r={active ? 3.2 : 2}
-                      fill={active ? '#86ffe3' : '#a2d5ff'}
+                      fill={active ? 'var(--primary)' : 'var(--sea)'}
                     >
                       <animateMotion
                         path={d}
@@ -315,7 +260,7 @@ export function World({
                 />
               ))}
               {cities.map(([cx, cy], i) => (
-                <g key={i} fill={focus === i ? '#52ffd2' : '#83ceff'}>
+                <g key={i} fill={focus === i ? 'var(--primary)' : 'var(--sea)'}>
                   <circle cx={cx} cy={cy} r={i < 5 ? 10 : 6} opacity=".22" />
                   <circle className="node" cx={cx} cy={cy} r={i < 5 ? 4 : 2.4} />
                 </g>
@@ -332,7 +277,7 @@ export function World({
                   {
                     left: pins[i]![0] + '%',
                     top: pins[i]![1] + '%',
-                    '--tone': l.color,
+                    '--tone': ink(l.color),
                     transform: 'translate(-50%,-50%) scale(' + 1 / scale + ')',
                   } as CSSProperties
                 }

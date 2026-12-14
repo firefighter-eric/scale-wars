@@ -45,9 +45,10 @@ import '../ui/decisions.css'
 import '../ui/launch.css'
 import '../ui/intelligence.css'
 import '../ui/challenges.css'
+import './palette.css'
 
 const titles = [
-  '研发中心',
+  '模型研发',
   '算力中心',
   '人才招募',
   '产品运营',
@@ -74,7 +75,9 @@ function Dialog({
   children,
   close,
   guide,
+  branded,
 }: {
+  branded: boolean
   title: string
   children: ReactNode
   close?: () => void
@@ -107,6 +110,17 @@ function Dialog({
       <div className="box">
         <header>
           <h2>{title}</h2>
+          {branded && (
+            <span className="wordmark">
+              <img
+                alt=""
+                width="30"
+                height="30"
+                src={document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.href}
+              />
+              SCALE WARS
+            </span>
+          )}
           {guide}
           {close && (
             <button aria-label="关闭" className="dismissPanel" onClick={close}>
@@ -157,6 +171,12 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
   const { prefs, change } = usePreferences()
   const [world, setWorld] = useState(false)
   const theme = world ? 'map' : prefs.night ? 'night' : 'day'
+  const appearance = prefs.appearance === 'auto' ? (prefs.night ? 'night' : 'day') : prefs.appearance
+  useLayoutEffect(() => {
+    const main = document.querySelector('main')
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (main && meta) meta.content = getComputedStyle(main).getPropertyValue('--paper').trim()
+  }, [appearance])
   useScore(prefs, theme)
   const [running, run] = useState(false)
   const [touring, tour] = useState(false)
@@ -533,6 +553,7 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
   return (
     <main
       data-night={prefs.night}
+      data-appearance={appearance}
       data-motion={prefs.motion}
       onClickCapture={(e) => {
         if (!prefs.sound) return
@@ -542,6 +563,7 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
       }}
     >
       <Hud
+        appearance={appearance}
         challenge={attempt?.item}
         result={result}
         theme={theme}
@@ -571,6 +593,7 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
         <Dialog
           key={page}
           title={titles[page]!}
+          branded={page === 8 || page === 9}
           close={panel >= 0 && page !== 20 ? close : undefined}
           guide={guide}
         >

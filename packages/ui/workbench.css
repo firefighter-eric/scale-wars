@@ -1,6 +1,6 @@
 .openBench {
   position: relative;
-  border-radius: 12px;
+  border-radius: 6px;
   color: var(--accent);
 }
 .openBench > span {
@@ -11,18 +11,18 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  background: #0b1c2ef2;
-  border: 1px solid color-mix(in srgb, var(--accent) 62%, #182d42);
+  background: var(--paper);
+  border: 1px solid color-mix(in srgb, var(--accent) 62%, var(--line));
   padding: 4px 8px;
   border-radius: 7px;
   white-space: nowrap;
   font-weight: 600;
   font-size: 12px;
-  box-shadow: 0 4px 9px #040f1a82;
+  box-shadow: var(--lift);
 }
 .openBench:hover > span {
   background: var(--accent);
-  color: #061e29;
+  color: var(--inverse);
 }
 .openBench svg {
   height: 14px;
@@ -45,9 +45,9 @@ dialog:has(.research .bench) {
   grid-template-columns: 44% 56%;
   font-variant-numeric: tabular-nums;
   line-height: 1.45;
-  --light: color-mix(in srgb, var(--accent) 39%, #6a87a2);
-  --panel: #172b40;
-  --soft: #afc6da;
+  --light: color-mix(in srgb, var(--accent) 39%, var(--muted));
+  --panel: var(--panel-bg);
+  --soft: var(--text);
 }
 .bench svg {
   width: 16px;
@@ -64,10 +64,10 @@ dialog:has(.research .bench) {
 .benchDisplay {
   background: radial-gradient(
     ellipse at 40% 37%,
-    color-mix(in srgb, var(--accent) 18%, #112338),
-    #0e1e30 84%
+    color-mix(in srgb, var(--accent) 18%, var(--panel-bg)),
+    var(--paper) 84%
   );
-  border-right: 1px solid #2c455a;
+  border-right: 1px solid var(--line);
   justify-content: space-between;
   gap: 16px;
 }
@@ -108,10 +108,10 @@ dialog:has(.research .bench) {
 .benchReset,
 .benchCancel {
   padding: 7px 11px;
-  border-radius: 8px;
-  border: 1px solid #46627e;
-  background: #1d3246;
-  color: #d9edff;
+  border-radius: 6px;
+  border: 1px solid var(--edge-line);
+  background: var(--inset);
+  color: var(--ink);
 }
 .benchReset {
   background: none;
@@ -126,9 +126,9 @@ dialog:has(.research .bench) {
   justify-content: center;
   min-height: 330px;
   user-select: none;
-  background-image: radial-gradient(#baddef28 0.82px, transparent 1px);
+  background-image: radial-gradient(var(--mist) 0.82px, transparent 1px);
   background-size: 15px 15px;
-  border-radius: 15px;
+  border-radius: 10px;
   padding: 6px 0;
   isolation: isolate;
 }
@@ -146,7 +146,7 @@ dialog:has(.research .bench) {
   height: 20%;
   bottom: 6%;
   border-radius: 50%;
-  background: #04101f85;
+  background: var(--veil);
   filter: blur(13px);
 }
 .prototype[data-render='live'] .specimen {
@@ -179,11 +179,11 @@ dialog:has(.research .bench) {
   display: flex;
   gap: 4px;
   align-self: center;
-  background: #091b2a;
-  border: 1px solid #39566a;
+  background: var(--paper);
+  border: 1px solid var(--edge-line);
   border-radius: 10px;
   padding: 4px;
-  color: #c5dbee;
+  color: var(--ink);
 }
 .specimenTools button {
   border-radius: 7px;
@@ -195,12 +195,12 @@ dialog:has(.research .bench) {
   padding: 7px 13px;
 }
 .specimenTools button:hover {
-  background: #21394d;
+  background: var(--inset);
 }
 .specimenCaption {
   padding: 7px 15px;
   font-size: 12px;
-  color: #bad1df;
+  color: var(--text);
 }
 .studyTitle {
   text-align: center;
@@ -227,8 +227,8 @@ dialog:has(.research .bench) {
   display: grid;
   grid-template-columns: 1fr 1fr;
   border-radius: 10px;
-  border: 1px solid #2e4a62;
-  background: #0d1b2be0;
+  border: 1px solid var(--line);
+  background: var(--paper);
   padding: 12px 0;
 }
 .timeEstimate > div {
@@ -240,7 +240,7 @@ dialog:has(.research .bench) {
 }
 .timeEstimate b {
   font-size: 19px;
-  color: white;
+  color: var(--ink);
   width: 100%;
   text-align: center;
 }
@@ -252,9 +252,9 @@ dialog:has(.research .bench) {
 .groupSelect {
   display: flex;
   align-items: center;
-  background: #091725;
-  border-radius: 9px;
-  border: 1px solid #30455e;
+  background: var(--well);
+  border-radius: 6px;
+  border: 1px solid var(--line);
   gap: 3px;
   padding: 3px;
 }
@@ -263,7 +263,7 @@ dialog:has(.research .bench) {
 .groupSelect button,
 .rentToggle {
   padding: 7px 16px;
-  color: #aec3d8;
+  color: var(--text);
   font-weight: 600;
   border-radius: 6px;
 }
@@ -278,17 +278,17 @@ dialog:has(.research .bench) {
   text-align: center;
 }
 .groupSelect button {
-  color: white;
+  color: var(--ink);
 }
 .benchTabs button:hover:not(:disabled),
 .benchModes button:hover:not(:disabled),
 .groupSelect button:hover:not(:disabled) {
-  background: #1c3449;
+  background: var(--inset);
 }
 .benchTabs [aria-pressed='true'],
 .benchModes [aria-pressed='true'],
 .rentToggle[aria-pressed='true'] {
-  background: #274059;
+  background: var(--hover);
   color: var(--accent);
 }
 .benchPick {
@@ -296,13 +296,13 @@ dialog:has(.research .bench) {
   flex-wrap: wrap;
 }
 .benchPick + .benchPick {
-  border-top: 1px solid #263a50;
+  border-top: 1px solid var(--line);
 }
 .benchPick > div:first-child {
   font-weight: 600;
 }
 .rentToggle {
-  border: 1px solid #3e617a;
+  border: 1px solid var(--edge-line);
 }
 .benchHint {
   margin-top: -4px;
@@ -316,16 +316,16 @@ dialog:has(.research .bench) {
   padding: 4px 0;
 }
 .benchHint .benchSuggest:hover {
-  color: white;
+  color: var(--ink);
 }
 .benchValues,
 .benchRoute ol {
   margin: 0;
   padding: 0 14px;
   list-style: none;
-  border-radius: 11px;
+  border-radius: 6px;
   background: var(--panel);
-  border: 1px solid #2a425b;
+  border: 1px solid var(--line);
 }
 .benchValues > div {
   display: grid;
@@ -342,7 +342,7 @@ dialog:has(.research .bench) {
 }
 .benchValues b,
 .benchRoute li b {
-  color: #f8fbff;
+  color: var(--ink);
   font-size: 14px;
 }
 .benchValues b[data-changed='true'],
@@ -352,11 +352,11 @@ dialog:has(.research .bench) {
 .benchValues b[data-risk='true'],
 .benchRecap > b[data-loss='true'],
 .benchRisk {
-  color: #ffc28c;
+  color: var(--ochre);
 }
 .benchValues > div + div,
 .benchRoute li + li {
-  border-top: 1px solid #2b4158;
+  border-top: 1px solid var(--line);
 }
 .benchFoot {
   margin-top: auto;
@@ -369,7 +369,7 @@ dialog:has(.research .bench) {
 }
 .benchRecap span b,
 .benchRecap span svg {
-  color: #ffd28b;
+  color: var(--ochre);
 }
 .benchRecap b {
   font-size: 15px;
@@ -416,7 +416,7 @@ dialog:has(.research .bench) {
   gap: 10px;
 }
 .benchRoute small {
-  color: #89a9c2;
+  color: var(--text);
 }
 .benchRoute li > span {
   flex: 1;
@@ -435,7 +435,7 @@ dialog:has(.research .bench) {
 }
 .timeBars i {
   height: 4px;
-  background: #7591ad;
+  background: var(--sea);
   border-radius: 5px;
 }
 .timeBars i + i {
@@ -548,7 +548,7 @@ dialog:has(.research .bench) {
   }
   .benchDisplay {
     border-right: 0;
-    border-bottom: 1px solid #354b60;
+    border-bottom: 1px solid var(--line);
     gap: 5px;
   }
   .studyTitle {
