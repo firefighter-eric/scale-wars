@@ -82,8 +82,23 @@ const crew = z.object({
   cool: whole(132),
 })
 export type Crew = z.infer<typeof crew>
+const area = whole(6)
+const tender = z.object({ lab: id, area, deal: whole(2) })
+const account = z.object({ lab: id, area, deal: whole(2), sector: area, signed: date, missed: whole(1) })
+const clients = z.object({
+  offices: z.array(z.array(area).check(z.maxLength(3))).check(z.length(labs.length)),
+  requests: z.array(tender).check(z.maxLength(labs.length)),
+  active: z.array(account).check(z.maxLength(7)),
+  ledgers: z
+    .array(z.object({ won: whole(60), lost: whole(60), delivered: whole(400), income: whole(250000) }))
+    .check(z.length(labs.length)),
+})
+export type Pitch = z.infer<typeof tender>
+export type Account = z.infer<typeof account>
+export type Clients = z.infer<typeof clients>
 export const frontSchema = z.object({
-  revision: z.literal(4),
+  revision: z.literal(5),
+  clients,
   crew,
   studio,
   supply: lot,

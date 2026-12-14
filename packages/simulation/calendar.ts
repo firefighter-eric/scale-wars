@@ -1,3 +1,5 @@
+import { nextRound, areas } from './frontier/markets.ts'
+import { clientRules, territories } from '../../content/frontier/markets.ts'
 import { isOpen } from './frontier/supply.ts'
 import { chipIds, chips, blockSize, rental } from '../../content/compute.ts'
 import { labs } from '../../content/labs.ts'
@@ -21,7 +23,7 @@ export type CalendarEntry = {
   | { kind: 'science'; tech: string }
   | { kind: 'team'; person?: string }
   | { kind: 'peer'; lab: number }
-  | { kind: 'crew' | 'supply' | 'plant' | 'lease' | 'capital' | 'model' | 'finish' }
+  | { kind: 'clients' | 'crew' | 'supply' | 'plant' | 'lease' | 'capital' | 'model' | 'finish' }
 )
 
 export const horizon = (g: Game) => Math.min(g.month + 12, limit)
@@ -40,6 +42,23 @@ export function calendar(g: Game, watch: number | null = null): CalendarEntry[] 
   }
 
   if (g.front) {
+    const round = nextRound(now)
+    add({
+      month: round,
+      kind: 'clients',
+      title: '全球客户定标',
+      note:
+        areas(g.seed, round)
+          .map((i) => territories[i]!.name)
+          .join('、') + ' · 至少提前一个月提交方案。',
+    })
+    for (const c of g.front.clients.active.filter((c) => c.lab === g.player))
+      add({
+        month: c.signed + clientRules.term,
+        kind: 'clients',
+        title: territories[c.area]!.name + '合同到期',
+        note: '最后一次交付后结束服务。',
+      })
     const crew = g.front.crew
     if (crew.incoming)
       add({

@@ -1,3 +1,4 @@
+import { MarketLink, DeliveryWarning } from './frontier/MarketDesk.tsx'
 import { useState } from 'react'
 import { Banknote, Check, FlaskConical, Lightbulb, Tag, TriangleAlert } from 'lucide-react'
 import { financing, prices, victory } from '../../content/labs.ts'
@@ -20,7 +21,12 @@ import {
   type DecisionProps,
 } from './DecisionKit.tsx'
 
-export function Product({ game, act, go }: DecisionProps & { go: (n: number) => void }) {
+export function Product({
+  game,
+  act,
+  go,
+  sell,
+}: DecisionProps & { sell: () => void; go: (n: number) => void }) {
   const me = game.labs[game.player]!
   const [price, choose] = useState(me.price)
   const options = prices.map((_, value) => forecast(game, { type: 'price', value }))
@@ -66,6 +72,7 @@ export function Product({ game, act, go }: DecisionProps & { go: (n: number) => 
         </div>
       </div>
       <div className="decisionDesk">
+        <MarketLink game={game} sell={sell} />
         <h3>
           <Tag />
           定价预演
@@ -111,6 +118,7 @@ export function Product({ game, act, go }: DecisionProps & { go: (n: number) => 
             b={money(after.income)}
             bad={after.income < before.income}
           />
+          <DeliveryWarning game={game} draft={after.lab} />
           <NetChange before={before.net} after={after.net} />
           <Delta
             label="市场份额"

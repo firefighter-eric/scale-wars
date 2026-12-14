@@ -1,3 +1,4 @@
+import { clientBook, validClients } from './frontier/markets.ts'
 import { newCrew, validCrew } from './frontier/people.ts'
 import { newStudio, validStudio } from './frontier/release.ts'
 import { newLot, validSupply } from './frontier/supply.ts'
@@ -210,6 +211,10 @@ export function restore(raw: string | null): Game {
     data.front.crew = newCrew()
     data.front.revision = 4
   }
+  if (data.version === 9 && data.front?.revision === 4) {
+    data.front.clients = clientBook()
+    data.front.revision = 5
+  }
   const g: Game = schema.parse(data)
   if (
     new Set(g.awards.map((a) => a.id)).size !== g.awards.length ||
@@ -290,7 +295,8 @@ export function restore(raw: string | null): Game {
     throw Error('存档数据不兼容')
   if (
     (g.version === 9) !== live(g) ||
-    (live(g) && (!validRace(g) || !validSupply(g) || !validStudio(g) || !validCrew(g)))
+    (live(g) &&
+      (!validRace(g) || !validSupply(g) || !validStudio(g) || !validCrew(g) || !validClients(g)))
   )
     throw Error('全球竞赛记录不兼容')
   if (migrateAwards) recordMedals(g)
