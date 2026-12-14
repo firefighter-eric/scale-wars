@@ -1,5 +1,6 @@
 // Every checkpoint is reached using ordinary player actions. No edited saves or injected resources.
-import { start, step, stamp, type Action } from './game.ts'
+import { duelInputs } from '../../content/frontier/duel.ts'
+import { campaign, start, step, stamp, type Action, type Game } from './game.ts'
 import { labs } from '../../content/labs.ts'
 export function matureCampusGame() {
   const player = labs.findIndex((lab) => lab.name === 'Meta AI')
@@ -87,4 +88,14 @@ export function researchersGame() {
     }
   }
   return g
+}
+
+export function duelGame() {
+  let game: Game = campaign(9, 290, 1)
+  for (const input of duelInputs) {
+    if (typeof input === 'number') {
+      for (let i = 0; i < input; i++) game = step(game, { type: 'tick' })
+    } else game = step(game, input)
+  }
+  return step(game, { type: 'goal', path: 2 })
 }

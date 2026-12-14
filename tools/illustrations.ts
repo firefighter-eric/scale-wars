@@ -6,7 +6,7 @@ import sharp from 'sharp'
 const directory = process.argv[2]
 const sizes = {
   cast: 18,
-  challenges: 5,
+  challenges: 6,
   prototypes: 10,
   interview: 2,
   keynote: 1,
@@ -24,6 +24,7 @@ if (!directory || !Object.hasOwn(sizes, directory))
   )
 const kit = directory as keyof typeof sizes
 const count = sizes[kit]
+const last = kit === 'challenges' && process.argv.includes('--last')
 if (!process.argv.includes('--export-only')) {
   const blender =
     process.env.BLENDER_BIN ??
@@ -38,7 +39,13 @@ if (!process.argv.includes('--export-only')) {
       '1',
       '--python',
       'assets/source/' + source + '/build.py',
-      ...(kit === 'cast' ? ['--', '--interview'] : kit === 'prototypes' ? ['--', '--prototypes'] : []),
+      ...(last
+        ? ['--', '--last']
+        : kit === 'cast'
+          ? ['--', '--interview']
+          : kit === 'prototypes'
+            ? ['--', '--prototypes']
+            : []),
     ],
     { stdio: 'inherit' },
   )
@@ -56,7 +63,7 @@ if (kit === 'hall') {
   const { packModel } = await import('./glb.ts')
   await packModel('.cache/art/hall-source.glb', 'assets/runtime/hall/hall.glb')
 }
-for (let i = kit === 'hall' ? 0 : 1; i <= count; i++) {
+for (let i = last ? count : kit === 'hall' ? 0 : 1; i <= count; i++) {
   if (kit === 'cast' || kit === 'prototypes') {
     const { packModel } = await import('./glb.ts')
     const label = (kit === 'cast' ? 'expert-' : 'prototype-') + i

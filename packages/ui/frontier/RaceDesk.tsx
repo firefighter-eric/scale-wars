@@ -1,3 +1,4 @@
+import { FinishLink } from './FinalDesk.tsx'
 import { pending, activation } from '../../simulation/frontier/cycles.ts'
 import { shifts } from '../../../content/frontier/cycles.ts'
 import { IndustryLink } from './IndustryDesk.tsx'
@@ -27,7 +28,13 @@ import {
 import { stamp, money, type Action, type Game } from '../../simulation/game.ts'
 import { estimate } from '../../simulation/research.ts'
 import { releaseProjection } from '../../simulation/competition.ts'
-import { spotlight, maneuverQuote, type World } from '../../simulation/frontier/race.ts'
+import {
+  ambition,
+  expansion,
+  spotlight,
+  maneuverQuote,
+  type World,
+} from '../../simulation/frontier/race.ts'
 import { Logo } from '../Logo.tsx'
 import { Illustration } from '../DecisionKit.tsx'
 export type DeskProps = {
@@ -62,6 +69,7 @@ export function RaceTicket({ game: g, go }: { game: World; go: (p: number) => vo
   const won = lead?.id === g.player && g.month - lead.month < 2
   const offer = g.front.crew.incoming
   const wave = pending(g)
+  const plan = expansion(g)
   if (!offer && wave && wave.plans[g.player] === -1)
     return (
       <button className="headsUp glass raceTicket" aria-label="技术革命" onClick={() => go(27)}>
@@ -80,6 +88,21 @@ export function RaceTicket({ game: g, go }: { game: World; go: (p: number) => vo
         <span>
           <b>全球客户 · 即将定标</b>
           <small>{ownPitch(g) ? '检查竞标排名和交付条件' : '本月最后提交机会'}</small>
+        </span>
+        <ChevronRight size={15} />
+      </button>
+    )
+  if (!offer && !urgent && plan && g.month >= plan.month - 3 && g.month <= plan.month)
+    return (
+      <button className="headsUp glass raceTicket" aria-label="同行扩张" onClick={() => go(26)}>
+        <Flag size={17} />
+        <span>
+          <b>
+            {label(plan.id)} · {plan.name}
+          </b>
+          <small>
+            {g.month === plan.month ? '本月开始扩张' : plan.month - g.month + ' 个月后扩张'} · 查看客户
+          </small>
         </span>
         <ChevronRight size={15} />
       </button>
@@ -214,10 +237,23 @@ function Breakthroughs({ game: g, study }: DeskProps) {
 }
 function Signals({ game: g, inspect }: DeskProps) {
   const f = g.front
+  const plan = expansion(g)
   return (
     <div className="frontGrid">
       <section>
         <h3>同行策略</h3>
+        {plan && (
+          <button className="rivalMove" onClick={() => inspect(plan.id)}>
+            <Logo id={plan.id} />
+            <span>
+              <b>
+                {label(plan.id)} · {stamp(plan.month)} {g.month < plan.month ? '将扩张' : '起扩张'}
+              </b>
+              <small>{plan.detail}</small>
+            </span>
+            <ChevronRight size={15} />
+          </button>
+        )}
         <div className="frontRows">
           {rivals.map(
             (r, i) =>
@@ -228,7 +264,9 @@ function Signals({ game: g, inspect }: DeskProps) {
                     <b>
                       {label(i)} · {r.title}
                     </b>
-                    <small>{g.labs[i]!.cash < 0 ? '已退出' : r.text}</small>
+                    <small>
+                      {g.labs[i]!.cash < 0 ? '已退出' : ambition(g, i).name + ' · ' + r.text}
+                    </small>
                   </span>
                   <ChevronRight size={15} />
                 </button>
@@ -407,6 +445,7 @@ export function RaceDesk(props: DeskProps) {
       ) : (
         <Signals {...props} />
       )}
+      <FinishLink game={props.game} go={props.go} />
       <div className="industryRow">
         <SupplyLink game={props.game} open={() => props.go(22)} />
         <IndustryLink game={props.game} go={props.go} />

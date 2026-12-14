@@ -48,6 +48,11 @@ try {
     )
   } else await wait(() => document.querySelector('[data-render="live"] canvas'), '实时场景未就绪')
   if (sessionStorage.getItem('phase') !== 'restore') {
+    await click('竞赛目标')
+    await wait(() => document.querySelectorAll('.routeCards button').length === 4, '决胜路线不完整')
+    await click('胜负预估')
+    await wait(() => document.querySelectorAll('.countdown button').length === 10, '缺少参赛实验室')
+    await click('关闭')
     await click('全球竞赛')
     await wait(() => document.querySelector('.frontChoices'), '缺少首发决策')
     await click('确定抢占封测席位')
@@ -112,7 +117,7 @@ try {
     await wait(
       () =>
         document.querySelector('.challengeIndex') &&
-        document.querySelectorAll('.challengeArt').length === 6 &&
+        document.querySelectorAll('.challengeArt').length === 7 &&
         [...document.querySelectorAll('.challengeArt')].every((im) => im.naturalWidth === 904),
       '挑战页未加载',
     )
@@ -133,6 +138,60 @@ try {
     await wait(
       () => document.querySelectorAll('.challengeBrief [data-earned-star=true]').length === 3,
       '签约挑战未取得三星',
+    )
+    await click('选择其他挑战')
+    await click('挑战 终局翻盘')
+    await wait(
+      () => document.querySelector('.challengeBrief h3')?.textContent === '终局翻盘',
+      '新关卡未就绪',
+    )
+    await click('开始挑战')
+    await wait(
+      () => document.querySelector('.photoFinish')?.textContent.includes('对方 109'),
+      '缺少同月预警',
+    )
+    await click('终局行动')
+    const choose = async (selector) => {
+      await wait(
+        () => document.querySelector(selector) && !document.querySelector(selector).disabled,
+        '未就绪 ' + selector,
+      )
+      document.querySelector(selector).click()
+    }
+    await choose('.finishingOptions button:nth-child(3)')
+    await choose('.opponentPicks [data-target="5"]')
+    await choose('.signFinal')
+    await wait(() => has('终局行动已使用'), '未锁定公开挑战')
+    await click('关闭')
+    await wait(() => !document.querySelector('dialog'), '未返回总部')
+    await click('推进一个月')
+    await wait(
+      () => document.querySelector('.stepMonth')?.textContent.includes('2021.09'),
+      '决胜时钟未推进',
+    )
+    if (document.querySelector('.cycleDesk')) await click('关闭')
+    await wait(() => !document.querySelector('dialog'), '预告尚未关闭')
+    await click('产品运营')
+    await choose('.marketLink')
+    await choose('.regionPicks [data-area="2"]')
+    await wait(
+      () => document.querySelector('.regionPicks [data-area="2"]')?.ariaPressed === 'true',
+      '未选中欧洲',
+    )
+    await choose('.submitPitch')
+    await wait(() => has('已锁定本轮方案'), '未递交报价')
+    await click('关闭')
+    await wait(() => !document.querySelector('dialog'), '报价面板尚未关闭')
+    for (const month of ['2021.10', '2021.11', '2021.12']) {
+      await click('推进一个月')
+      await wait(
+        () => document.querySelector('.stepMonth')?.textContent.includes(month),
+        '未到 ' + month,
+      )
+    }
+    await wait(
+      () => document.querySelectorAll('.challengeBrief [data-earned-star=true]').length === 3,
+      '未赢得终局三星',
     )
     await click('返回原战役')
     await wait(
@@ -416,7 +475,8 @@ try {
       '区域租约开标与机房到账',
       '文件预览、取消与读取',
       '发布会双线推演与正式发布',
-      '挑战链接、三星签约与返回原战役',
+      '全球竞赛、首发和决胜路线',
+      '三星签约、公开挑战、欧洲投标、三星翻盘与返回原战役',
     ].join(' / ')
     document.title = '✓ 试玩通过 · Scale Wars'
     await submit('PASS ' + info)

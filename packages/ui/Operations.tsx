@@ -34,6 +34,7 @@ export function Product({
   const before = options[me.price]!,
     after = options[price]!
   const shared = after.share >= victory.share
+  const streak = game.front?.finish.counts[me.id]?.points[3] ?? me.streak
   const premium = bonus(me, 'enterprise')
   return (
     <section className="decisions productDesk" style={tone('#8fceff')}>
@@ -46,12 +47,12 @@ export function Product({
           <div className="labSummary">
             <b>市场胜利</b>
             <span>
-              连续 {me.streak} / {victory.streak} 个月
+              连续 {streak} / {victory.streak} 个月
             </span>
           </div>
           <div className="streakTicks">
             {Array.from({ length: victory.streak }, (_, i) => (
-              <i key={i} className={me.streak > i ? 'met' : ''} />
+              <i key={i} className={streak > i ? 'met' : ''} />
             ))}
           </div>
           <div className="miniStrip">
@@ -127,7 +128,7 @@ export function Product({
             b={percent(after.share)}
             bad={after.share < before.share}
           />
-          {me.streak > 0 && !shared ? (
+          {streak > 0 && !shared ? (
             <p className="warningText">
               <TriangleAlert size={16} />
               按此份额结算将中断领先。

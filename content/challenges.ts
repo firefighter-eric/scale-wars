@@ -81,6 +81,21 @@ export const challenges = [
       { kind: 'cash', amount: 25 },
     ],
   },
+  {
+    id: 'duel',
+    name: '终局翻盘',
+    area: '决胜',
+    start: 55,
+    months: 4,
+    art: 6,
+    panel: 28,
+    color: '#ff976d',
+    story:
+      '你执掌 Mistral AI。DeepSeek 距离通过 AGI 验证只剩四个月。你手里还有一次终局行动，欧洲客户也将重新招标。',
+    goal: '在四个月内抢先赢得竞赛',
+    hint: '在决胜路线的终局行动中，挑出你领先 DeepSeek 的评测项，争取时间。到下个月，从产品运营进入全球客户，试试用低价拿下欧洲订单。',
+    bonuses: [{ kind: 'delivery' }, { kind: 'cash', amount: 180 }],
+  },
 ] as const
 export type Challenge = (typeof challenges)[number]
 export type ChallengeId = Challenge['id']

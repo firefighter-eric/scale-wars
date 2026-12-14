@@ -14,4 +14,6 @@
 
 `campaign.challenges.01–05` · 2026-12-14 自制，v0.23 已采用。由[场景脚本](../source/challenges/build.py)用 Blender 5.2.1 LTS 建模，使用 Cycles 渲染。[季末签约](../runtime/challenges/challenges-1.webp)复用[凯的角色构件](../source/portraits/build.py)。[机房过载](../runtime/challenges/challenges-2.webp)、[混合专家](../runtime/challenges/challenges-3.webp)、[抢占市场](../runtime/challenges/challenges-4.webp)与[最后的发布](../runtime/challenges/challenges-5.webp)均为独立微缩场景。未使用外部网格或纹理，可随本游戏分发。
 
-运行 `npm run art:challenges` 生成五张透明 WebP，每张 904 × 688，总计 245,252 字节。列表、目标与结算共用同一组插画，选关不创建额外的 WebGL 场景。
+`campaign.challenges.06` · 2026-12-15 自制，v0.33 已采用。[终局翻盘](../runtime/challenges/challenges-6.webp)以双表盘、双启动键与四枚计数片表现最后四个月的竞速。使用同一脚本和摄影棚，无外部网格或贴图。
+
+运行 `npm run art:challenges` 生成六张透明 WebP，每张 904 × 688，总计 290,376 字节。附加 `-- --last` 仅渲染和导出第六张。列表、目标与结算共用同一组插画，选关不创建额外的 WebGL 场景。

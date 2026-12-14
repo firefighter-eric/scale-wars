@@ -16,6 +16,7 @@ export function resultMetric(g: Game): 'scores' | 'cash' | 'shares' {
   if (!g.end) return 'scores'
   const winner = g.labs[g.end.winner]
   if (!winner) return 'cash'
+  if (g.front && g.front.finish.result !== null) return g.front.finish.result === 3 ? 'shares' : 'scores'
   if (winner.score >= victory.score) return 'scores'
   return winner.streak >= victory.streak && winner.cash >= victory.cash ? 'shares' : 'scores'
 }

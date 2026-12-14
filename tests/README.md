@@ -2,7 +2,7 @@
 
 存档迁移和故障恢复见[存储测试](storage.test.ts)，本地文件读写见[便携档测试](portable.test.ts)，跨平台操作检查见[工程命令](../docs/engineering/README.md)。
 
-[验包测试](bundle.test.ts)验证版本、非预期脚本、内容与声明。[字体检查](fonts.test.ts)核对当前文字覆盖与字形清单。在完成构建后用 `npm run desktop:test -- --han` 强制使用内置中文字体，或 `npm run desktop:challenges -- --han --fast` 复测五关。桌面实际打包见[运行说明](../docs/engineering/README.md#桌面试玩包)。
+[验包测试](bundle.test.ts)验证版本、非预期脚本、内容与声明。[字体检查](fonts.test.ts)核对当前文字覆盖与字形清单。在完成构建后用 `npm run desktop:test -- --han` 强制使用内置中文字体，或 `npm run desktop:challenges -- --han --fast` 复测五个经典关卡。桌面实际打包见[运行说明](../docs/engineering/README.md#桌面试玩包)。
 
 运行 `npm run desktop:campaign` 验证完整战役与复盘，先构建生产包。核对[预演和时间序列](campaign.test.ts)的规则测试。
 
@@ -10,7 +10,9 @@
 
 [园区测试](campus.test.ts)解码真实模型，检查叠层与吊车净空。运行 `npm run desktop:campus` 复测实际巡览与导出。用 `npm run desktop:panorama -- --cycle` 实测五处景点、隐藏界面后的手动接管和 16 种视口。[渲染测试](renderer.test.ts)核对海报尺寸、屋顶投影和镜头输入。`npm run desktop:render` 检查三档画质和手动关闭动画的开销。
 
-[实战挑战测试](challenges.test.ts)用固定种子验证入场、最高星、超期、不同策略、内存隔离与月结记录。运行 `npm run desktop:challenges` 验证五次实际通关和退出后战役存档不变。追加 `-- --layout` 执行五关各 17 个窗口尺寸的画面与操作检查。
+[实战挑战测试](challenges.test.ts)用固定种子验证入场、最高星、超期、不同策略、内存隔离与月结记录。运行 `npm run desktop:challenges` 验证五次实际通关和退出后战役存档不变。追加 `-- --layout` 执行六关的多尺寸画面与操作检查。
+
+运行 `npm run desktop:finale` 验证[全球竞赛终局](finale.test.ts)的四条胜利路线、落败与重赛。第六关通过真实对局重放，分别检查未行动、公开挑战、挑战后追加投标三种结果。运行 `npm run simulate:frontier -- 3 --check` 对照固定策略并逐动作验证存取。
 
 [发布会测试](launch.test.ts)核对 40 场首次发布、九家同行预测、两种选择的后续结算和会场取景。运行 `npm run desktop:launch` 验证互动舞台、月份滑杆、发布时机与两次实际结局。
 

@@ -134,7 +134,8 @@ export function Calendar({ game, speed, watch, until, plan, visit }: Props) {
         </div>
         <div className="dateRows" key={filter ?? 'all'}>
           {matters.map((item, i) => {
-            const [Icon, color, panel] = themes[item.kind]
+            const [Icon, color, name] = themes[item.kind]
+            const panel = item.kind === 'finish' && game.front ? '决胜路线' : name
             const month = item.month
             const same = matters[i - 1]?.month === month
             return (

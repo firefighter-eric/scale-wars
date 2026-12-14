@@ -400,13 +400,15 @@ export function ReleaseDay(props: KeynoteProps) {
                 <div className="frontDone" role="status">
                   <b>首批反馈</b>
                   <p>
-                    {r.verdict === 0
-                      ? '客户质疑稳定性，下代可先盲测。'
-                      : r.metrics[3]! >= 75
-                        ? '开发者看好低成本部署，适合拓展大众市场。'
-                        : r.metrics[2]! >= 75
-                          ? '企业客户愿意采用可靠的模型。'
-                          : '用户希望提升效率和易用性。'}
+                    {r.score >= 100
+                      ? '已跨过 AGI 能力门槛。月结开始验证，可靠性越高，复现越快。'
+                      : r.verdict === 0
+                        ? '客户质疑稳定性，下代可先盲测。'
+                        : r.metrics[3]! >= 75
+                          ? '开发者看好低成本部署，适合拓展大众市场。'
+                          : r.metrics[2]! >= 75
+                            ? '企业客户愿意采用可靠的模型。'
+                            : '用户希望提升效率和易用性。'}
                   </p>
                   <button className="main finishReview" onClick={() => act({ type: 'read-review' })}>
                     {g.end ? '查看战役结算' : '返回实验室'}

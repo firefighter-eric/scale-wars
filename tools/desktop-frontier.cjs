@@ -64,7 +64,7 @@ module.exports = async ({ win, click, js, until, shot, origin }) => {
     await snap('ticket' + w)
     await click('.raceTicket')
     await snap('race' + w)
-    await click('.frontDesk>.supplyLink')
+    await click('[aria-label="芯片竞价"]')
     await snap('supply' + w)
     await close()
   }

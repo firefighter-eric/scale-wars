@@ -1,6 +1,6 @@
 {
   "name": "scale-wars",
-  "version": "0.32.0",
+  "version": "0.33.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -42,6 +42,7 @@
     "desktop:campaign": "electron apps/desktop --scale-wars-test --campaign",
     "sample": "node tools/campus-fixture.ts && node tools/launch-fixture.ts",
     "desktop:bench": "npm run sample && electron apps/desktop --scale-wars-test --bench",
+    "desktop:finale": "node tools/finale-fixture.ts && electron apps/desktop --scale-wars-test --finale",
     "desktop:challenges": "electron apps/desktop --scale-wars-test --challenges",
     "desktop:launch": "node tools/launch-fixture.ts && electron apps/desktop --scale-wars-test --launch",
     "desktop:guide": "electron apps/desktop --scale-wars-test --guide",

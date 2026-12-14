@@ -1,9 +1,11 @@
 import { labs } from '../../../content/labs.ts'
+import { expansionMonth } from '../../../content/frontier/race.ts'
+import { finalRules } from '../../../content/frontier/finale.ts'
 import { corpora, productionRules as rules, reviews } from '../../../content/frontier/release.ts'
 import { gain } from '../economy.ts'
 import { cluster } from '../compute.ts'
 import type { Lab, Game } from '../game.ts'
-import { headline, signal, mix, type World } from './race.ts'
+import { ambition, headline, signal, mix, type World } from './race.ts'
 import type { Studio, Run, Review } from './schema.ts'
 export type StudioAction =
   | { type: 'corpus'; choice: number }
@@ -60,6 +62,24 @@ export function outlook(g: World, l = g.labs[g.player]!, run = dataFor(g, l)) {
           : '样本稳定',
   }
 }
+export function targetsLite(g: World, l: Lab) {
+  if (l.id === g.player) return false
+  const aim = ambition(g, l.id)
+  if (!aim.expanding) return false
+  if (aim.route === 2) return g.front.finish.counts[l.id]!.opens < finalRules.editions - 1
+  const missingEfficiency =
+    g.front.clients.ledgers[l.id]!.delivered >= finalRules.invoices * 0.75 &&
+    (g.front.studio.recent[l.id]?.metrics[3] ?? 0) < finalRules.efficiency
+  return l.tier < 4 || (aim.route === 3 && missingEfficiency)
+}
+// A public lightweight release pays the same quality tradeoff for every lab.
+export function freezeLite(g: World, l: Lab) {
+  const r = dataFor(g, l)
+  if (r.lite || r.repair || l.progress < rules.liteThreshold || l.progress >= 100) return false
+  l.progress = 100
+  r.lite = true
+  return true
+}
 export function changeStudio(g: World, action: StudioAction) {
   const l = g.labs[g.player]!,
     r = dataFor(g, l)
@@ -107,16 +127,8 @@ export function changeStudio(g: World, action: StudioAction) {
       l.progress = 99
       return true
     case 'lite':
-      if (
-        r.lite ||
-        r.repair ||
-        l.progress < rules.liteThreshold ||
-        l.progress >= 100 ||
-        !pay(0, '提前冻结轻量版，准备发布')
-      )
-        return false
-      l.progress = 100
-      r.lite = true
+      if (!freezeLite(g, l)) return false
+      headline(g, '提前冻结轻量版，准备发布', l.id, 'science')
       return true
     default:
       return false
@@ -128,17 +140,35 @@ export function studioMonth(g: World) {
   // Rivals invest in the same data, tests and tuning from their own accounts.
   for (const l of g.labs) {
     if (l.id === g.player || l.cash < 30) continue
+    const spec = g.month >= expansionMonth && ambition(g, l.id).expanding
     const r = dataFor(g, l)
     if (!r.corpus && l.progress < rules.lock && l.cash > 45 && l.tier > 0) {
-      const pick = [1, 3, 6].includes(l.id) ? 1 : [0, 5, 8].includes(l.id) ? 2 : 0
+      const pick = spec
+        ? l.tier >= 7
+          ? 1
+          : 0
+        : [1, 3, 6].includes(l.id)
+          ? 1
+          : [0, 5, 8].includes(l.id)
+            ? 2
+            : 0
       l.cash -= corpora[pick]!.cost
       r.corpus = pick
     }
-    if (!r.tested && l.progress >= rules.check && [1, 3, 6, 7].includes(l.id)) {
+    if (
+      !r.tested &&
+      l.progress >= rules.check &&
+      ((spec && l.tier >= 6) || [1, 3, 6, 7].includes(l.id))
+    ) {
       l.cash -= rules.sampleCost
       r.tested = true
     }
-    if (!r.fine && l.progress >= 75 && l.cash > 44 && [0, 1, 3, 5].includes(l.id)) {
+    if (
+      !r.fine &&
+      l.progress >= 75 &&
+      l.cash > 44 &&
+      (spec ? l.tier >= 7 : [0, 1, 3, 5].includes(l.id))
+    ) {
       l.cash -= rules.finishCost
       r.fine = true
     }

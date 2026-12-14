@@ -124,7 +124,8 @@ export function Challenges({
               <Scene item={item} />
               <span>
                 <small>
-                  0{i + 1} · {item.area}
+                  <span>0{i + 1} · </span>
+                  {item.area}
                 </small>
                 <b>{item.name}</b>
                 <Stars value={records[item.id] ?? 0} />
@@ -289,6 +290,7 @@ export function ChallengeStatus({
                   2: '前往人才招募',
                   3: '前往产品运营',
                   14: '前往科技树',
+                  28: '前往决胜路线',
                 }[item.panel]}
             <ArrowRight size={16} />
           </button>

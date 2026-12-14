@@ -1,3 +1,4 @@
+import { newFinish } from './finale.ts'
 import { clientBook } from './markets.ts'
 import { newCrew } from './people.ts'
 import { newStudio } from './release.ts'
@@ -5,6 +6,10 @@ import { newLot } from './supply.ts'
 import { labs } from '../../../content/labs.ts'
 import {
   breakthroughs,
+  ambitions,
+  ambitionsByLab,
+  expansionMonth,
+  expansionPlans,
   maneuvers,
   rivals,
   triggers,
@@ -53,7 +58,8 @@ function challenger(g: Game) {
 }
 export function newFront(g: Game): Frontier {
   return {
-    revision: 6,
+    revision: 7,
+    finish: newFinish(),
     cycles: [],
     clients: clientBook(),
     crew: newCrew(),
@@ -230,6 +236,46 @@ export function breakthroughsThisMonth(g: World) {
   }
 }
 
+function routeOf(g: Game, id: number) {
+  const choices = ambitionsByLab[id]!
+  return choices[mix(g.seed, 841, id) % choices.length]!
+}
+// A seeded business rivalry is visible before either side commits money.
+// There can be a single aggressive bidder or none. It never rotates on reload.
+export function expansionLab(g: Game) {
+  let rank = 0x100000000 / 3,
+    selected = -1
+  for (const l of g.labs) {
+    if (l.id === g.player || routeOf(g, l.id) < 2) continue
+    const score = mix(g.seed, 934, l.id)
+    if (score < rank) {
+      rank = score
+      selected = l.id
+    }
+  }
+  return selected
+}
+export function ambition(g: Game, id: number) {
+  const mode = routeOf(g, id),
+    expanding = mode >= 2 && expansionLab(g) === id
+  const route = expanding && mix(g.seed, 916, id) % 3 === 0 ? 4 : mode
+  return { ...ambitions[route], route, expanding }
+}
+export function expansion(g: Game) {
+  if (!live(g)) return null
+  const id = expansionLab(g)
+  if (id < 0 || g.labs[id]!.cash < 0) return null
+  const plan = ambition(g, id)
+  if (plan.route !== 2 && plan.route !== 3 && plan.route !== 4) return null
+  return { id, month: expansionMonth, name: plan.name, detail: expansionPlans[plan.route] }
+}
+export function pursue(g: World, l: Lab) {
+  const aim = ambition(g, l.id)
+  if (l.cash < (aim.expanding ? 36 : 30) || l.project || (!aim.expanding && (g.month + l.id) % 5)) return
+  const target = aim.targets.find((k) => !l.known.includes(k))
+  const project = target && pathway(l, byId.get(target)!)[0]
+  if (project) begin(g, l, project, aim.expanding || aim.route === 2 ? 2 : aim.route === 3 ? 3 : 1)
+}
 export function priorityResearch(g: World, l: Lab) {
   if (l.project || l.cash < 24 || l.cash < 0) return
   const goal = rivals[l.id]!.tech

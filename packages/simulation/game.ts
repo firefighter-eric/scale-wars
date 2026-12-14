@@ -1,8 +1,13 @@
+import { expansionMonth } from '../../content/frontier/race.ts'
+import { finalRules } from '../../content/frontier/finale.ts'
+import { actFinal, advanceFinal, decide, recordPublication, type EndAction } from './frontier/finale.ts'
 import { actIndustry, industryMonth, type IndustryAction } from './frontier/cycles.ts'
 import { clientsMonth, delivery, tradeClient, type ClientAction } from './frontier/markets.ts'
 import { actCrew, crewMonth, respondToRelease, syncCrew, type CrewAction } from './frontier/people.ts'
 import {
   changeStudio,
+  freezeLite,
+  targetsLite,
   studioMonth,
   dataFor,
   grade,
@@ -16,6 +21,9 @@ import {
   type RaceAction,
   newFront,
   openingRival,
+  ambition,
+  expansion,
+  pursue,
   headline,
   signal,
   commit,
@@ -138,6 +146,7 @@ export type Game = {
 }
 export type Training = Pick<Lab, 'plan' | 'track' | 'allocation'>
 export type Action =
+  | EndAction
   | IndustryAction
   | ClientAction
   | CrewAction
@@ -254,28 +263,43 @@ function release(g: Game, l: Lab, open: boolean) {
   )
   if (live(g) && review) {
     publishReport(g, l, review)
+    recordPublication(g, review)
     respondToRelease(g, l, open)
     firstLaunch(g, l)
   }
-  if (!g.end && l.score >= victory.score) g.end = { winner: l.id, reason: '率先发布 AGI 模型' }
+  if (!live(g) && !g.end && l.score >= victory.score)
+    g.end = { winner: l.id, reason: '率先发布 AGI 模型' }
 }
 
+function serviceAllocation(g: World, l: Lab, route: number) {
+  let train = l.tier >= 5 ? 40 : 62
+  if (route === 4 && l.tier >= 4) train = 15
+  if (route === 2) train = g.front.finish.counts[l.id]!.opens >= finalRules.editions ? 12 : 65
+  return l.cash < 34 ? Math.min(32, train) : train
+}
 // Rivals use their own runway, the shared market and their chosen specialization.
 function rival(g: Game, l: Lab, pressure: boolean) {
+  const plan = live(g) && g.month >= expansionMonth ? ambition(g, l.id) : null
+  const reserve = plan?.expanding ? (plan.route === 2 ? 0 : 21) : 24
+  if (plan?.expanding && live(g) && targetsLite(g, l)) freezeLite(g, l)
   if (l.progress >= 100)
     release(
       g,
       l,
       (l.id === 8 && live(g) && g.front.tactics[8]!.until > g.month) ||
-        (([5, 8, 4].includes(l.id) || pressure) && l.cash > 24),
+        ((plan?.expanding || plan?.route === 2 || [5, 8, 4].includes(l.id) || pressure) &&
+          l.cash > reserve),
     )
-  if (l.cash < 12 && l.funding < financing.max) {
+  if (l.cash < (plan?.expanding && l.funding < 1 ? 26 : 12) && l.funding < financing.max) {
     l.funding++
     l.cash += financing.amount
   }
   const invest =
     (g.month + l.id * 2) % (pressure ? competition.pressurePeriod : competition.investmentPeriod) === 0
-  if (invest && l.cash > 44) {
+  if (plan?.expanding && installed(l) < 1024 && l.cash > 49) {
+    const item = suggestBuild(g, l, true)
+    if (item) placeOrder(g, l, item)
+  } else if (!plan?.expanding && invest && l.cash > 44) {
     if (([1, 3, 6].includes(l.id) && l.team < 42) || installed(l) > l.team * 12) {
       l.cash -= talentCost(l)
       l.team += recruitment.teamGroup
@@ -286,13 +310,52 @@ function rival(g: Game, l: Lab, pressure: boolean) {
   }
   l.facility.mode =
     l.cash < 20 || cluster({ ...l, facility: { ...l.facility, mode: 1 } }).ratio < 0.82 ? 0 : 1
-  if (l.progress === 0) l.track = [3, 1].includes(l.id) ? 1 : [4, 7].includes(l.id) ? 2 : 0
+  if (l.progress === 0)
+    l.track = plan?.track ?? ([3, 1].includes(l.id) ? 1 : [4, 7].includes(l.id) ? 2 : 0)
   l.allocation = l.cash < 24 ? 35 : l.cash > 68 ? 75 : 60
   l.price = l.cash < 18 ? 2 : pressure || [7, 4].includes(l.id) ? 0 : 1
-  opponentResearch(g, l, pressure)
+  if (plan && live(g)) {
+    if (plan.expanding || plan.route === 3) l.price = 0
+    pursue(g, l)
+  } else opponentResearch(g, l, pressure)
   if (l.progress === 0) l.plan = -1
   if (pressure) l.allocation = Math.min(l.allocation, competition.pressureAllocation)
-  if (live(g)) posture(g, l)
+  if (live(g)) {
+    posture(g, l)
+    if (plan?.expanding) {
+      l.allocation = serviceAllocation(g, l, plan.route)
+      return
+    }
+    const record = g.front.finish.counts[l.id]!
+    const clients = g.front.clients.ledgers[l.id]!
+    if (
+      record.opens >= finalRules.editions &&
+      l.known.includes('tools') &&
+      g.front.studio.recent[l.id]?.open &&
+      l.score < finalRules.score
+    ) {
+      // Shift from training to serving users. Compare the same three previews available to the player.
+      l.allocation = 15
+      let best = -Infinity,
+        chosen = l.price
+      for (let price = 0; price < prices.length; price++) {
+        l.price = price
+        const view = market(g)[l.id]!,
+          value = view.share + delivery(g, l).income * 1.7
+        if (value > best) {
+          best = value
+          chosen = price
+        }
+      }
+      l.price = chosen
+    } else if (
+      clients.delivered >= finalRules.invoices * 0.75 &&
+      (g.front.studio.recent[l.id]?.metrics[3] ?? 0) >= finalRules.efficiency
+    ) {
+      l.price = 0
+      l.allocation = 24
+    }
+  }
 }
 
 function checkMarket(g: Game) {
@@ -320,6 +383,7 @@ function advance(g: Game) {
   if (me.progress >= 100) return
   const data = market(g)
   const settled = live(g) ? g.labs.map((l) => delivery(g, l)) : null
+  if (live(g) && settled) advanceFinal(g, data, settled)
   g.history = [...g.history, snapshot(g, data)]
   g.month++
   for (const chip of chipIds) {
@@ -372,6 +436,18 @@ function advance(g: Game) {
   peopleMonth(g, (text, id) => report(g, text, id, 'talent'))
   if (live(g)) {
     crewMonth(g)
+    if (g.month === expansionMonth - 3 || g.month === expansionMonth) {
+      const plan = expansion(g)
+      if (plan)
+        headline(
+          g,
+          labs[plan.id]!.name +
+            (g.month < expansionMonth ? ' 将在三个月后扩张 · ' : ' 启动扩张 · ') +
+            plan.name,
+          plan.id,
+          'economy',
+        )
+    }
     counter(g)
   }
   const threat = data.findIndex((m) => m.share >= 30)
@@ -383,8 +459,10 @@ function advance(g: Game) {
     if (l.id !== g.player && l.cash >= 0) rival(g, l, threat >= 0 && threat !== l.id)
     if (g.end) return
   }
-  if (live(g)) industryMonth(g)
-  checkMarket(g)
+  if (live(g)) {
+    industryMonth(g)
+    decide(g, data)
+  } else checkMarket(g)
   if (g.end) return
   if (g.month >= limit) {
     const leader = g.labs
@@ -423,6 +501,10 @@ export function step(state: Game, action: Action): Game {
   const l = g.labs[g.player]!
   if (live(g) && g.front.studio.receipt) g.front.studio.receipt = false
   switch (action.type) {
+    case 'goal':
+    case 'final':
+      if (!live(g) || !actFinal(g, action)) return state
+      break
     case 'respond':
       if (!live(g) || !actIndustry(g, action.plan)) return state
       break

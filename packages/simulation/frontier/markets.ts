@@ -1,8 +1,9 @@
 import { territories, sectors, deals, clientRules as rules } from '../../../content/frontier/markets.ts'
-import { labs } from '../../../content/labs.ts'
+import { expansionMonth } from '../../../content/frontier/race.ts'
+import { labs, prices } from '../../../content/labs.ts'
 import { cluster } from '../compute.ts'
 import type { Lab, Game } from '../game.ts'
-import { headline, mix, signal, type World } from './race.ts'
+import { expansionLab, headline, mix, signal, type World } from './race.ts'
 import type { Account, Clients, Pitch } from './schema.ts'
 export type ClientAction =
   { type: 'office'; area: number } | { type: 'pitch'; area: number; deal: number }
@@ -154,12 +155,59 @@ export function audience(g: World, weights: number[], service: ReturnType<typeof
     const pool = regional.reduce((a, b) => a + b, 0) || 1
     for (const i of next.keys()) next[i]! += (0.46 * regional[i]!) / pool / territories.length
   }
-  return next
+  return distribute(
+    next,
+    g.labs.map((l) => capacity(g, l, service[l.id])),
+  )
+}
+// Existing clients count as served users. Their inference cannot be sold again
+// to new customers. A lower price brings larger requests per paying user.
+export function capacity(g: World, l: Lab, bill = delivery(g, l)) {
+  if (g.month < rules.first) return 1
+  const audience = rules.baseDemand + g.month * rules.monthlyDemand
+  const accounts = bill.rows.reduce(
+    (n, row) => n + (row.issue ? 0 : row.c.deal === 1 ? 0.021 : 0.014),
+    0,
+  )
+  return accounts + bill.spare / (audience * prices[l.price]!.demand)
+}
+// Saturated operators give way to the rest in proportion to unmet demand.
+// In a global shortage share still measures the audience actually served.
+export function distribute(demand: number[], caps: number[]) {
+  const result = demand.map(() => 0)
+  let free = demand.map((_, i) => i).filter((i) => demand[i]! > 0 && caps[i]! > 0)
+  const volume = Math.min(
+    1,
+    free.reduce((s, i) => s + caps[i]!, 0),
+  )
+  if (volume === 0) return result
+  let left = volume
+  while (free.length && left > 0) {
+    const total = free.reduce((s, i) => s + demand[i]!, 0)
+    const clipped = free.filter((i) => (demand[i]! / total) * left > caps[i]!)
+    if (!clipped.length) {
+      for (const i of free) result[i] = (demand[i]! / total) * left
+      break
+    }
+    for (const i of clipped) {
+      result[i] = caps[i]!
+      left -= caps[i]!
+    }
+    free = free.filter((i) => !clipped.includes(i))
+  }
+  return result.map((n) => Math.min(1, n / volume))
 }
 function competitors(g: World, due: number) {
   const choices = areas(g.seed, due)
+  const expanding = g.month >= expansionMonth ? expansionLab(g) : -1
   for (const l of g.labs) {
-    if (l.id === g.player || l.cash < 21 || ownPitch(g, l.id) || mix(g.seed, due + 62, l.id) % 5 === 0)
+    const specialist = l.id === expanding
+    if (
+      l.id === g.player ||
+      l.cash < 21 ||
+      ownPitch(g, l.id) ||
+      (!specialist && mix(g.seed, due + 62, l.id) % 5 === 0)
+    )
       continue
     const targets = choices
       .map((area) => {
@@ -167,14 +215,19 @@ function competitors(g: World, due: number) {
         return quotePitch(g, { area, lab: l.id, deal }, due)
       })
       .sort((a, b) => Number(!!a.issue) - Number(!!b.issue) || b.score - a.score)
+    if (specialist) {
+      const gap = (row: (typeof targets)[number]) =>
+        row.issue ? -999 : row.score - (offers(g, row.p.area, due).find((r) => !r.issue)?.score ?? 0)
+      targets.sort((a, b) => gap(b) - gap(a))
+    }
     const best = targets[0]!
     if (best.issue) continue
     const offices = g.front.clients.offices[l.id]!
     if (
       !best.factors.office &&
-      l.cash > 64 &&
+      l.cash > (specialist ? 45 : 64) &&
       offices.length < rules.routeCap &&
-      mix(g.seed, due, l.id) % 4 === 0
+      (specialist || mix(g.seed, due, l.id) % 4 === 0)
     ) {
       offices.push(best.p.area)
       l.cash -= rules.office

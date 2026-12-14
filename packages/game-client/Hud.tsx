@@ -1,3 +1,4 @@
+import { paths } from '../../content/frontier/finale.ts'
 import { live } from '../simulation/frontier/race.ts'
 import { RaceTicket } from '../ui/frontier/RaceDesk.tsx'
 import type { Challenge } from '../../content/challenges.ts'
@@ -117,6 +118,9 @@ export function Hud({
   const me = game.labs[game.player]!
   const lab = labs[game.player]!
   const finance = stats[game.player]!
+  const final = game.front?.finish,
+    focus = final?.focus ?? 0,
+    goal = paths[focus]!
   const rank = 1 + game.labs.filter((l) => l.cash >= 0 && l.score > me.score).length
   const left = rate(me) > 0 ? monthsToRelease(me) : null
   const resources = [
@@ -297,13 +301,21 @@ export function Hud({
         </header>
         <div className="mission glass">
           <button
-            onClick={() => show(7)}
+            onClick={() => show(game.front && !challenge ? 28 : 7)}
             aria-label={challenge ? '挑战进度' : '竞赛目标'}
-            title={challenge ? '查看挑战目标和进度' : '竞赛目标'}
+            title={
+              challenge ? '查看挑战目标和进度' : game.front ? '四条决胜路线与终局行动 (V)' : '竞赛目标'
+            }
           >
             {challenge ? <Flag size={16} /> : <Target size={17} />}
-            <span>{challenge?.name ?? (game.front ? '竞赛指南' : 'AGI 竞赛')}</span>
-            <b>{result ? '剩 ' + result.left + ' 月' : me.score + '/100'}</b>
+            <span>{challenge?.name ?? (game.front ? goal.name : 'AGI 竞赛')}</span>
+            <b>
+              {result
+                ? '剩 ' + result.left + ' 月'
+                : final && (focus !== 0 || me.score >= 100)
+                  ? final.counts[me.id]!.points[focus] + '/' + goal.need
+                  : me.score + '/100'}
+            </b>
           </button>
           <button onClick={() => show(13)} aria-label="实验室排名">
             <Trophy size={16} />
@@ -350,7 +362,12 @@ export function Hud({
             </button>
           )}
         </div>
-        {live(game) && !world && !modal && tip?.kind !== 'urgent' && !(award && prefs.tips) ? (
+        {live(game) &&
+        !challenge &&
+        !world &&
+        !modal &&
+        tip?.kind !== 'urgent' &&
+        !(award && prefs.tips) ? (
           <RaceTicket game={game} go={show} />
         ) : result && !world && !modal && tip?.kind !== 'urgent' ? (
           <button

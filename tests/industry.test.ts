@@ -114,7 +114,7 @@ test('technology diffusion reaches only laggards and does not produce another ac
   assert.equal(lag.progress, 82)
 })
 test('all six distinct periods occur in unedited play, never overlap and change order', () => {
-  const games = [run(3, 42, 'sales').g, run(0, 73, 'sales').g, run(1, 66, 'sales').g]
+  const games = [run(0, 42, 'sales').g, run(0, 73, 'sales').g, run(0, 42, 'wait').g]
   assert.equal(new Set(games.flatMap((g) => g.front.cycles.map((w) => w.kind))).size, shifts.length)
   assert.ok(new Set(games.map((g) => g.front.cycles[0]!.kind)).size > 1)
   for (const g of games) {

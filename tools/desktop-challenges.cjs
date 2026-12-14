@@ -30,6 +30,8 @@ module.exports = async ({ win, click, js, until, shot, origin }) => {
     [965, 600],
     [1160, 650],
     [1280, 720],
+    [1366, 768],
+    [1536, 864],
     [1440, 900],
   ]
   const issues = []
@@ -130,7 +132,7 @@ module.exports = async ({ win, click, js, until, shot, origin }) => {
   await click('.challengeTarget')
   await measure('menu', true, true)
   if (process.argv.includes('--layout')) {
-    for (const id of ['power', 'moe', 'market', 'launch']) {
+    for (const id of ['power', 'moe', 'market', 'launch', 'duel']) {
       await select(id)
       await measure('menu-' + id, false, true)
     }
@@ -139,7 +141,7 @@ module.exports = async ({ win, click, js, until, shot, origin }) => {
     console.log('Layout and frame QA passed')
     return
   }
-  for (const id of ['power', 'moe', 'market', 'launch']) {
+  for (const id of ['power', 'moe', 'market', 'launch', 'duel']) {
     await select(id)
     await shot('challenge-' + id)
   }
@@ -173,7 +175,7 @@ module.exports = async ({ win, click, js, until, shot, origin }) => {
   await read('.challengeGoals', 'Mistral AI')
   await shot('challenge-miss')
   await click('.chooseChallenge')
-  await read('.challengeList', '3 / 15')
+  await read('.challengeList', '3 / 18')
   await start('power')
   await click('.modeRow button:first-child')
   await close()
@@ -248,7 +250,7 @@ module.exports = async ({ win, click, js, until, shot, origin }) => {
   await read('.stepMonth', '2017.02')
   await win.loadURL(origin + '/?challenge=launch')
   await loaded('.challengeIndex')
-  await read('.challengeList', '15 / 15')
+  await read('.challengeList', '15 / 18')
   await read('.challengeIntro', '最后的发布')
   await shot('challenge-all')
   await close()
@@ -262,5 +264,7 @@ module.exports = async ({ win, click, js, until, shot, origin }) => {
   await read('.currentLab', 'OpenAI')
   assert.equal(await state(), original)
   assert.deepEqual(issues, [])
-  console.log('Five challenges, 15 stars, replay, failure, interrupted practice and reload passed')
+  console.log(
+    'Five classic challenges, 15 stars, replay, failure, interrupted practice and reload passed',
+  )
 }

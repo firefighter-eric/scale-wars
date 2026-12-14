@@ -1,7 +1,10 @@
 import { labs } from '../../content/labs.ts'
 import { installed } from './compute.ts'
 import { staff } from './talent.ts'
-import { estimatedScore } from './frontier/release.ts'
+import { expansionMonth } from '../../content/frontier/race.ts'
+import { productionRules } from '../../content/frontier/release.ts'
+import { live } from './frontier/race.ts'
+import { outlook, dataFor, targetsLite, estimatedScore } from './frontier/release.ts'
 import { limit, market, snapshot, stamp, type Game, type Lab } from './game.ts'
 import { monthsToRelease } from './outlook.ts'
 
@@ -55,7 +58,19 @@ export function reports(g: Game, scope: Source, watched: number | null, text = '
 export function releaseProjection(g: Game, l: Lab) {
   if (l.cash < 0 || g.end) return null
   // A rival pushed above 100% by a release still has to wait for the next settlement.
-  const months = Math.max(l.id === g.player ? 0 : 1, monthsToRelease(l))
+  const normal = Math.max(l.id === g.player ? 0 : 1, monthsToRelease(l))
+  if (live(g) && targetsLite(g, l)) {
+    const months = Math.max(
+      1,
+      expansionMonth - g.month,
+      monthsToRelease(l, productionRules.liteThreshold),
+    )
+    if (months < normal && g.month + months <= limit) {
+      const score = outlook(g, l, { ...dataFor(g, l), lite: true }).basis
+      return { months, due: g.month + months, score, lite: true }
+    }
+  }
+  const months = normal
   const due = g.month + months
   // At the ten-year cutoff rivals can release before scoring. The player cannot take another action.
   if (due > limit || (due === limit && l.id === g.player)) return null
@@ -86,6 +101,7 @@ export function racePlan(g: Game, other: number) {
   return null
 }
 export function hasReleased(g: Game, id: number) {
+  if (g.front) return g.front.studio.recent[id]?.month === g.month
   return g.news.some((n) => n.month === g.month && n.id === id && n.kind === 'release')
 }
 export function watchTriggered(prev: Game, g: Game, watch: number | null) {

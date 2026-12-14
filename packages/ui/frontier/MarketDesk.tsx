@@ -1,3 +1,4 @@
+import { expansion } from '../../simulation/frontier/race.ts'
 import { useEffect, useState, type CSSProperties } from 'react'
 import {
   Building2,
@@ -14,6 +15,7 @@ import { labs, prices } from '../../../content/labs.ts'
 import { byId } from '../../../content/tech.ts'
 import {
   areas,
+  capacity,
   delivery,
   nextFor,
   nextRound,
@@ -162,7 +164,16 @@ export function DeliveryWarning({ game: g, draft }: { game: Game; draft: Lab }) 
   if (!live(g)) return null
   const bill = delivery(g, draft)
   const lost = bill.rows.filter((r) => r.issue)
-  if (!lost.length) return null
+  if (!lost.length) {
+    if (g.month < rules.first) return null
+    const covered = capacity(g, draft, bill)
+    return (
+      <p className="capacityNote">
+        交付后剩余 {Math.floor(bill.spare)} 张等效推理卡，按全球需求约可覆盖{' '}
+        {Math.min(100, covered * 100).toFixed(1)}%。低价需要更多容量。
+      </p>
+    )
+  }
   return (
     <p className="warningText clientWarning">
       <TriangleAlert size={15} />
@@ -245,6 +256,7 @@ export function MarketDesk(props: DeskProps & { initial?: number }) {
   const loc = territories[idx]!,
     next = nextFor(g, idx),
     s = sectors[next.sector]!
+  const rivalPlan = expansion(g)
   const current = cl.active.find((c) => c.area === idx)
   const office = cl.offices[me.id]!.includes(idx)
   const open = next.due === due && due < 120
@@ -279,6 +291,18 @@ export function MarketDesk(props: DeskProps & { initial?: number }) {
         index={tab}
         select={select}
       />
+      {tab === 0 && rivalPlan && g.month >= rivalPlan.month - 3 && g.month <= rivalPlan.month + 4 && (
+        <button className="expandAlert" onClick={() => inspect(rivalPlan.id)}>
+          <span>
+            <b>
+              {labs[rivalPlan.id]!.name} · {stamp(rivalPlan.month)}{' '}
+              {g.month < rivalPlan.month ? '将扩张' : '起扩张'}
+            </b>
+            <small>{rivalPlan.detail}</small>
+          </span>
+          <ChevronRight size={17} />
+        </button>
+      )}
       {tab === 1 ? (
         <Portfolio {...props} />
       ) : tab === 2 ? (
@@ -317,6 +341,7 @@ export function MarketDesk(props: DeskProps & { initial?: number }) {
                   focus(i)
                   confirm(false)
                 }}
+                data-area={i}
                 aria-pressed={idx === i}
               >
                 <b>{region.name}</b>

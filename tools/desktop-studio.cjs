@@ -48,10 +48,17 @@ module.exports = async ({ win, click, js, until, shot, origin }) => {
   await click('.pressArchive')
   await snap('archive')
   await close()
+  let forecast = false
   for (let i = 0; i < 36 && !(await exists('.publishNow')); i++) {
     if (await exists('.eventReview')) await click('[data-choice="0"]')
-    else await click('.stepMonth')
+    else if (await exists('.cycleDesk')) {
+      assert.equal(forecast, false)
+      assert.match(await js("document.querySelector('.cycleDesk .edition').textContent"), /对话热潮/)
+      forecast = true
+      await close()
+    } else await click('.stepMonth')
   }
+  assert.ok(forecast)
   await click('.defer')
   await click('.stepMonth')
   await until("!!document.querySelector('.publishNow')")

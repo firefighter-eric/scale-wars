@@ -1,3 +1,4 @@
+import { newFinish, validFinish } from './frontier/finale.ts'
 import { validCycles } from './frontier/cycles.ts'
 import { clientBook, validClients } from './frontier/markets.ts'
 import { newCrew, validCrew } from './frontier/people.ts'
@@ -220,6 +221,10 @@ export function restore(raw: string | null): Game {
     data.front.cycles = []
     data.front.revision = 6
   }
+  if (data.version === 9 && data.front?.revision === 6) {
+    data.front.finish = newFinish(data.player, data.front.studio)
+    data.front.revision = 7
+  }
   const g: Game = schema.parse(data)
   if (
     new Set(g.awards.map((a) => a.id)).size !== g.awards.length ||
@@ -306,7 +311,8 @@ export function restore(raw: string | null): Game {
         !validStudio(g) ||
         !validCrew(g) ||
         !validClients(g) ||
-        !validCycles(g)))
+        !validCycles(g) ||
+        !validFinish(g)))
   )
     throw Error('全球竞赛记录不兼容')
   if (migrateAwards) recordMedals(g)

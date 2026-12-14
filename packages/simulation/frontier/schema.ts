@@ -107,8 +107,35 @@ const wave = z.object({
   catchup: z.array(id).check(z.maxLength(labs.length)),
 })
 export type Wave = z.infer<typeof wave>
+const move = z.object({
+  kind: whole(2),
+  lab: id,
+  target: id,
+  at: date,
+  metric: whole(4),
+  bar: whole(100),
+  closed: z.boolean(),
+})
+const finish = z.object({
+  start: z.nullable(z.object({ id, month: date, kind: whole(3) })),
+  counts: z
+    .array(
+      z.object({
+        opens: date,
+        points: z.array(whole(14)).check(z.length(4)),
+        peak: z.array(whole(14)).check(z.length(4)),
+      }),
+    )
+    .check(z.length(labs.length)),
+  moves: z.array(move).check(z.maxLength(labs.length)),
+  focus: whole(3),
+  result: z.nullable(whole(4)),
+})
+export type Finish = z.infer<typeof finish>
+export type FinalMove = z.infer<typeof move>
 export const frontSchema = z.object({
-  revision: z.literal(6),
+  revision: z.literal(7),
+  finish,
   cycles: z.array(wave).check(z.maxLength(shifts.length)),
   clients,
   crew,
