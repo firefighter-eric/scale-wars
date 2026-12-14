@@ -191,7 +191,11 @@ const interests: Specialty[] = [
 ]
 function recruitRival(g: Game, report: Report) {
   const employed = g.labs.reduce((total, l) => total + l.leads.length, 0)
-  if (employed + g.hiring.bids.length >= experts.length - rules.list - 1) return
+  if (
+    employed + (g.front?.crew.startups.length ?? 0) + g.hiring.bids.length >=
+    experts.length - rules.list - 1
+  )
+    return
   const rivals = g.labs.filter(
     (l) =>
       l.id !== g.player && l.cash > 54 && l.leads.length < (l.cash > 115 ? 2 : 1) && !myBid(g, l.id),
@@ -244,7 +248,12 @@ function closeMarket(g: Game, report: Report) {
       if (b.id === id && b.lab !== l.id && g.labs[b.lab]!.cash >= 0) g.labs[b.lab]!.cash += fee(b)
   }
   const employed = g.labs.flatMap((l) => l.leads.map((c) => c.id))
-  g.hiring = hiring(g.seed, g.month, employed, pool)
+  g.hiring = hiring(
+    g.seed,
+    g.month,
+    [...employed, ...(g.front?.crew.startups.map((s) => s.id) ?? [])],
+    pool,
+  )
 }
 
 // Training can finish on the last month of a contract. Renewal and bidding are separate decisions.

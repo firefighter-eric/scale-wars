@@ -30,6 +30,15 @@ export function run(player: number, seed: number, policy: Policy, verify = false
       act({ type: 'choose', value: g.event === 0 && me.cash >= 25 ? 1 : g.event === 2 ? 1 : 0 })
       continue
     }
+    const poach = g.front.crew.incoming
+    if (policy !== 'wait' && poach) {
+      const term = me.leads.find((c) => c.id === poach.id)!.left
+      act({
+        type: 'retain',
+        method: me.cash >= poach.price + 28 ? 'match' : term > 6 && g.month < 114 ? 'promise' : 'leave',
+      })
+      continue
+    }
     if (me.progress >= 100 && labsFirst && me.cash > 18 && !dataFor(g).repair) {
       if (!dataFor(g).tested) act({ type: 'blind-test' })
       if (live(g) && outlook(g).signal === '盲测发现异常' && g.month < 119) {

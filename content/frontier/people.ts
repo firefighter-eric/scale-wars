@@ -1,0 +1,40 @@
+// These fictional professionals are original game characters, independent of lab brands.
+export const motives = [
+  { title: '开放共享', want: '开源一次模型', voice: '我想让实验室以外的人也能复现我们的成果。' },
+  { title: '产品落地', want: '商业发布一次', voice: '我在意客户能否用上它，也在意团队能不能靠它生存。' },
+  { title: '学术突破', want: '完成一项研究', voice: '给团队一个完成实验的机会，我就留下。' },
+  { title: '培养新人', want: '净增至少 4 名研究员', voice: '我的目标是带出一支可以独立工作的队伍。' },
+] as const
+export const aspirations: Record<string, number> = {
+  lan: 2,
+  kai: 1,
+  xia: 0,
+  rui: 3,
+  ifa: 0,
+  noe: 2,
+  he: 1,
+  ria: 3,
+  yin: 0,
+  xu: 1,
+  june: 1,
+  leo: 2,
+  rae: 2,
+  du: 3,
+  ava: 0,
+  wen: 1,
+  sol: 3,
+  lin: 0,
+}
+export const talentRules = {
+  window: 2,
+  promise: 6,
+  hold: 8,
+  cool: 9,
+  collab: 6,
+  collabFee: 4,
+  privateFund: 5,
+  venture: 8,
+  dividend: 11,
+  raise: 5,
+  tenure: 4,
+}

@@ -1,3 +1,4 @@
+import { newCrew } from './people.ts'
 import { newStudio } from './release.ts'
 import { newLot } from './supply.ts'
 import { labs } from '../../../content/labs.ts'
@@ -51,7 +52,8 @@ function challenger(g: Game) {
 }
 export function newFront(g: Game): Frontier {
   return {
-    revision: 3,
+    revision: 4,
+    crew: newCrew(),
     studio: newStudio(),
     supply: newLot(g.seed, g.month),
     rival: challenger(g),

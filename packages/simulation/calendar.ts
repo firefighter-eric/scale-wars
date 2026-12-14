@@ -21,7 +21,7 @@ export type CalendarEntry = {
   | { kind: 'science'; tech: string }
   | { kind: 'team'; person?: string }
   | { kind: 'peer'; lab: number }
-  | { kind: 'supply' | 'plant' | 'lease' | 'capital' | 'model' | 'finish' }
+  | { kind: 'crew' | 'supply' | 'plant' | 'lease' | 'capital' | 'model' | 'finish' }
 )
 
 export const horizon = (g: Game) => Math.min(g.month + 12, limit)
@@ -40,6 +40,35 @@ export function calendar(g: Game, watch: number | null = null): CalendarEntry[] 
   }
 
   if (g.front) {
+    const crew = g.front.crew
+    if (crew.incoming)
+      add({
+        month: crew.incoming.due,
+        kind: 'crew',
+        title: expert(crew.incoming.id).name + ' 的去留',
+        note: '须提前一个月挽留，否则接受外部邀约。',
+      })
+    if (crew.search)
+      add({
+        month: crew.search.due,
+        kind: 'crew',
+        title: expert(crew.search.id).name + ' 答复邀约',
+        note: '需为对方保留席位。',
+      })
+    for (const p of crew.promises)
+      add({
+        month: p.due,
+        kind: 'crew',
+        title: expert(p.id).name + ' 的承诺到期',
+        note: '请提前检查进展。失约可能带走研究员。',
+      })
+    for (const s of crew.startups)
+      add({
+        month: s.until,
+        kind: 'crew',
+        title: expert(s.id).name + ' 创业结算',
+        note: s.backed ? '孵化投资到期，收取分红。' : '重新进入人才市场。',
+      })
     const lot = g.front.supply
     if (isOpen(lot))
       add({

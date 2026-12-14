@@ -1,0 +1,56 @@
+.people .peopleLink {
+  margin: 12px 24px 0;
+  width: calc(100% - 48px);
+}
+.crewDesk .frontHero {
+  padding: 10px 15px 10px 10px;
+  gap: 12px;
+}
+.bio {
+  display: grid;
+  gap: 10px;
+}
+.crewDesk .portrait {
+  flex: none;
+  display: block;
+  height: 105px;
+  width: 102px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.crewDesk .portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rosterList {
+  max-height: 42dvh;
+  overflow: auto;
+}
+.crewDesk .rosterList .portrait {
+  width: 44px;
+  height: 44px;
+}
+.rosterList button[aria-pressed='true'] {
+  background: var(--mist);
+  box-shadow: inset 3px 0 var(--gain);
+}
+@media (max-width: 710px) {
+  .people .peopleLink {
+    margin: 9px 12px 0;
+    width: calc(100% - 24px);
+  }
+  .crewDesk .frontHero {
+    padding: 10px;
+  }
+  .crewDesk .portrait {
+    height: 78px;
+    width: 75px;
+  }
+  .rosterList {
+    max-height: 154px;
+  }
+  .crewDesk .frontHero h2 {
+    font-size: 17px;
+  }
+}

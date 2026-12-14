@@ -1,3 +1,4 @@
+import { expert } from '../../simulation/talent.ts'
 import { SupplyLink } from './SupplyDesk.tsx'
 import { useState, type ReactNode } from 'react'
 import {
@@ -55,6 +56,20 @@ export function RaceTicket({ game: g, go }: { game: World; go: (p: number) => vo
   const p = g.front.response
   const lead = g.front.firsts.at(-1)
   const won = lead?.id === g.player && g.month - lead.month < 2
+  const offer = g.front.crew.incoming
+  if (offer)
+    return (
+      <button className="headsUp glass raceTicket" aria-label="人才争夺" onClick={() => go(25)}>
+        <Flag size={17} />
+        <span>
+          <b>{expert(offer.id).name} 收到邀约</b>
+          <small>
+            还剩 {offer.due - g.month} 个月 · {label(offer.lab)}
+          </small>
+        </span>
+        <ChevronRight size={15} />
+      </button>
+    )
   return (
     <button
       className="headsUp glass raceTicket"

@@ -1,3 +1,4 @@
+import { newCrew, validCrew } from './frontier/people.ts'
 import { newStudio, validStudio } from './frontier/release.ts'
 import { newLot, validSupply } from './frontier/supply.ts'
 import { frontSchema } from './frontier/schema.ts'
@@ -205,6 +206,10 @@ export function restore(raw: string | null): Game {
     data.front.studio = newStudio()
     data.front.revision = 3
   }
+  if (data.version === 9 && data.front?.revision === 3) {
+    data.front.crew = newCrew()
+    data.front.revision = 4
+  }
   const g: Game = schema.parse(data)
   if (
     new Set(g.awards.map((a) => a.id)).size !== g.awards.length ||
@@ -234,9 +239,10 @@ export function restore(raw: string | null): Game {
     throw Error('月度记录不兼容')
   const { pool, bids } = g.hiring
   const signed = g.labs.flatMap((l) => l.leads)
-  const identities = [...pool, ...signed.map((c) => c.id)]
+  const excluded = g.front?.crew.startups.map((s) => s.id) ?? []
+  const identities = [...pool, ...signed.map((c) => c.id), ...excluded]
   if (
-    pool.length !== Math.min(recruitment.list, expertById.size - signed.length) ||
+    pool.length !== Math.min(recruitment.list, expertById.size - signed.length - excluded.length) ||
     new Set(identities).size !== identities.length ||
     new Set(bids.map((b) => b.lab)).size !== bids.length ||
     bids.some((b) => !pool.includes(b.id) || g.labs[b.lab]!.leads.length >= recruitment.slots) ||
@@ -284,7 +290,7 @@ export function restore(raw: string | null): Game {
     throw Error('存档数据不兼容')
   if (
     (g.version === 9) !== live(g) ||
-    (live(g) && (!validRace(g) || !validSupply(g) || !validStudio(g)))
+    (live(g) && (!validRace(g) || !validSupply(g) || !validStudio(g) || !validCrew(g)))
   )
     throw Error('全球竞赛记录不兼容')
   if (migrateAwards) recordMedals(g)

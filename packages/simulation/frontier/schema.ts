@@ -1,6 +1,7 @@
 import { z } from 'zod/mini'
 import { chips, type Chip } from '../../../content/compute.ts'
 import { supplyRules } from '../../../content/frontier/supply.ts'
+import { experts, expertById } from '../../../content/talent.ts'
 import { labs } from '../../../content/labs.ts'
 import { breakthroughs, maneuvers, triggers } from '../../../content/frontier/race.ts'
 export const whole = (max: number, min = 0) => z.int().check(z.minimum(min), z.maximum(max))
@@ -61,8 +62,29 @@ const studio = z.object({
 export type Review = z.infer<typeof review>
 export type Run = z.infer<typeof run>
 export type Studio = z.infer<typeof studio>
+const expert = z.string().check(z.refine((id) => expertById.has(id)))
+const approach = z.object({ id: expert, lab: id, price: whole(50, 1), due: whole(122, 1) })
+const crew = z.object({
+  careers: z
+    .array(z.object({ trust: whole(100), influence: whole(100), protected: whole(132), lastMove: date }))
+    .check(z.length(experts.length)),
+  incoming: z.nullable(approach),
+  search: z.nullable(
+    z.object({ id: expert, lab: id, price: whole(50, 1), due: whole(122, 1), premium: whole(2) }),
+  ),
+  promises: z
+    .array(z.object({ id: expert, due: whole(126), baseline: whole(100000) }))
+    .check(z.maxLength(3)),
+  pair: z.nullable(z.object({ a: expert, b: expert, until: whole(126) })),
+  startups: z
+    .array(z.object({ id: expert, until: whole(128), backed: z.boolean(), count: whole(8) }))
+    .check(z.maxLength(experts.length)),
+  cool: whole(132),
+})
+export type Crew = z.infer<typeof crew>
 export const frontSchema = z.object({
-  revision: z.literal(3),
+  revision: z.literal(4),
+  crew,
   studio,
   supply: lot,
   rival: id,
