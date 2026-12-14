@@ -47,12 +47,14 @@ import '../ui/intelligence.css'
 import '../ui/challenges.css'
 import './palette.css'
 import { live } from '../simulation/frontier/race.ts'
+import { CrewDesk } from '../ui/frontier/CrewDesk.tsx'
 import { Studio, ReleaseDay } from '../ui/frontier/Studio.tsx'
 import { SupplyDesk } from '../ui/frontier/SupplyDesk.tsx'
 import { RaceDesk } from '../ui/frontier/RaceDesk.tsx'
 import '../ui/frontier/front.css'
 import '../ui/frontier/supply.css'
 import '../ui/frontier/studio.css'
+import '../ui/frontier/people.css'
 
 const titles = [
   '模型研发',
@@ -80,6 +82,7 @@ const titles = [
   '芯片竞价',
   '模型工坊',
   '发布日评测',
+  '人才争夺',
 ]
 function Dialog({
   title,
@@ -170,6 +173,10 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
       const before = session.store.getState().game
       dispatch(action)
       const after = session.store.getState().game
+      if (!after.end && after.front?.crew.incoming && !before.front?.crew.incoming) {
+        run(false)
+        show(25)
+      }
       if (before === after) return
       const progress = attempt && challengeResult(attempt.item, after)
       const event = progress?.over ? (progress.won ? 'win' : 'finish') : outcome(before, after)
@@ -271,7 +278,7 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
       run(false)
       setUntil(null)
     } else if (prefs.halt && watchTriggered(before, after, watch)) run(false)
-  }, [send, session, until, prefs.halt, watch, attempt])
+  }, [send, session, until, prefs.halt, watch, attempt, show])
   const oneMonth = useCallback(() => {
     if (page >= 0) return
     run(false)
@@ -395,6 +402,8 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
         return trade()
       case 'peer':
         return inspect(entry.lab)
+      case 'crew':
+        return show(25)
       case 'team':
         highlight(entry.person ?? 'market')
         return show(2)
@@ -412,6 +421,10 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
   }
   function dialogContent() {
     switch (page) {
+      case 25:
+        return (
+          live(game) && <CrewDesk game={game} go={show} send={send} inspect={inspect} study={study} />
+        )
       case 23:
         return live(game) && <Studio game={game} act={action} send={send} go={show} />
       case 24:
@@ -500,6 +513,7 @@ export function App({ session: campaign, brief }: { session: Session; brief?: Ch
       case 2:
         return (
           <Talent
+            people={() => show(25)}
             game={game}
             send={send}
             initial={person}

@@ -1,3 +1,4 @@
+import { actCrew, crewMonth, respondToRelease, syncCrew, type CrewAction } from './frontier/people.ts'
 import {
   changeStudio,
   studioMonth,
@@ -135,6 +136,7 @@ export type Game = {
 }
 export type Training = Pick<Lab, 'plan' | 'track' | 'allocation'>
 export type Action =
+  | CrewAction
   | StudioAction
   | SupplyAction
   | RaceAction
@@ -248,6 +250,7 @@ function release(g: Game, l: Lab, open: boolean) {
   )
   if (live(g) && review) {
     publishReport(g, l, review)
+    respondToRelease(g, l, open)
     firstLaunch(g, l)
   }
   if (!g.end && l.score >= victory.score) g.end = { winner: l.id, reason: '率先发布 AGI 模型' }
@@ -361,7 +364,10 @@ function advance(g: Game) {
     return
   }
   peopleMonth(g, (text, id) => report(g, text, id, 'talent'))
-  if (live(g)) counter(g)
+  if (live(g)) {
+    crewMonth(g)
+    counter(g)
+  }
   const threat = data.findIndex((m) => m.share >= 30)
   const previous = g.history.at(-2)?.shares.findIndex((s) => s >= 30) ?? -1
   if (threat >= 0 && previous !== threat)
@@ -410,6 +416,12 @@ export function step(state: Game, action: Action): Game {
   const l = g.labs[g.player]!
   if (live(g) && g.front.studio.receipt) g.front.studio.receipt = false
   switch (action.type) {
+    case 'approach':
+    case 'joint':
+    case 'retain':
+    case 'incubate':
+      if (!live(g) || !actCrew(g, action)) return state
+      break
     case 'blind-test':
     case 'lite':
     case 'corpus':
@@ -510,6 +522,13 @@ export function step(state: Game, action: Action): Game {
     case 'dismiss':
     case 'renew':
     case 'assignment':
+      if (
+        live(g) &&
+        action.type === 'dismiss' &&
+        (g.front.crew.incoming?.id === action.id ||
+          g.front.crew.promises.some((p) => p.id === action.id))
+      )
+        return state
       manageTalent(g, action, (text, id) => report(g, text, id, 'talent'))
       break
     case 'prepare': {
@@ -617,6 +636,7 @@ export function step(state: Game, action: Action): Game {
     }
   }
   if (live(g)) {
+    syncCrew(g)
     const prev = state.labs[g.player]!
     if (action.type === 'order' && l.facility.order && !prev.facility.order) signal(g, 1)
     if ((action.type === 'team' && l.team > prev.team) || (action.type === 'bid' && l.cash < prev.cash))

@@ -1,3 +1,4 @@
+import { goal } from '../simulation/frontier/people.ts'
 import { ink } from './ink.ts'
 import { focusPanel } from './focus.ts'
 import { Interview } from './Interview.tsx'
@@ -234,6 +235,8 @@ function Assignment({ game, p, c, send, meet }: Props & { p: Expert; c: Contract
   const cost = renewFee(me, c.id)
   const level = levels[p.level]
   const [dismiss, confirm] = useState(false)
+  const protectedTalk =
+    game.front?.crew.incoming?.id === c.id || game.front?.crew.promises.some((v) => v.id === c.id)
   const exitCost = severance(c)
   const due = c.left <= rules.renewWindow
   return (
@@ -296,8 +299,8 @@ function Assignment({ game, p, c, send, meet }: Props & { p: Expert; c: Contract
           </>
         ) : (
           <>
-            <button className="withdraw" onClick={() => confirm(true)}>
-              提前解约
+            <button className="withdraw" disabled={protectedTalk} onClick={() => confirm(true)}>
+              {protectedTalk ? '等待约定结算' : '提前解约'}
             </button>
             <button
               className="main"
@@ -319,12 +322,13 @@ function Assignment({ game, p, c, send, meet }: Props & { p: Expert; c: Contract
 }
 
 export function Talent({
+  people,
   game,
   send,
   initial,
   initialPremium,
   prefs,
-}: Props & { initial?: string; initialPremium?: number; prefs: ScenePreferences }) {
+}: Props & { people: () => void; initial?: string; initialPremium?: number; prefs: ScenePreferences }) {
   const me = game.labs[game.player]!
   const bidding = myBid(game)
   const due = me.leads.find((c) => c.left <= rules.renewWindow)
@@ -410,6 +414,20 @@ export function Talent({
           {money(me.cash)}
         </b>
       </div>
+      {game.front && (
+        <button className="supplyLink peopleLink" aria-label="人才争夺" onClick={people}>
+          <Coins size={17} />
+          <b>人才争夺</b>
+          <span>
+            {game.front.crew.incoming
+              ? '有人收到外部邀约'
+              : chosen
+                ? expert(chosen).name + ' · ' + goal(chosen).title
+                : '合作、留人和外部邀约'}
+          </span>
+          <ChevronRight size={17} />
+        </button>
+      )}
       <div className="candidates">
         <div className="shortlist">
           {list.map((id) => {
