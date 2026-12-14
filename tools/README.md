@@ -4,13 +4,17 @@
 
 [桌面试玩](desktop-smoke.cjs)通过未打包客户端内的临时存储分区操作游戏。用 `npm run desktop:test` 验证日常操作和存读档，用 `npm run desktop:campaign` 启动[完整战役](desktop-campaign.cjs)。`npm run desktop:competition` 运行[对手追踪与情报验证](desktop-competition.cjs)。`npm run desktop:campus` 使用[模拟行动](campus-fixture.ts)生成施工中的后期存档，随后调用[园区检查](desktop-campus.cjs)。`npm run desktop:tenders` 验证[区域竞标](desktop-tenders.cjs)和地图控件。`npm run desktop:portable` 验证[文件存档](desktop-portable.cjs)的真实下载和重新导入。`npm run desktop:render` 执行[绘制与画质检查](desktop-render.cjs)。`npm run desktop:controls` 用[键盘和模拟手柄](desktop-controls.cjs)走到战役结算。均读取 dist，断言失败会中止，截图保存在 output/qa。
 
+[工程导出](studio.ts)从已发布的园区网格读取运动轴心。由游戏规则重放两个状态，计算镜头与物体变换，交给 [Blender](../assets/source/campus/tour.py) 还原为可编辑的关键帧。[校验](../assets/source/campus/review.py)使用重新打开的工程逐一对照所有采样点，支持同时导出两张 4K 海报。
+
+[自动巡览](desktop-panorama.cjs)使用 `npm run desktop:panorama -- --cycle` 检查完整航线、操作与控件边界。[演示脚本](desktop-reel.cjs)按[乐谱和字幕](reel.ts)控制游戏，由[录制器](capture.cjs)输出预览或视频。见[录制说明](../docs/engineering/README.md#实机演示)。
+
 执行 `npm run simulate` 调用[批量模拟](simulate.ts)，输出固定策略统计。[路线模拟](routes.ts)由 `npm run simulate:routes -- 1` 启动。参数 0–3 选择成果策略。按十家实验室、八个种子对各第六阶段技术进行独立首月规划试验，输出到终端，不写入存档。
 
 [实战挑战检查](desktop-challenges.cjs)使用 `npm run desktop:challenges`。追加 `-- --fast` 跳过尺寸检查，追加 `-- --layout` 单独检查五关在各个窗口的操作范围、合成画面和进程内存。扩建与发布会样例也使用[关卡起点](../packages/simulation/checkpoints.ts)。
 
 [发布会检查](desktop-launch.cjs)用 `npm run desktop:launch` 运行。生成[发布抉择存档](launch-fixture.ts)，分别以商业和开源策略实际操作到结算，比较两种结果。
 
-[开局检查](desktop-guide.cjs)用 `npm run desktop:guide` 运行。追加 `-- --brands` 让十个品牌分别经过多种尺寸，检查名称、时钟和资源热区。
+[开局检查](desktop-guide.cjs)用 `npm run desktop:guide` 运行。追加 `-- --brands` 让十个品牌分别经过多种尺寸，检查名称、时钟和资源热区。追加 `-- --inputs --han` 在十种窗口用内置字体核对两套按键表。
 
 [实验台检查](desktop-bench.cjs)使用 `npm run desktop:bench`。追加 `-- --gallery` 遍历十个分支，保存组装与拆解两种视图。追加 `-- --mentor` 签约林澜、转带教、从实验台调回专项。
 

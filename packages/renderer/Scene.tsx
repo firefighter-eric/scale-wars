@@ -13,6 +13,7 @@ import { bindRig, fit, type Rig } from './rig.ts'
 
 export type SceneProps = {
   rig: Rig
+  cruise: RefObject<((seconds: number) => void) | null>
   touring: boolean
   capture: RefObject<(() => Promise<Blob>) | null>
   night: boolean
@@ -29,7 +30,18 @@ export type SceneProps = {
   pins: Pin[]
 }
 
-function Camera({ rig, pins, onFailure, site, motion, capture, quality, active, repaint }: SceneProps) {
+function Camera({
+  rig,
+  cruise,
+  pins,
+  onFailure,
+  site,
+  motion,
+  capture,
+  quality,
+  active,
+  repaint,
+}: SceneProps) {
   const invalidate = useThree((s) => s.invalidate)
   useLayoutEffect(() => {
     repaint.current = invalidate
@@ -79,6 +91,7 @@ function Camera({ rig, pins, onFailure, site, motion, capture, quality, active, 
   useFrame(({ camera, size }, delta) => {
     const c = current.current
     const dt = Math.min(delta, 0.08)
+    if (active && motion) cruise.current?.(dt)
     const roof = offset(site, 'gallery')
     let dirty =
       last.current?.width !== size.width ||

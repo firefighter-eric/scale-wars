@@ -1,8 +1,23 @@
 # 路线图
 
-v0.4 的[海湾总部](design/art/README.md)提供正交 3D、昼夜与全球地图切换。v0.5 加入[机房经营](design/systems/compute.md)。v0.6 加入[人才竞争](design/systems/talent.md)。v0.7 引入[科技图谱与路线规划](design/systems/research.md)。v0.8 补齐[决策预演与对局复盘](design/systems/race.md)。v0.9 提供[发布预估、追踪和对手比较](design/ui/README.md)。v0.10 让经营成果改变[园区建筑与设备](design/art/README.md)，可以巡览并保存照片。v0.11 加入[区域算力竞价](design/systems/compute.md)。v0.12 支持[跨端导入和导出战役](docs/decisions/0004-versioned-campaign.md)。v0.13 完善[低负载渲染与静态画质](docs/decisions/0003-campus-rendering.md)。v0.14 加入[键盘和标准手柄操作](design/ui/README.md)。v0.15 新增[战役里程碑](design/systems/race.md#战役里程碑)。v0.16 加入[原创配乐与游戏反馈](assets/registry/bay.md#海湾来信)。v0.17 加入[交互机房与投运预览](design/systems/compute.md#机房特写)。v0.18 加入[经营日历与按月暂停](design/systems/race.md#经营日历)。v0.19 加入[三维面谈室和岗位比较](design/systems/talent.md#专家面谈)。v0.20 加入[科研实验台](design/systems/research.md#科研实验台)及逐项工期推演。v0.21 加入[两条开局引导](design/systems/race.md#开局指南)与小屏倍速切换。v0.22 加入[三维发布会和双线推演](design/systems/race.md#模型发布会)。v0.23 加入[五个实战挑战与独立星级](design/systems/challenges.md)。v0.24 提供[桌面试玩压缩包与离线字体](docs/engineering/README.md#桌面试玩包)。Web 和桌面版共用客户端，iOS 只预留平台边界。
+当前版本 **v0.25 海湾巡览**。可从 2017 年完成一场[单人战役](design/game/season-one.md)，也可以直接进入[五个实战挑战](design/systems/challenges.md)。逐版改动见[版本记录](CHANGELOG.md)。
 
-已完成[单人 Web 试玩版](design/game/season-one.md)，进入首轮玩法验证。以下是里程碑及其评估方法，未承诺正式发行日期或平台。
+## 现在可以体验什么
+
+| 方向 | 可玩内容 | 验证重点 |
+| --- | --- | --- |
+| 开局与竞争 | [两条开局引导、月历、发布会和复盘](design/systems/race.md)，追踪九家同行 | 能否解释一次落后，并借助推演改变下一次决策 |
+| 科研 | [十个分支与实验台](design/systems/research.md)，路线排程和成果策略 | 能否读懂跨分支依赖、研究成本和完工时间 |
+| 人才 | [专家面谈、季度竞聘与带教](design/systems/talent.md) | 玩家选择候选人与岗位时是否会考虑下一代模型 |
+| 算力 | [机房投运预览、硬件订单和区域租约](design/systems/compute.md) | 能否发现电力与散热瓶颈，比较扩建和租用 |
+| 画面与声音 | [昼夜园区](design/art/README.md)、[巡览与拍照](design/ui/README.md)、[原创配乐](assets/registry/bay.md#海湾来信) | [低负载与静态画质](docs/decisions/0003-campus-rendering.md)下能否看清经营变化 |
+| 平台 | Web 与[桌面试玩包](docs/engineering/README.md#桌面试玩包)共用客户端，支持[跨端存档迁移](docs/decisions/0004-versioned-campaign.md) | 继续验证桌面硬件与实体手柄。iOS 仅保留平台接口 |
+
+美术迭代可直接生成[可编辑的两套园区](docs/engineering/README.md#可编辑园区)和[实机演示](docs/engineering/README.md#实机演示)。这些文件独立于游戏安装包。
+
+## 验证阶段
+
+单人版已进入玩法验证。以下是里程碑及其评估方法，未承诺正式发行日期或平台。
 
 | 阶段 | 要交付什么 | 何时可以进入下一阶段 |
 | --- | --- | --- |

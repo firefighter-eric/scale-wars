@@ -11,7 +11,8 @@ import {
   type Theme,
   type Voice,
 } from '../content/score.ts'
-import { synthesize, outcome, signal } from '../packages/game-client/instruments.ts'
+import { beat, beats, chapters, chaptersText, demoScore, frames, fps } from '../tools/reel.ts'
+import { synthesize, outcome, signal, sampleRate } from '../packages/game-client/instruments.ts'
 import { levels, mixdown } from '../tools/score.ts'
 import { start, step } from '../packages/simulation/game.ts'
 import { simulate } from '../tools/simulate.ts'
@@ -84,4 +85,39 @@ test('签约、科研、设备投运、发布和终局只提示本次最高优�
   assert.equal(outcome(lab, g), 'study')
   assert.equal(outcome(start(8), simulate(8, 42, 'market')), 'win')
   assert.equal(outcome(start(), simulate(0, 42, 'baseline')), 'finish')
+})
+test('实机演示的分章和字幕与乐谱对齐，音画长度相差小于一帧', () => {
+  const { metadata, captions } = chaptersText()
+  assert.equal(chapters.length, 14)
+  assert.equal(metadata.split('[CHAPTER]').length - 1, chapters.length)
+  const cues = captions.trim().split('\n\n')
+  assert.equal(cues.length, chapters.length)
+  const parse = (time: string) => Date.parse('1970-01-01T' + time.replace(',', '.') + 'Z') / 1000
+  for (const [i, [at, name, body]] of chapters.entries()) {
+    const stop = chapters[i + 1]?.[0] ?? beats
+    assert(frames(stop) > frames(at))
+    assert(
+      metadata.includes(
+        'START=' +
+          Math.round(at * beat * 1000) +
+          '\nEND=' +
+          Math.round(stop * beat * 1000) +
+          '\ntitle=' +
+          name +
+          '\n',
+      ),
+    )
+    const [index, range, caption] = cues[i]!.split('\n')
+    const [from, to] = range!.split(' --> ').map(parse)
+    assert.equal(Number(index), i + 1)
+    assert.equal(caption, body)
+    assert(at * beat < from! && from! < to! && to! < stop * beat)
+  }
+  assert.equal(frames(beats), 1646)
+  for (const track of demoScore()) {
+    assert.equal(track.length, Math.round(beats * beat * sampleRate))
+    assert(Math.abs(frames(beats) / fps - track.length / sampleRate) < 1 / fps)
+    const { peak, rms } = levels(track)
+    assert(peak > 0.15 && peak < 0.55 && rms > 0.015 && rms < 0.1)
+  }
 })

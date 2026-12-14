@@ -1,5 +1,6 @@
 import { SceneError, supports3D } from './SceneGuard.tsx'
 import { Tour } from './Tour.tsx'
+import { panorama } from './panorama.ts'
 import { viewpoint } from './viewpoints.ts'
 import { landmarks, site } from './development.ts'
 import {
@@ -78,6 +79,9 @@ export function CampusStage({
   const capture = useRef<(() => Promise<Blob>) | null>(null)
   const [slide, select] = useState(0)
   const [clean, hide] = useState(false)
+  const [automatic, setAutomatic] = useState(false)
+  const cruise = useRef<ReturnType<typeof panorama> | null>(null)
+  const tap = useRef<{ x: number; y: number; id: number } | null>(null)
   const growth = useMemo(() => site(lab), [lab])
   const anchors = useMemo(
     () => landmarks(growth),
@@ -106,15 +110,29 @@ export function CampusStage({
   }, [status, pins])
   const initialNight = useRef(night)
   const showNight = status === 'live' ? initialNight.current : night
+  function stop() {
+    if (!cruise.current) return
+    cruise.current = null
+    setAutomatic(false)
+  }
+  function toggle() {
+    if (!motion || !touring || status !== 'live') return
+    if (cruise.current) return stop()
+    cruise.current = panorama(rig, growth, slide, select)
+    setAutomatic(true)
+  }
   function rotate(step: number) {
+    stop()
     rig.azimuth += step
     repaint.current?.()
   }
   function scale(factor: number) {
+    stop()
     zoomAt(rig, factor)
     repaint.current?.()
   }
   function visit(value: number) {
+    stop()
     const count = anchors.length + 1
     const index = (value + count) % count
     Object.assign(rig, viewpoint(index, growth, rig.azimuth))
@@ -129,6 +147,8 @@ export function CampusStage({
     visit(0)
   }
   function exit() {
+    stop()
+    tap.current = null
     const turn = Math.PI * 2
     const rotation = previous.current.azimuth
     Object.assign(rig, previous.current, {
@@ -141,7 +161,8 @@ export function CampusStage({
   const reset = () => visit(touring ? slide : 0)
   useEffect(() => {
     if (!dynamic && touring) exit()
-  }, [dynamic, touring])
+    else if (!motion) stop()
+  }, [dynamic, touring, motion])
   useEffect(() => {
     if (!active || !dynamic) return
     function key(e: KeyboardEvent) {
@@ -151,6 +172,7 @@ export function CampusStage({
         if (e.code === 'Escape') clean ? hide(false) : exit()
         if (e.code === 'ArrowLeft') visit(slide - 1)
         if (e.code === 'ArrowRight') visit(slide + 1)
+        if (e.code === 'KeyR' && !e.repeat) toggle()
         if (e.code === 'KeyH' && !e.repeat) hide(!clean)
       }
       if (e.code === 'KeyQ') rotate(-0.24)
@@ -161,12 +183,14 @@ export function CampusStage({
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [dynamic, rig, active, status, touring, slide, clean, growth])
+  }, [dynamic, rig, active, status, touring, motion, slide, clean, growth])
   return (
     <div
       ref={frame}
       className="campusStage"
       data-render={status}
+      data-cruise={automatic}
+      data-view={touring ? slide : undefined}
       data-growth={[growth.gallery, growth.survey, growth.deck, growth.library].join('-')}
       data-construction={growth.order}
     >
@@ -182,10 +206,43 @@ export function CampusStage({
       {dynamic && (
         <SceneError fail={fallback}>
           <Suspense fallback={null}>
-            <div className="viewport">
+            <div
+              className="viewport"
+              onWheelCapture={stop}
+              onPointerDownCapture={(event) => {
+                if (!touring) return
+                if (!event.isPrimary || event.button !== 0) stop()
+                tap.current =
+                  event.isPrimary && event.button === 0
+                    ? { x: event.clientX, y: event.clientY, id: event.pointerId }
+                    : null
+              }}
+              onPointerMoveCapture={(event) => {
+                const origin = tap.current
+                if (!origin || event.pointerId !== origin.id) return
+                if (Math.hypot(event.clientX - origin.x, event.clientY - origin.y) > 5) {
+                  tap.current = null
+                  stop()
+                }
+              }}
+              onPointerCancelCapture={() => {
+                tap.current = null
+              }}
+              onPointerUpCapture={(event) => {
+                const origin = tap.current
+                tap.current = null
+                if (
+                  clean &&
+                  origin?.id === event.pointerId &&
+                  Math.hypot(event.clientX - origin.x, event.clientY - origin.y) <= 5
+                )
+                  hide(false)
+              }}
+            >
               <Scene
                 show={show}
                 rig={rig}
+                cruise={cruise}
                 touring={touring}
                 capture={capture}
                 pins={pins}
@@ -247,6 +304,8 @@ export function CampusStage({
             lab={lab}
             month={month}
             slide={slide}
+            automatic={automatic}
+            toggle={motion ? toggle : undefined}
             visit={visit}
             exit={exit}
             night={night}

@@ -61,6 +61,16 @@ module.exports = async (win, origin) => {
   await delay(800)
   await shot(process.argv.includes('--han') ? 'han' : 'desktop')
   assert.equal(await js("document.querySelector('.campusStage')?.dataset.render"), 'live')
+  if (process.argv.includes('--panorama')) {
+    await require('./desktop-panorama.cjs')({ win, click, js, until, shot })
+    assert.deepEqual(errors, [])
+    return
+  }
+  if (process.argv.includes('--reel')) {
+    await require('./desktop-reel.cjs')({ win, click, js, until, shot, origin })
+    assert.deepEqual(errors, [])
+    return
+  }
   if (process.argv.includes('--challenges')) {
     await require('./desktop-challenges.cjs')({ win, click, js, until, shot, origin })
     assert.deepEqual(errors, [])

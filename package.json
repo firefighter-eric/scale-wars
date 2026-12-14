@@ -1,6 +1,6 @@
 {
   "name": "scale-wars",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -23,6 +23,7 @@
     "icons": "node tools/icons.ts",
     "art:fonts": "node tools/fonts.ts",
     "art:campus": "node tools/campus.ts --build",
+    "art:studio": "node tools/studio.ts",
     "art:calendar": "node tools/illustrations.ts calendar",
     "art:hall": "node tools/illustrations.ts hall",
     "art:interview": "node tools/illustrations.ts cast && node tools/illustrations.ts interview",
@@ -52,6 +53,8 @@
     "desktop:render": "electron apps/desktop --scale-wars-test --render",
     "desktop:portable": "npm run sample && electron apps/desktop --scale-wars-test --portable",
     "desktop:tenders": "electron apps/desktop --scale-wars-test --tenders",
+    "desktop:reel": "node tools/reel.ts && electron apps/desktop --scale-wars-test --reel",
+    "desktop:panorama": "electron apps/desktop --scale-wars-test --panorama",
     "desktop:campus": "node tools/campus-fixture.ts && electron apps/desktop --scale-wars-test --campus",
     "desktop:competition": "electron apps/desktop --scale-wars-test --competition"
   },

@@ -6,6 +6,8 @@ import {
   Wallet,
   Award,
   BookOpen,
+  Keyboard,
+  Gamepad2,
   Check,
   ChevronRight,
   Compass,
@@ -137,6 +139,76 @@ export function NewGame({
   )
 }
 
+const keyboard = [
+  ['空格', '开始或暂停'],
+  ['.', '推进一月'],
+  ['1–6', '管理入口'],
+  ['C', '经营日历'],
+  ['G', '全球地图'],
+  ['M', '里程碑'],
+  ['?', '竞赛指南'],
+  ['J', '实战挑战'],
+  ['Q / E', '旋转镜头'],
+  ['Home', '镜头复位'],
+  ['P', '园区巡览'],
+  ['← / →', '切换建筑'],
+  ['R', '自动巡览'],
+  ['H', '隐藏界面'],
+] as const
+const gamepad = [
+  ['方向键', '移动焦点'],
+  ['左摇杆', '移动焦点'],
+  ['A', '确认'],
+  ['B', '返回'],
+  ['LB / RB', '轮换选项'],
+  ['LT / RT', '上下滚动'],
+  ['Y', '开始或暂停'],
+  ['视图键', '推进一月'],
+  ['X', '全球地图'],
+  ['菜单键', '游戏设置'],
+  ['右摇杆', '旋转缩放'],
+  ['按左杆', '复位镜头'],
+  ['按右杆', '园区巡览'],
+  ['巡览 Y', '自动巡览'],
+  ['巡览 X', '隐藏界面'],
+  ['巡览 B', '返回'],
+] as const
+
+function Reference() {
+  const [pad, select] = useState(() => document.documentElement.dataset.navigation === 'gamepad')
+  return (
+    <div className="reference">
+      <div className="inputChoice" role="group" aria-label="操作方式">
+        <button aria-pressed={!pad} onClick={() => select(false)}>
+          <Keyboard />
+          键盘与鼠标
+        </button>
+        <button aria-pressed={pad} onClick={() => select(true)}>
+          <Gamepad2 />
+          标准手柄
+        </button>
+      </div>
+      <dl className="bindings">
+        {(pad ? gamepad : keyboard).map(([key, action]) => (
+          <div key={key}>
+            <dt>
+              <kbd>{key}</kbd>
+            </dt>
+            <dd>{action}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>1× 时每月约 2.6 秒，打开管理面板时暂停。经营日历可设定暂停月份。</p>
+      {pad ? (
+        <p>左摇杆或方向键左右调节滑杆。右摇杆左右旋转、上下缩放。按 B 先恢复界面，再退出巡览。</p>
+      ) : (
+        <p>方向键移动，Enter 确认，Tab 到下一项。滚轮或双指缩放，拖动旋转，放大后拖动平移。Esc 返回。</p>
+      )}
+      <p>巡览时暂停经营。开启动画后可自动巡览，拖动接手镜头。隐藏界面后轻点即可恢复。</p>
+    </div>
+  )
+}
+
 type Props = {
   game: Game
   enabled: boolean
@@ -181,27 +253,42 @@ export function Playbook({
           <span className="underLabel">{lab.bonus}</span>
         </div>
         <Illustration name={early ? (route === 'science' ? 'training' : 'product') : 'event'} />
-        <div className="decisionStats">
-          <div className="labSummary">
-            <b>技术胜利</b>
-            <span>
-              能力 {me.score} / {victory.score}
-            </span>
+        {rules ? (
+          <div className="guideText">
+            <h3>先分配算力</h3>
+            <p>研发中心可调整训练与推理比例。训练加快发布，推理带来收入。科技项目与训练同时推进。</p>
+            <h3>抢人或买卡</h3>
+            <p>每季度一次竞聘，同时可以直接扩招研究员。设备下单后需要交付。供电与散热不足会导致降频。</p>
+            <h3>区域算力</h3>
+            <p>
+              在算力中心或全球地图竞价。每半年头三个月可签一份。同价对手优先，未中标不扣费。可同时短租云算力。
+            </p>
+            <h3>看对手再发布</h3>
+            <p>点排名或地图看同行。商业发布一次性收取授权费。开源吸引用户，也能加快落后团队的训练。</p>
           </div>
-          <Meter value={me.score} />
-          <p>抢先发布能力达到 {victory.score} 的模型，同行也能在月末抢先发布。</p>
-          <div className="labSummary">
-            <b>市场胜利</b>
-            <span>
-              {percent(m.share)} · 连续 {me.streak} 个月
-            </span>
+        ) : (
+          <div className="decisionStats">
+            <div className="labSummary">
+              <b>技术胜利</b>
+              <span>
+                能力 {me.score} / {victory.score}
+              </span>
+            </div>
+            <Meter value={me.score} />
+            <p>抢先发布能力达到 {victory.score} 的模型，同行也能在月末抢先发布。</p>
+            <div className="labSummary">
+              <b>市场胜利</b>
+              <span>
+                {percent(m.share)} · 连续 {me.streak} 个月
+              </span>
+            </div>
+            <Meter value={m.share} max={victory.share} color="#ffcb76" />
+            <p>
+              连续 {victory.streak} 个月守住 {victory.share}% 份额，结算后现金至少 ${victory.cash}
+              M。现金为负出局。十年期满比模型能力，同分比现金。
+            </p>
           </div>
-          <Meter value={m.share} max={victory.share} color="#ffcb76" />
-          <p>
-            连续 {victory.streak} 个月守住 {victory.share}% 份额，结算后现金至少 ${victory.cash}
-            M。现金为负出局。十年期满比模型能力，同分比现金。
-          </p>
-        </div>
+        )}
       </section>
       <section className="decisionDesk">
         <div className="deskTabs">
@@ -219,37 +306,7 @@ export function Playbook({
           </button>
         </div>
         {rules ? (
-          <div className="guideText">
-            <h3>先分配算力</h3>
-            <p>
-              训练推动下一代模型，推理为已有用户提供服务。在研发中心拖动滑杆，先看完成月份与净额，再应用。科技项目与训练同时推进。
-            </p>
-            <h3>抢人或买卡</h3>
-            <p>每季度一次竞聘，同时可以直接扩招研究员。设备下单后需要交付。供电与散热不足会导致降频。</p>
-            <h3>区域算力</h3>
-            <p>
-              在算力中心或全球地图发起竞价。每半年头三个月可签一份，到期归还。同价对手优先，未中标不扣费。可同时短租云算力。
-            </p>
-            <h3>看对手再发布</h3>
-            <p>点排名或地图看同行。商业发布一次性收取授权费。开源吸引用户，也能加快落后团队的训练。</p>
-            <h3>操作</h3>
-            <p>
-              空格或播放键开始和暂停，句号键推进一个月。按 C
-              打开经营日历，选择一个月份推进，到达时自动暂停。1× 约 2.6
-              秒一个月。打开管理面板暂停计时。数字键 1 至 6 管理实验室，G 切换地图，M
-              查看本局里程碑。拖动或 Q、E 旋转，双指或滚轮缩放，Home 复位。动态园区按 P
-              暂停巡览，左右箭头切换建筑，H 隐藏界面，Esc 返回。
-            </p>
-            <h3>键盘与标准手柄</h3>
-            <p>
-              用方向键移动，Enter 确认。输入框内正常打字，Tab 移到下一项。手柄用方向键或左摇杆选中，A
-              确认，B 返回，左右肩键依次切换。滑杆用左右键调整。
-            </p>
-            <p>
-              Y 切换模拟，X
-              切换地图，视图键单步推进，菜单键进入设置。右摇杆旋转与缩放，按下右摇杆进入巡览。扳机上下滚动面板。
-            </p>
-          </div>
+          <Reference />
         ) : (
           <>
             {next && next.kind !== 'start' && (
