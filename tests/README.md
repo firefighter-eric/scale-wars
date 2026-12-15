@@ -1,5 +1,7 @@
 # 验证策略
 
+[v0.33 桌面试玩复盘](playtests/v0.33/README.md)记录四局标准竞赛与「终局翻盘」的选择、结算和重试动机。按版本查找自动验证与平台检查，见[验证记录](playtest.md)。
+
 存档迁移和故障恢复见[存储测试](storage.test.ts)，本地文件读写见[便携档测试](portable.test.ts)，跨平台操作检查见[工程命令](../docs/engineering/README.md)。
 
 [验包测试](bundle.test.ts)验证版本、非预期脚本、内容与声明。[字体检查](fonts.test.ts)核对当前文字覆盖与字形清单。在完成构建后用 `npm run desktop:test -- --han` 强制使用内置中文字体，或 `npm run desktop:challenges -- --han --fast` 复测五个经典关卡。桌面实际打包见[运行说明](../docs/engineering/README.md#桌面试玩包)。
