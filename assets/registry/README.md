@@ -1,5 +1,7 @@
 # 资产登记
 
+`qa.playtest.033` · [八张实机截图](../../tests/playtests/v0.33/README.md)于 2026-12-16 在本项目 v0.33.0 的 macOS 桌面客户端采集。1024 × 640 JPEG，仅供记录测试情境，游戏不加载。界面和品牌标记沿用[原有来源与使用范围](campus.md)，见[第三方声明](../../public/THIRD-PARTY-NOTICES.txt)。
+
 [离线中文字体](han.md) · `ui.han` 为无系统中文字形时的替代字体。
 
 [海湾来信](bay.md#海湾来信) · `audio.bay` 为可选背景音乐，`audio.ui` 为事件与交互反馈。
